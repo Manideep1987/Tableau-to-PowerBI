@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Row by Row</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, precise lab bench for SQL: clinical, friendly, no props.
+   IDEA: the page behaves like a bookshop's stock ledger under a lamp: rows light up as the query touches them.
+   PICTURE: the live stage: real tables whose rows are read, kept, dropped and grouped, beside the shop page they feed.
+   COLOUR and TYPE: deep teal field for navigation, white bench, lamp-yellow for kept rows, blue for read, coral for dropped. IBM Plex Sans + JetBrains Mono.
+   LAYOUT: sidebar course outline | stage (query, tables, result, narration) | shop preview; stacks below 1100px and 860px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0e1213);--ink:light-dark(#15191b,#e6ecea);--mute:light-dark(#5d6a6c,#93a3a2);
+  --line:light-dark(#e3e8e7,#243032);--panel:light-dark(#f5f8f7,#151c1d);
+  --side:light-dark(#0f3b3c,#0a2627);--side-ink:#e6f2f0;--side-mute:#9fc1bd;
+  --read:light-dark(#dbe8ff,#1d2f52);--readb:#3b6fe0;--keep:light-dark(#ffe27a,#5a4a10);--keepb:#d9a400;
+  --drop:#e5484d;--unk:light-dark(#eceff0,#252c2e);--acc:#ffd84d;--code:light-dark(#f2f5f4,#111819)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+code,pre,.mono,textarea{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--readb);outline-offset:2px}
+.shell{display:grid;grid-template-columns:270px minmax(0,1fr);height:100vh}
+/* sidebar */
+aside{background:var(--side);color:var(--side-ink);display:flex;flex-direction:column;overflow:hidden}
+.brand{display:flex;align-items:center;gap:10px;padding:18px 18px 10px}
+.brand b{font-size:18px;letter-spacing:-.01em}
+.logo{width:28px;height:28px;display:grid;grid-template-rows:repeat(3,1fr);gap:3px}
+.logo i{display:block;border-radius:2px;background:#5fa8a3}.logo i:nth-child(2){background:var(--acc)}
+.search{margin:6px 14px 10px;position:relative}
+.search input{width:100%;padding:10px 44px 10px 12px;border-radius:8px;border:1px solid #2c5b5b;background:#0b2e2f;color:var(--side-ink);font-size:16px}
+.search kbd{position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--side-mute)}
+.prog{margin:0 18px 8px;font-size:13px;color:var(--side-mute)}
+.bar{height:6px;border-radius:3px;background:#0b2e2f;margin-top:6px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .4s}
+nav{overflow-y:auto;padding:4px 8px 18px;flex:1}
+nav h4{margin:14px 10px 4px;font-size:13px;font-weight:600;color:var(--side-mute)}
+nav a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:7px;color:var(--side-ink);text-decoration:none;font-size:14px;min-height:38px}
+nav a:hover{background:#174b4c}nav a.on{background:#1f5a5b}
+nav a .ck{flex:none;width:16px;height:16px;border-radius:50%;border:1.5px solid #5fa8a3}
+nav a.done .ck{background:var(--acc);border-color:var(--acc)}
+nav a.sb{margin-top:6px;border:1px dashed #3d7272}
+/* main */
+main{overflow-y:auto;display:grid;grid-template-columns:minmax(0,1fr) 330px;align-content:start}
+.stage{padding:22px clamp(16px,2.4vw,32px) 28px;display:flex;flex-direction:column;gap:16px}
+.top{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.top h1{margin:0;font-size:clamp(24px,3vw,34px);line-height:1.1;font-weight:600;letter-spacing:-.015em;text-wrap:balance}
+.top .ch{color:var(--mute);font-size:14px}
+.menu{display:none;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:40px}
+.sql{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:14px 16px;position:relative}
+.sql pre{margin:0;font-size:14px;line-height:1.6;white-space:pre-wrap}
+.sql .kw{color:light-dark(#0f6f6a,#6cd0c7);font-weight:600}.sql .st{color:light-dark(#b2541a,#f0a46a)}
+.sql mark{background:var(--keep);color:inherit;border-radius:3px;padding:1px 2px;box-shadow:0 0 0 2px var(--keepb) inset}
+.sql .tools{position:absolute;right:10px;top:8px;display:flex;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 12px;font-size:13px;min-height:32px}
+.chip:hover{border-color:var(--readb)}
+.send{display:none;align-items:center;gap:10px;font-size:13px;color:var(--mute)}
+.send.on{display:flex}.send .wire{flex:1;height:2px;background:var(--line);position:relative;overflow:hidden;max-width:260px}
+.send .wire i{position:absolute;left:-30%;width:30%;height:100%;background:var(--readb);animation:fly 1.2s linear infinite}
+@keyframes fly{to{left:100%}}
+.tables{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.tcard{border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--bg);flex:1 1 320px;max-width:100%}
+.tcard header{display:flex;justify-content:space-between;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);font-size:13px}
+.tcard header b{font-family:"JetBrains Mono",monospace;font-size:13px}
+.tcard header span{color:var(--mute)}
+.scroll{overflow-x:auto}
+table.g{border-collapse:collapse;width:100%;font-size:13px}
+.g th,.g td{padding:5px 10px;text-align:left;white-space:nowrap;border-bottom:1px solid var(--line)}
+.g th{font-weight:600;color:var(--mute);font-family:"JetBrains Mono",monospace;font-size:12px}
+.g td.n{text-align:right;font-variant-numeric:tabular-nums}
+.g .nul{color:var(--mute);font-style:italic}
+.g tr{transition:background .3s,opacity .3s}
+.g th.hc,.g td.hc{box-shadow:inset 2px 0 0 var(--readb),inset -2px 0 0 var(--readb)}
+.g th.hc{color:var(--readb)}
+.g tr.read td{background:var(--read);animation:lit .45s both;animation-delay:calc(var(--i)*45ms)}
+.g tr.keep td{background:var(--keep)}
+.g tr.drop td{opacity:.38;text-decoration:line-through;text-decoration-color:var(--drop)}
+.g tr.drop td:first-child{box-shadow:inset 3px 0 0 var(--drop)}
+.g tr.unk td{background:var(--unk);opacity:.6}.g tr.unk td:first-child::after{content:" unknown";color:var(--drop);font-size:11px;font-style:italic}
+.g tr.grp td:first-child{box-shadow:inset 5px 0 0 var(--gc)}
+.g tr.grp td{background:color-mix(in srgb,var(--gc) 16%,transparent)}
+.g tr.grp.drop td{background:none}
+@keyframes lit{from{background:transparent}}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--mute)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.res{border:2px solid var(--ink);border-radius:10px;overflow:hidden}
+.res header{display:flex;justify-content:space-between;padding:8px 12px;font-size:13px;background:var(--ink);color:var(--bg)}
+.err{color:var(--drop);font-family:"JetBrains Mono",monospace;font-size:13px;padding:10px 12px;white-space:pre-wrap}
+.narr{border-top:1px solid var(--line);padding-top:16px;display:grid;gap:10px}
+.narr .k{font-size:13px;color:var(--mute);font-weight:600}
+.narr h2{margin:0;font-size:21px;line-height:1.2;font-weight:600}
+.narr p{margin:0;max-width:70ch;font-size:16px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{min-height:44px;padding:0 18px;border-radius:9px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font-weight:500}
+.btn.pri{background:var(--side);color:var(--side-ink);border-color:var(--side)}
+.btn:disabled{opacity:.4;cursor:default}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--bg);color:var(--mute);font-size:12px;padding:0}
+.dots button.on{background:var(--acc);border-color:var(--keepb);color:#15191b;font-weight:600}
+.dots button.past{border-color:var(--keepb)}
+.hint{font-size:12px;color:var(--mute)}
+/* shop preview */
+.shop{border-left:1px solid var(--line);background:var(--panel);padding:22px 18px;position:sticky;top:0;height:100vh;overflow-y:auto}
+.shop .lab{font-size:13px;color:var(--mute);margin-bottom:8px}
+.dev{border:1px solid var(--line);border-radius:12px;background:var(--bg);overflow:hidden;box-shadow:0 10px 30px -18px #0005}
+.dev .url{display:flex;gap:6px;align-items:center;padding:8px 10px;border-bottom:1px solid var(--line);font-size:12px;color:var(--mute)}
+.dev .url i{width:9px;height:9px;border-radius:50%;background:var(--line)}
+.dev .url span{margin-left:6px;background:var(--panel);padding:2px 8px;border-radius:5px;flex:1}
+.page{padding:14px;min-height:300px}
+.page h3{margin:0 0 10px;font-size:17px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card{border:1px solid var(--line);border-radius:8px;overflow:hidden;font-size:13px}
+.card .cv{height:62px;display:grid;place-items:center;color:#fff;font-weight:600;font-size:20px}
+.card .tx{padding:7px 8px}.card .tx b{display:block;line-height:1.25}.card .tx span{color:var(--mute)}
+.card .pr{float:right;font-weight:600;color:var(--ink);white-space:nowrap}
+.lst{display:grid;gap:6px}.lst div{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border:1px solid var(--line);border-radius:7px;font-size:13px}
+.lst span{color:var(--mute);white-space:nowrap}
+.kpis{display:grid;gap:8px}.kpis div{border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.kpis b{display:block;font-size:26px;line-height:1.1}.kpis span{font-size:12px;color:var(--mute)}
+.bars{display:grid;gap:8px;font-size:13px}.bars .row{display:grid;grid-template-columns:90px minmax(0,1fr) auto;gap:8px;align-items:center}
+.bars .row i{display:block;height:14px;border-radius:3px;background:var(--side);transition:width .5s}
+.bars .row span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips span{padding:7px 14px;border-radius:999px;background:var(--side);color:var(--side-ink);font-size:13px}
+.skel div{height:62px;border-radius:8px;background:linear-gradient(90deg,var(--panel),var(--line),var(--panel));background-size:200% 100%;animation:sh 1.3s infinite;margin-bottom:10px}
+@keyframes sh{to{background-position:-200% 0}}
+.wait{font-size:13px;color:var(--mute);margin-bottom:10px}
+.note{font-size:12px;color:var(--mute);margin-top:12px}
+/* sandbox */
+.sbx{display:grid;grid-template-columns:220px minmax(0,1fr);gap:16px}
+.schema{display:grid;gap:8px;align-content:start}
+.schema button{text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:8px;padding:8px 10px;font-size:12px}
+.schema button b{font-family:"JetBrains Mono",monospace;font-size:13px;display:block}
+.schema button span{color:var(--mute)}
+textarea{width:100%;min-height:180px;border:1px solid var(--line);border-radius:10px;background:var(--code);color:var(--ink);padding:12px 14px;font-size:14px;line-height:1.6;resize:vertical}
+.boot{position:fixed;inset:0;display:grid;place-items:center;background:var(--bg);z-index:9;font-size:15px;color:var(--mute)}
+@media(max-width:1100px){main{grid-template-columns:minmax(0,1fr)}.shop{position:static;height:auto;border-left:0;border-top:1px solid var(--line)}.dev{max-width:520px}}
+@media(max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}aside{position:fixed;inset:0 auto 0 0;width:min(300px,86vw);z-index:5;transform:translateX(-102%);transition:transform .25s}
+  body.nav aside{transform:none;box-shadow:0 0 0 100vmax #0007}.menu{display:inline-block}.sbx{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sql .tools{position:static;margin-top:8px}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="boot" id="boot">Loading the SQL engine…</div>
+<div class="shell">
+  <aside>
+    <div class="brand"><div class="logo"><i></i><i></i><i></i></div><b>Row by Row</b></div>
+    <div class="search"><input id="q" type="search" placeholder="Search lessons, clauses…" aria-label="Search lessons"><kbd>⌘K</kbd></div>
+    <div class="prog"><span id="progT">0 of 0 lessons complete</span><div class="bar"><i id="progB"></i></div></div>
+    <nav id="nav"></nav>
+  </aside>
+  <main id="main">
+    <section class="stage" id="stage"></section>
+    <section class="shop" id="shop"></section>
+  </main>
+</div>
+<script src="sql-asm.js"></script>
+<script>
+{
+/* ---------- sample database: a small independent bookshop (fictional sample data) ---------- */
+const SEED = `
+CREATE TABLE authors(id INTEGER PRIMARY KEY, name TEXT NOT NULL, country TEXT);
+CREATE TABLE books(id INTEGER PRIMARY KEY, title TEXT NOT NULL, author_id INTEGER REFERENCES authors(id), genre TEXT, price REAL, stock INTEGER, discount REAL);
+CREATE TABLE customers(id INTEGER PRIMARY KEY, name TEXT, city TEXT);
+CREATE TABLE orders(id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), ordered_at TEXT, status TEXT, shipping REAL);
+CREATE TABLE order_items(order_id INTEGER REFERENCES orders(id), book_id INTEGER REFERENCES books(id), qty INTEGER, unit_price REAL);
+INSERT INTO authors VALUES(1,'Mara Ellison','UK'),(2,'Tomás Reyes','Spain'),(3,'Ines Kovač','Croatia'),(4,'Dev Raman','India'),(5,'Lucy Okafor','Nigeria'),(6,'Henrik Lund','Norway');
+INSERT INTO books VALUES
+(1,'The Salt Road',1,'Mystery',14.99,5,NULL),(2,'Night Ferry',1,'Mystery',12.50,0,0.10),(3,'Copper Hills',2,'Fantasy',18.00,7,NULL),
+(4,'A Quiet Engine',4,'Sci-Fi',16.75,2,0.15),(5,'Lanterns at Noon',3,'Fantasy',11.25,9,0),(6,'The Last Archivist',4,'Sci-Fi',21.00,1,NULL),
+(7,'Glass Orchard',5,'Literary',13.40,4,0.05),(8,'Undertow',2,'Mystery',9.99,6,NULL),(9,'Paper Moons',5,'Literary',15.20,0,NULL),
+(10,'Signal & Static',4,'Sci-Fi',19.50,3,0.20),(11,'Field Notes',NULL,'Literary',8.00,12,NULL);
+INSERT INTO customers VALUES(1,'Ava Brooks','Leeds'),(2,'Ben Carter','Bristol'),(3,'Chloe Diaz','Leeds'),(4,'Daniel Evans','York'),(5,'Esme Fox','Bristol'),(6,'Farid Gill','York');
+INSERT INTO orders VALUES(101,1,'2026-03-02','paid',3.50),(102,2,'2026-03-02','paid',3.50),(103,1,'2026-03-05','refunded',3.50),(104,3,'2026-03-07','paid',3.50),
+(105,4,'2026-03-09','paid',3.50),(106,2,'2026-03-12','pending',3.50),(107,5,'2026-03-14','paid',3.50),(108,3,'2026-03-15','paid',3.50);
+INSERT INTO order_items VALUES(101,1,1,14.99),(101,5,2,11.25),(102,3,1,18.00),(103,8,1,9.99),(104,6,1,21.00),(104,10,1,19.50),(104,7,1,13.40),
+(105,2,1,12.50),(106,4,1,16.75),(107,3,2,18.00),(108,9,1,15.20),(108,1,1,14.99);`;
+
+const CH = ['Reading tables','Joins','Grouping & aggregation','Composing queries','Window functions','Writes, indexes & safety'];
+const B = n => ({n, read:true});
+/* Step fields: c clause to highlight · h heading · t text · tb tables [{n,q,keep,soft,cols,g,read}] · res true|sql · sql shown instead of the lesson query · pre statements run first (rolled back) · bind params · send · app 'wait'|true */
+const L = [
+{id:'round-trip',ch:0,t:'A query round trip',sql:'SELECT * FROM books;',app:{k:'cards',title:'title',sub:'genre',badge:'price',head:'On the shelf'},steps:[
+ {h:'The shop page needs its books',t:'A customer opens the bookshop’s catalogue page. The page can’t draw anything yet: the books live in a database table. It shows placeholders while it works out what to ask for.',tb:[{n:'books'}]},
+ {c:'SELECT * FROM books;',send:1,app:'wait',h:'The page sends a query',t:'Over its database connection the page sends one line of text: SELECT * FROM books. The star means “every column”, and with no filter it also means every row.'},
+ {c:'FROM books',app:'wait',h:'The database reads the table',t:'The database finds the books table and reads it row by row. Each row lights up as it is read. The page is still waiting: nothing has come back yet.',tb:[B('books')]},
+ {c:'SELECT *',app:'wait',res:true,h:'Rows come back',t:'The database packs the rows it read into a result set: the same columns, one row per book. This grid is all the application ever receives.',tb:[B('books')]},
+ {res:true,app:true,h:'The page renders the result',t:'The application turns each result row into a card. Change the query and the page changes with it; that is the whole contract between an app and its database.'}]},
+{id:'columns',ch:0,t:'Choosing columns',sql:'SELECT title, price\nFROM books;',app:{k:'list',title:'title',sub:'price',head:'Price list'},steps:[
+ {c:'FROM books',h:'FROM runs first',t:'Although SELECT is written first, the database starts with FROM: it needs to know where the rows come from before it can shape them.',tb:[B('books')]},
+ {c:'SELECT title, price',h:'SELECT keeps two columns',t:'The SELECT list names only title and price. Every row survives, but only the highlighted columns are carried into the result. This is called projection.',tb:[{n:'books',cols:['title','price']}]},
+ {res:true,app:true,h:'A narrower result',t:'Asking for fewer columns sends less data over the wire and makes the app’s intent obvious. Reach for SELECT * when exploring, and name columns in application code.',tb:[{n:'books',cols:['title','price']}]}]},
+{id:'where',ch:0,t:'Filtering with WHERE',sql:"SELECT title, price\nFROM books\nWHERE genre = 'Mystery';",app:{k:'cards',title:'title',badge:'price',head:'Mystery shelf'},steps:[
+ {c:'FROM books',h:'Start with every row',t:'FROM books produces all eleven rows. Filtering happens after the rows are found and before any columns are dropped.',tb:[B('books')]},
+ {c:"WHERE genre = 'Mystery'",h:'WHERE tests each row',t:"For every row the database evaluates genre = 'Mystery'. True keeps the row (yellow); false drops it (struck through). Nothing else about the row matters.",tb:[{n:'books',keep:"genre = 'Mystery'",cols:['genre']}]},
+ {c:'SELECT title, price',h:'Project the survivors',t:'Only the kept rows reach SELECT, which trims them down to title and price.',tb:[{n:'books',keep:"genre = 'Mystery'",cols:['title','price']}]},
+ {res:true,app:true,h:'Three mysteries',t:'The shop page now shows a single shelf. A WHERE clause is how almost every “filter” control in an app is implemented.'}]},
+{id:'order-limit',ch:0,t:'ORDER BY & LIMIT',sql:'SELECT title, price\nFROM books\nWHERE stock > 0\nORDER BY price DESC\nLIMIT 3;',app:{k:'list',title:'title',sub:'price',head:'Premium picks in stock'},steps:[
+ {c:'WHERE stock > 0',h:'Drop what we can’t sell',t:'Books with no stock are filtered out first.',tb:[{n:'books',keep:'stock > 0',cols:['stock']}]},
+ {c:'ORDER BY price DESC',res:'SELECT title, price, stock FROM books WHERE stock > 0 ORDER BY price DESC',h:'Sort the survivors',t:'ORDER BY sorts the remaining rows by price, highest first. Without ORDER BY a database may return rows in any order it likes, even one that changes between runs.'},
+ {c:'LIMIT 3',res:true,h:'Keep the first three',t:'LIMIT cuts the sorted rows after three. LIMIT only makes sense after ORDER BY: “the first three” of an unordered set is not a stable answer.'},
+ {res:true,app:true,h:'A “top picks” widget',t:'Sort plus limit is the pattern behind every leaderboard, “latest posts” list and price-sorted page.'}]},
+{id:'null',ch:0,t:'NULL and unknown',sql:'SELECT title, discount\nFROM books\nWHERE discount > 0;',app:{k:'list',title:'title',sub:'discount',head:'On sale'},steps:[
+ {c:'FROM books',h:'Some discounts are missing',t:'The discount column is NULL for several books: no value was ever recorded. NULL is not zero and not an empty string; it means “unknown”.',tb:[{n:'books',read:true,cols:['discount']}]},
+ {c:'WHERE discount > 0',h:'Three answers, not two',t:'Is an unknown discount greater than zero? SQL answers “unknown”, not false. WHERE keeps only rows where the test is true, so unknown rows (grey) disappear just like false ones.',tb:[{n:'books',keep:'discount > 0',cols:['discount']}]},
+ {res:true,app:true,h:'Only real discounts',t:'Four books are on sale. A discount of exactly 0 is false, and NULLs are unknown; both are excluded.'},
+ {sql:'SELECT title, discount\nFROM books\nWHERE discount IS NULL;',c:'discount IS NULL',res:'SELECT title, discount FROM books WHERE discount IS NULL',h:'Finding the gaps',t:'To find missing values you must write IS NULL. The test discount = NULL is itself unknown for every row, so it would return nothing at all.',tb:[{n:'books',keep:'discount IS NULL',cols:['discount']}]}]},
+{id:'case',ch:0,t:'CASE labels',sql:"SELECT title, stock,\n  CASE\n    WHEN stock = 0 THEN 'Sold out'\n    WHEN stock < 3 THEN 'Low stock'\n    ELSE 'In stock'\n  END AS availability\nFROM books;",app:{k:'cards',title:'title',badge:'availability',head:'Availability'},steps:[
+ {c:"WHEN stock = 0 THEN 'Sold out'",h:'The first matching WHEN wins',t:'CASE checks its branches top to bottom for each row. Rows with zero stock match the first branch and are labelled Sold out.',tb:[{n:'books',keep:'stock = 0',soft:1,cols:['stock']}]},
+ {c:"WHEN stock < 3 THEN 'Low stock'",h:'Then the next branch',t:'Rows that didn’t match yet are tested against stock < 3. A row with stock 0 would also pass, but it already took the first branch, so order matters.',tb:[{n:'books',keep:'stock > 0 AND stock < 3',soft:1,cols:['stock']}]},
+ {c:"ELSE 'In stock'",h:'ELSE catches the rest',t:'Everything left gets In stock. Without ELSE, unmatched rows would get NULL.',tb:[{n:'books',keep:'stock >= 3',soft:1,cols:['stock']}]},
+ {res:true,app:true,h:'A computed column',t:'The new availability column exists only in the result. The table is unchanged; the label is computed fresh on every query.'}]},
+{id:'distinct',ch:0,t:'DISTINCT',sql:'SELECT DISTINCT genre\nFROM books;',app:{k:'chips',title:'genre',head:'Browse by genre'},steps:[
+ {c:'SELECT DISTINCT genre',h:'Same value, same colour',t:'Projecting only genre gives eleven values, many repeated. Rows with the same genre are coloured alike.',tb:[{n:'books',cols:['genre'],g:'genre'}]},
+ {c:'DISTINCT',res:true,h:'Collapse duplicates',t:'DISTINCT keeps one row for each distinct combination of selected columns: four genres.'},
+ {res:true,app:true,h:'A genre menu',t:'Filter menus are often built this way. On big tables, a separate genres table is usually faster and lets you control the order.'}]},
+{id:'inner-join',ch:1,t:'INNER JOIN',sql:'SELECT b.title, a.name\nFROM books AS b\nJOIN authors AS a ON a.id = b.author_id;',app:{k:'list',title:'title',sub:'name',head:'Books and their authors'},steps:[
+ {h:'Keys connect the tables',t:'books.author_id stores the id of a row in authors. That column is a foreign key: matching colours show which books point at which author.',tb:[{n:'books',cols:['author_id'],g:'author_id'},{n:'authors',cols:['id'],g:'id'}]},
+ {c:'ON a.id = b.author_id',h:'Match rows on the key',t:'For each book the join looks for authors whose id equals the book’s author_id. Every match produces one combined row.',tb:[{n:'books',keep:'author_id IN (SELECT id FROM authors)',g:'author_id'},{n:'authors',keep:'id IN (SELECT author_id FROM books WHERE author_id IS NOT NULL)',g:'id'}]},
+ {c:'JOIN',h:'No match, no row',t:'Field Notes has no author (NULL never equals anything), and Henrik Lund has no books. An inner join keeps only pairs that matched, so both vanish.',tb:[{n:'books',keep:'author_id IN (SELECT id FROM authors)',g:'author_id'},{n:'authors',keep:'id IN (SELECT author_id FROM books WHERE author_id IS NOT NULL)',g:'id'}]},
+ {res:true,app:true,h:'Ten combined rows',t:'Each result row mixes columns from both tables. Aliases (b, a) keep column references short and unambiguous.'}]},
+{id:'left-join',ch:1,t:'LEFT JOIN',sql:'SELECT a.name, b.title\nFROM authors AS a\nLEFT JOIN books AS b ON b.author_id = a.id\nORDER BY a.name;',app:{k:'list',title:'name',sub:'title',head:'Author directory'},steps:[
+ {c:'FROM authors AS a',h:'The left table is kept whole',t:'With LEFT JOIN, every row of the table on the left (authors) is guaranteed to appear in the result at least once.',tb:[{n:'authors',read:true,g:'id'},{n:'books',g:'author_id'}]},
+ {c:'LEFT JOIN books AS b ON b.author_id = a.id',h:'Match where possible',t:'Authors with books produce one row per book. Henrik Lund matches nothing, but he is kept anyway.',tb:[{n:'authors',keep:'1',g:'id'},{n:'books',keep:'author_id IS NOT NULL',g:'author_id'}]},
+ {res:true,app:true,h:'NULLs fill the gaps',t:'Henrik’s row has NULL for title: there was no book to take it from. That NULL is how you spot “authors with no books”.'}]},
+{id:'not-exists',ch:1,t:'NOT EXISTS',sql:'SELECT c.name, c.city\nFROM customers AS c\nWHERE NOT EXISTS (\n  SELECT 1 FROM orders AS o\n  WHERE o.customer_id = c.id\n);',app:{k:'list',title:'name',sub:'city',head:'Win-back email list'},steps:[
+ {c:'FROM customers AS c',h:'One question per customer',t:'For each customer we ask: is there any order with my id?',tb:[{n:'customers',read:true,g:'id'},{n:'orders',cols:['customer_id'],g:'customer_id'}]},
+ {c:'NOT EXISTS',h:'Keep those with no match',t:'EXISTS stops at the first matching order; NOT EXISTS keeps the customer only when there is none. Farid Gill has never ordered.',tb:[{n:'customers',keep:'id NOT IN (SELECT customer_id FROM orders)',g:'id'},{n:'orders',g:'customer_id'}]},
+ {res:true,app:true,h:'An anti-join',t:'This “rows without a partner” pattern is safer than NOT IN, which returns nothing if the subquery ever yields a NULL.'}]},
+{id:'aggregates',ch:2,t:'COUNT, SUM, AVG',sql:'SELECT COUNT(*) AS titles,\n       SUM(stock) AS copies,\n       ROUND(AVG(price), 2) AS avg_price\nFROM books;',app:{k:'kpi',head:'Inventory at a glance'},steps:[
+ {c:'COUNT(*) AS titles',h:'Count the rows',t:'COUNT(*) counts rows, whatever their contents: eleven titles.',tb:[B('books')]},
+ {c:'SUM(stock) AS copies',h:'Add up a column',t:'SUM folds the stock column into one number. Aggregates skip NULLs.',tb:[{n:'books',read:true,cols:['stock']}]},
+ {c:'ROUND(AVG(price), 2) AS avg_price',h:'Average a column',t:'AVG divides the sum of prices by the number of non-NULL prices.',tb:[{n:'books',read:true,cols:['price']}]},
+ {res:true,app:true,h:'Many rows in, one row out',t:'With no GROUP BY, the whole table is one group, so the result has exactly one row: perfect for a dashboard header.'}]},
+{id:'group-by',ch:2,t:'GROUP BY',sql:'SELECT genre,\n       COUNT(*) AS titles,\n       ROUND(AVG(price), 2) AS avg_price\nFROM books\nGROUP BY genre\nORDER BY titles DESC;',app:{k:'bars',label:'genre',value:'titles',head:'Titles per genre'},steps:[
+ {c:'GROUP BY genre',h:'Sort rows into buckets',t:'GROUP BY puts rows with the same genre into the same group. Each colour is one group.',tb:[{n:'books',cols:['genre'],g:'genre'}]},
+ {c:'COUNT(*) AS titles',res:'SELECT genre, COUNT(*) AS titles, ROUND(AVG(price), 2) AS avg_price FROM books GROUP BY genre',h:'Aggregate each bucket',t:'The aggregates now run once per group. Each group collapses into a single result row.',tb:[{n:'books',g:'genre'}]},
+ {c:'ORDER BY titles DESC',res:true,app:true,h:'Order the groups',t:'ORDER BY can use the alias titles because it runs after SELECT.'}]},
+{id:'having',ch:2,t:'WHERE vs HAVING',sql:'SELECT genre, SUM(stock) AS copies\nFROM books\nWHERE price < 20\nGROUP BY genre\nHAVING SUM(stock) >= 8;',app:{k:'bars',label:'genre',value:'copies',head:'Well-stocked genres'},steps:[
+ {c:'WHERE price < 20',h:'WHERE filters rows',t:'WHERE runs before grouping, so it sees individual books. The Last Archivist is too expensive and leaves before any group is formed.',tb:[{n:'books',keep:'price < 20',cols:['price']}]},
+ {c:'GROUP BY genre',res:'SELECT genre, SUM(stock) AS copies FROM books WHERE price < 20 GROUP BY genre',h:'Group what’s left',t:'The surviving rows are grouped and their stock summed.',tb:[{n:'books',keep:'price < 20',g:'genre'}]},
+ {c:'HAVING SUM(stock) >= 8',res:true,app:true,h:'HAVING filters groups',t:'HAVING runs after grouping, so it can test aggregates. Sci-Fi has only 5 copies under £20 and is dropped. You can’t write SUM() in WHERE: the sums don’t exist yet.'}]},
+{id:'fan-out',ch:2,t:'Join fan-out',sql:'SELECT SUM(o.shipping) AS shipping_collected\nFROM orders AS o\nJOIN order_items AS i ON i.order_id = o.id;',app:{k:'kpi',head:'Shipping collected'},steps:[
+ {c:'FROM orders AS o',h:'Eight orders, £3.50 each',t:'Each order charged £3.50 shipping, so the true total is £28.00.',tb:[{n:'orders',read:true,cols:['shipping'],g:'id'}]},
+ {c:'JOIN order_items AS i ON i.order_id = o.id',res:'SELECT o.id, o.shipping, i.book_id FROM orders AS o JOIN order_items AS i ON i.order_id = o.id',h:'The join repeats orders',t:'An order with three items matches three item rows, so its shipping appears three times. That is fan-out.',tb:[{n:'orders',g:'id'},{n:'order_items',g:'order_id'}]},
+ {c:'SUM(o.shipping)',res:true,app:true,h:'The sum is inflated',t:'Summing after the join counts shipping once per item: £42.00, not £28.00. The SQL is valid and still wrong.'},
+ {sql:'SELECT SUM(shipping) AS shipping_collected\nFROM orders;',c:'FROM orders',res:'SELECT SUM(shipping) AS shipping_collected FROM orders',app:true,h:'Aggregate at the right grain',t:'Sum order-level values from the orders table (or aggregate items in a subquery first, then join). Always ask: what does one row mean after this join?'}]},
+{id:'subquery',ch:3,t:'Subqueries',sql:'SELECT title, price\nFROM books\nWHERE price > (SELECT AVG(price) FROM books);',app:{k:'cards',title:'title',badge:'price',head:'Above-average price'},steps:[
+ {c:'(SELECT AVG(price) FROM books)',res:'SELECT ROUND(AVG(price), 2) AS avg_price FROM books',h:'The inner query runs first',t:'A scalar subquery returns one value. Here it computes the average price across all books.',tb:[{n:'books',read:true,cols:['price']}]},
+ {c:'WHERE price > ',h:'Compare every row to it',t:'The outer WHERE compares each price with that single number.',tb:[{n:'books',keep:'price > (SELECT AVG(price) FROM books)',cols:['price']}]},
+ {res:true,app:true,h:'Six pricier books',t:'Subqueries let one query use the answer of another without a round trip back to the app.'}]},
+{id:'cte',ch:3,t:'CTEs with WITH',sql:"WITH spend AS (\n  SELECT o.customer_id, SUM(i.qty * i.unit_price) AS total\n  FROM orders AS o\n  JOIN order_items AS i ON i.order_id = o.id\n  WHERE o.status = 'paid'\n  GROUP BY o.customer_id\n)\nSELECT c.name, ROUND(s.total, 2) AS total\nFROM spend AS s\nJOIN customers AS c ON c.id = s.customer_id\nORDER BY s.total DESC;",app:{k:'bars',label:'name',value:'total',head:'Top customers'},steps:[
+ {c:"WHERE o.status = 'paid'",h:'Only paid orders count',t:'Inside the CTE, refunded and pending orders are filtered out.',tb:[{n:'orders',keep:"status = 'paid'",cols:['status']}]},
+ {c:'GROUP BY o.customer_id',res:"SELECT o.customer_id, ROUND(SUM(i.qty * i.unit_price), 2) AS total FROM orders AS o JOIN order_items AS i ON i.order_id = o.id WHERE o.status = 'paid' GROUP BY o.customer_id",h:'spend: a named step',t:'WITH spend AS (…) names an intermediate result. Think of it as a temporary view that exists for this one query.',tb:[{n:'order_items',g:'order_id'}]},
+ {c:'FROM spend AS s\nJOIN customers AS c ON c.id = s.customer_id',res:true,app:true,h:'Use it like a table',t:'The main query joins spend to customers for names. CTEs turn one dense query into readable steps you can test one at a time.'}]},
+{id:'row-number',ch:4,t:'Top N per group',sql:'SELECT genre, title, price\nFROM (\n  SELECT genre, title, price,\n         ROW_NUMBER() OVER (\n           PARTITION BY genre ORDER BY price DESC\n         ) AS rn\n  FROM books\n)\nWHERE rn = 1;',app:{k:'cards',title:'title',sub:'genre',badge:'price',head:'Priciest in each genre'},steps:[
+ {c:'PARTITION BY genre',h:'Windows, not groups',t:'PARTITION BY splits rows by genre like GROUP BY does, but rows are not collapsed: every book stays.',tb:[{n:'books',cols:['genre','price'],g:'genre'}]},
+ {c:'ROW_NUMBER() OVER (\n           PARTITION BY genre ORDER BY price DESC\n         ) AS rn',res:'SELECT genre, title, price, ROW_NUMBER() OVER (PARTITION BY genre ORDER BY price DESC) AS rn FROM books',h:'Number rows inside each window',t:'Within each genre, rows are ordered by price and numbered 1, 2, 3…'},
+ {c:'WHERE rn = 1',res:true,app:true,h:'Keep number one',t:'Filtering on rn needs an outer query, because window functions run after WHERE. Change 1 to 2 for “top two per genre”.'}]},
+{id:'running-total',ch:4,t:'Running totals',sql:'WITH totals AS (\n  SELECT o.id, o.ordered_at, SUM(i.qty * i.unit_price) AS amount\n  FROM orders AS o\n  JOIN order_items AS i ON i.order_id = o.id\n  GROUP BY o.id\n)\nSELECT id, ordered_at, ROUND(amount, 2) AS amount,\n       ROUND(SUM(amount) OVER (ORDER BY ordered_at, id), 2) AS running\nFROM totals\nORDER BY ordered_at, id;',app:{k:'bars',label:'ordered_at',value:'running',head:'Sales so far this month'},steps:[
+ {c:'SUM(i.qty * i.unit_price) AS amount',res:'SELECT o.id, o.ordered_at, ROUND(SUM(i.qty * i.unit_price), 2) AS amount FROM orders AS o JOIN order_items AS i ON i.order_id = o.id GROUP BY o.id',h:'One total per order',t:'First collapse items into an amount per order.',tb:[{n:'order_items',g:'order_id'}]},
+ {c:'SUM(amount) OVER (ORDER BY ordered_at, id)',res:true,h:'A growing window',t:'With ORDER BY inside OVER, the window for each row is “every row up to and including me”. SUM over that window is a running total.'},
+ {res:true,app:true,h:'Charts love it',t:'Each bar is the cumulative revenue on that date. The id tiebreaker keeps two orders on the same day in a stable order.'}]},
+{id:'lag',ch:4,t:'LAG & LEAD',sql:'SELECT id, ordered_at,\n       LAG(ordered_at) OVER (ORDER BY ordered_at, id) AS previous,\n       julianday(ordered_at)\n         - julianday(LAG(ordered_at) OVER (ORDER BY ordered_at, id)) AS gap_days\nFROM orders;',app:{k:'list',title:'ordered_at',sub:'gap_days',head:'Days since previous order'},steps:[
+ {c:'LAG(ordered_at) OVER (ORDER BY ordered_at, id) AS previous',res:'SELECT id, ordered_at, LAG(ordered_at) OVER (ORDER BY ordered_at, id) AS previous FROM orders',h:'Look one row back',t:'LAG reads a value from the previous row in the window’s order. The first row has no previous row, so it gets NULL.',tb:[{n:'orders',read:true,cols:['ordered_at']}]},
+ {c:'julianday(ordered_at)\n         - julianday(LAG(ordered_at) OVER (ORDER BY ordered_at, id)) AS gap_days',res:true,app:true,h:'Compare neighbours',t:'Subtracting the previous date gives the gap between orders. LEAD does the same thing looking forward.'}]},
+{id:'transactions',ch:5,t:'Transactions',sql:"BEGIN;\nUPDATE books SET stock = stock - 1 WHERE id = 3;\nINSERT INTO orders VALUES (109, 6, '2026-03-16', 'paid', 3.50);\nROLLBACK;",app:{k:'list',title:'title',sub:'stock',head:'Copper Hills stock'},steps:[
+ {c:'BEGIN;',res:'SELECT title, stock FROM books WHERE id = 3',app:true,h:'Open a transaction',t:'BEGIN starts a unit of work. Changes made inside it are invisible to other connections until COMMIT.',tb:[{n:'books',keep:'id = 3',soft:1,cols:['stock']}]},
+ {c:'UPDATE books SET stock = stock - 1 WHERE id = 3;',pre:['UPDATE books SET stock = stock - 1 WHERE id = 3'],res:'SELECT title, stock FROM books WHERE id = 3',app:true,h:'Change a row',t:'Inside the transaction, stock drops from 7 to 6. WHERE picks exactly which rows UPDATE touches. Forget it and every row changes.',tb:[{n:'books',keep:'id = 3',soft:1,cols:['stock']}]},
+ {c:"INSERT INTO orders VALUES (109, 6, '2026-03-16', 'paid', 3.50);",pre:['UPDATE books SET stock = stock - 1 WHERE id = 3',"INSERT INTO orders VALUES (109, 6, '2026-03-16', 'paid', 3.50)"],h:'Add the matching order',t:'Order 109 appears. The stock change and the order should succeed or fail together.',tb:[{n:'orders',keep:'id = 109',soft:1}]},
+ {c:'ROLLBACK;',res:'SELECT title, stock FROM books WHERE id = 3',app:true,h:'Undo it all',t:'ROLLBACK discards both changes at once: stock is back to 7 and order 109 is gone. COMMIT would have made both permanent.',tb:[{n:'orders',read:true}]}]},
+{id:'indexes',ch:5,t:'Indexes & EXPLAIN',sql:"EXPLAIN QUERY PLAN\nSELECT * FROM books WHERE genre = 'Fantasy';",app:{k:'list',title:'detail',sub:'id',head:'Query plan'},steps:[
+ {c:'EXPLAIN QUERY PLAN',res:true,app:true,h:'Ask how, not what',t:'EXPLAIN QUERY PLAN asks the database to describe its plan instead of running the query. Right now the plan is SCAN books: read every row.',tb:[B('books')]},
+ {sql:'CREATE INDEX idx_books_genre ON books(genre);',c:'CREATE INDEX idx_books_genre ON books(genre);',h:'Build an index',t:'An index is a sorted copy of one column with pointers back to the rows, like the index at the back of a book.',res:"SELECT genre, id FROM books ORDER BY genre, id",pre:['CREATE INDEX idx_books_genre ON books(genre)']},
+ {pre:['CREATE INDEX idx_books_genre ON books(genre)'],c:"WHERE genre = 'Fantasy'",res:true,app:true,h:'The plan changes',t:'Now the plan says SEARCH … USING INDEX: the database jumps straight to the Fantasy entries and reads only those rows. Indexes speed up reads and cost a little on every write.',tb:[{n:'books',keep:"genre = 'Fantasy'",soft:1,cols:['genre']}]}]},
+{id:'injection',ch:5,t:'SQL injection & parameters',sql:"SELECT title, price FROM books\nWHERE title = '' OR '1'='1';",app:{k:'list',title:'title',sub:'price',head:'Search results'},steps:[
+ {c:"'' OR '1'='1'",h:'Text pasted into SQL',t:"An app that glues user input into a query string is in trouble. Type ' OR '1'='1 into the search box and the WHERE clause becomes always true.",tb:[{n:'books',keep:"title = '' OR '1'='1'"}]},
+ {res:true,app:true,h:'Every row leaks',t:'The search returns the whole table. With a DELETE or a users table, the same trick is far worse.'},
+ {sql:'SELECT title, price FROM books\nWHERE title = ?;   -- bound: \' OR \'1\'=\'1',c:'?',res:'SELECT title, price FROM books WHERE title = ?',bind:["' OR '1'='1"],app:true,h:'Use a parameter',t:'With a placeholder, the input is sent separately as a value, never as SQL. The database looks for a book literally titled “\' OR \'1\'=\'1” and finds none.',tb:[{n:'books',keep:"title = ''' OR ''1''=''1'"}]}]}
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = v => v === null || v === undefined ? 'NULL' : typeof v === 'number' && !Number.isInteger(v) ? String(Math.round(v * 100) / 100) : String(v);
+const money = v => typeof v === 'number' ? '£' + v.toFixed(2) : fmt(v);
+const PAL = ['#2f8f83','#d9822b','#6a5acd','#c2457a','#3b82c4','#7c9a2d','#b5651d','#8a5cc2'];
+const store = { get(k, d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch{ return d } }, set(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch{} } };
+let SQL, lessonDb, sandDb, cur = null, step = 0, timer = null;
+const done = new Set(store.get('rbr-done', []));
+
+function run(db, sql, bind){
+  const st = db.prepare(sql);
+  try { if (bind) st.bind(bind); const cols = st.getColumnNames(), rows = []; while (st.step()) rows.push(st.get()); return {cols, rows}; }
+  finally { st.free(); }
+}
+function withPre(pre, fn){
+  lessonDb.run('SAVEPOINT sp');
+  try { (pre || []).forEach(s => lessonDb.run(s)); return fn(); }
+  finally { lessonDb.run('ROLLBACK TO sp'); lessonDb.run('RELEASE sp'); }
+}
+function grid(cols, rows, o = {}){
+  const hc = new Set(o.cols || []);
+  const head = cols.map(c => `<th class="${hc.has(c) ? 'hc' : ''}">${esc(c)}</th>`).join('');
+  const body = rows.map((r, i) => {
+    const cls = o.state ? o.state[i] : '', gc = o.gcol ? o.gcol[i] : null;
+    return `<tr class="${cls}${gc ? ' grp' : ''}" style="--i:${i}${gc ? ';--gc:' + gc : ''}">` + r.map((v, j) =>
+      `<td class="${typeof v === 'number' ? 'n' : ''}${v === null ? ' nul' : ''}${hc.has(cols[j]) ? ' hc' : ''}">${esc(fmt(v))}</td>`).join('') + '</tr>';
+  }).join('');
+  return `<div class="scroll"><table class="g"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+function hl(sql, clause){
+  const kw = s => esc(s).replace(/(&#39;(?:[^&]|&(?!#39;))*?&#39;)|\b(SELECT|FROM|WHERE|AND|OR|NOT|IS|NULL|IN|AS|ORDER BY|GROUP BY|HAVING|LIMIT|DESC|ASC|DISTINCT|JOIN|LEFT JOIN|ON|CASE|WHEN|THEN|ELSE|END|WITH|OVER|PARTITION BY|EXISTS|BEGIN|UPDATE|SET|INSERT INTO|VALUES|ROLLBACK|COMMIT|CREATE INDEX|EXPLAIN QUERY PLAN)\b/g,
+    (m, s, k) => s ? `<span class="st">${s}</span>` : `<span class="kw">${k}</span>`);
+  const i = clause ? sql.indexOf(clause) : -1;
+  if (i < 0) return kw(sql);
+  return kw(sql.slice(0, i)) + '<mark>' + kw(clause) + '</mark>' + kw(sql.slice(i + clause.length));
+}
+
+/* ---------- navigation ---------- */
+function renderNav(){
+  const f = $('#q').value.trim().toLowerCase();
+  let h = '';
+  CH.forEach((c, ci) => {
+    const ls = L.filter(l => l.ch === ci && (!f || (l.t + ' ' + l.sql).toLowerCase().includes(f)));
+    if (!ls.length) return;
+    h += `<h4>${esc(c)} · ${L.filter(l => l.ch === ci && done.has(l.id)).length}/${L.filter(l => l.ch === ci).length}</h4>`;
+    h += ls.map(l => `<a href="#${l.id}" class="${cur && cur.id === l.id ? 'on' : ''} ${done.has(l.id) ? 'done' : ''}"><span class="ck"></span>${esc(l.t)}</a>`).join('');
+  });
+  if (!f || 'sandbox playground'.includes(f)) h += `<a href="#sandbox" class="sb ${cur === 'sandbox' ? 'on' : ''}"><span class="ck"></span>Sandbox: write your own SQL</a>`;
+  $('#nav').innerHTML = h || '<p style="padding:10px;color:var(--side-mute)">No lessons match.</p>';
+  $('#progT').textContent = `${done.size} of ${L.length} lessons complete`;
+  $('#progB').style.width = (done.size / L.length * 100) + '%';
+}
+
+/* ---------- lesson view ---------- */
+function renderLesson(){
+  const l = cur, s = l.steps[step], sql = s.sql || l.sql;
+  const gmap = new Map(); const gc = v => { if (v === null) return null; if (!gmap.has(v)) gmap.set(v, PAL[gmap.size % PAL.length]); return gmap.get(v); };
+  let tables = '', result = '', appData = null, err = '';
+  try {
+    withPre(s.pre, () => {
+      tables = (s.tb || []).map(t => {
+        const q = t.q || `SELECT * FROM ${t.n}`;
+        const base = run(lessonDb, q);
+        let state = base.rows.map(() => t.read ? 'read' : '');
+        if (t.keep) {
+          const k = run(lessonDb, `SELECT CASE WHEN (${t.keep}) THEN 1 WHEN NOT (${t.keep}) THEN 0 END FROM (${q})`).rows.map(r => r[0]);
+          state = k.map(x => x === 1 ? 'keep' : t.soft ? '' : x === 0 ? 'drop' : 'unk');
+        }
+        const gi = t.g ? base.cols.indexOf(t.g) : -1;
+        const gcol = gi >= 0 ? base.rows.map(r => gc(r[gi])) : null;
+        const kept = state.filter(x => x === 'keep').length;
+        return `<div class="tcard"><header><b>${esc(t.n)}</b><span>${base.rows.length} rows${t.keep ? ' · ' + kept + ' ' + (t.soft ? 'match' : 'kept') : ''}</span></header>${grid(base.cols, base.rows, {state, gcol, cols: t.cols})}</div>`;
+      }).join('');
+      if (s.res) {
+        const r = run(lessonDb, s.res === true ? sql.replace(/;\s*$/, '') : s.res, s.bind);
+        appData = r;
+        result = `<div class="res"><header><span>Result</span><span>${r.rows.length} row${r.rows.length === 1 ? '' : 's'}</span></header>${r.rows.length ? grid(r.cols, r.rows) : '<div class="err" style="color:var(--mute)">No rows.</div>'}</div>`;
+      }
+    });
+  } catch (e) { err = `<div class="err">${esc(e.message)}</div>`; }
+  const legend = (s.tb || []).length ? `<div class="legend"><span><i style="background:var(--read)"></i>read</span><span><i style="background:var(--keep)"></i>kept / matched</span><span><i style="background:transparent;box-shadow:inset 3px 0 0 var(--drop)"></i>dropped</span><span><i style="background:var(--unk)"></i>unknown (NULL)</span><span><i style="background:var(--readb)"></i>column in use</span></div>` : '';
+  const n = l.steps.length;
+  $('#stage').innerHTML = `
+    <div class="top"><button class="menu" id="menu">Lessons</button><h1>${esc(l.t)}</h1><span class="ch">${esc(CH[l.ch])} · lesson ${L.indexOf(l) + 1} of ${L.length}</span></div>
+    <div class="sql"><pre>${hl(sql, s.c)}</pre><div class="tools"><button class="chip" id="toSand">Open in sandbox</button></div></div>
+    <div class="send ${s.send ? 'on' : ''}"><span>page</span><div class="wire"><i></i></div><span>database</span></div>
+    ${tables ? `<div class="tables">${tables}</div>` : ''}${legend}${result}${err}
+    <div class="narr">
+      <div class="k">Step ${step + 1} of ${n}</div><h2>${esc(s.h)}</h2><p>${esc(s.t)}</p>
+      <div class="ctrl">
+        <button class="btn" id="back" ${step === 0 ? 'disabled' : ''}>Back</button>
+        <button class="btn pri" id="next">${step < n - 1 ? 'Next: ' + esc(l.steps[step + 1].h) : (L.indexOf(l) < L.length - 1 ? 'Next lesson' : 'Open the sandbox')}</button>
+        <button class="btn" id="play">${timer ? 'Pause' : 'Autoplay'}</button>
+        <div class="dots">${l.steps.map((_, i) => `<button data-s="${i}" class="${i === step ? 'on' : i < step ? 'past' : ''}" aria-label="Step ${i + 1}">${i + 1}</button>`).join('')}</div>
+      </div>
+      <div class="hint">← → step · R replay · P autoplay · ⌘K search</div>
+    </div>`;
+  renderShop(l, s, appData);
+  if (step === n - 1 && !done.has(l.id)) { done.add(l.id); store.set('rbr-done', [...done]); }
+  renderNav();
+}
+function renderShop(l, s, d){
+  const a = l.app; let body;
+  if (s.app === 'wait') body = `<div class="wait">Waiting for the database…</div><div class="skel"><div></div><div></div><div></div></div>`;
+  else if (!s.app || !d) body = `<div class="wait">Nothing rendered yet. The page needs the query’s result.</div><div class="skel" style="opacity:.4"><div></div><div></div></div>`;
+  else {
+    const ix = c => d.cols.indexOf(c), val = (r, c) => ix(c) >= 0 ? r[ix(c)] : null;
+    const show = (r, c) => c === 'price' || c === 'total' ? money(val(r, c)) : c === 'discount' ? (val(r, c) === null ? 'NULL' : Math.round(val(r, c) * 100) + '% off') : fmt(val(r, c));
+    if (!d.rows.length) body = `<div class="wait">No results.</div>`;
+    else if (a.k === 'cards') body = `<div class="cards">${d.rows.map(r => { const t = String(val(r, a.title) ?? '?'), c = PAL[[...t].reduce((x, ch) => x + ch.charCodeAt(0), 0) % PAL.length];
+      return `<div class="card"><div class="cv" style="background:${c}">${esc(t.charAt(0))}</div><div class="tx">${a.badge ? `<span class="pr">${esc(show(r, a.badge))}</span>` : ''}<b>${esc(t)}</b><span>${a.sub ? esc(show(r, a.sub)) : '&nbsp;'}</span></div></div>`; }).join('')}</div>`;
+    else if (a.k === 'list') body = `<div class="lst">${d.rows.map(r => `<div><b>${esc(fmt(val(r, a.title)))}</b><span>${esc(show(r, a.sub))}</span></div>`).join('')}</div>`;
+    else if (a.k === 'kpi') body = `<div class="kpis">${d.cols.map((c, i) => `<div><b>${esc(/shipping|price/.test(c) ? money(d.rows[0][i]) : fmt(d.rows[0][i]))}</b><span>${esc(c)}</span></div>`).join('')}</div>`;
+    else if (a.k === 'bars') { const mx = Math.max(...d.rows.map(r => +val(r, a.value) || 0)) || 1;
+      body = `<div class="bars">${d.rows.map(r => `<div class="row"><span>${esc(fmt(val(r, a.label)))}</span><i style="width:${(+val(r, a.value) || 0) / mx * 100}%"></i><b>${esc(fmt(val(r, a.value)))}</b></div>`).join('')}</div>`; }
+    else if (a.k === 'chips') body = `<div class="chips">${d.rows.map(r => `<span>${esc(fmt(val(r, a.title)))}</span>`).join('')}</div>`;
+  }
+  $('#shop').innerHTML = `<div class="lab">What the app shows</div><div class="dev"><div class="url"><i></i><i></i><i></i><span>cornerbooks.example/shop</span></div><div class="page"><h3>${esc(a.head)}</h3>${body}</div></div>
+    <p class="note">The shop and its data are fictional samples. Every highlighted row and result comes from running real SQL in an in-page SQLite database.</p>`;
+}
+
+/* ---------- sandbox ---------- */
+const EX = ["SELECT * FROM books;","SELECT genre, COUNT(*) FROM books GROUP BY genre;","SELECT c.name, COUNT(o.id) AS orders\nFROM customers c LEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id ORDER BY orders DESC;","UPDATE books SET price = price * 0.9 WHERE genre = 'Mystery';\nSELECT title, price FROM books WHERE genre = 'Mystery';"];
+function renderSandbox(){
+  const schema = run(sandDb, "SELECT name FROM sqlite_master WHERE type='table' ORDER BY name").rows.map(([t]) => {
+    const cols = run(sandDb, `PRAGMA table_info(${t})`).rows.map(r => r[1]).join(', '), n = run(sandDb, `SELECT COUNT(*) FROM ${t}`).rows[0][0];
+    return `<button data-t="${esc(t)}"><b>${esc(t)}</b><span>${n} rows · ${esc(cols)}</span></button>`; }).join('');
+  $('#stage').innerHTML = `
+    <div class="top"><button class="menu" id="menu">Lessons</button><h1>Sandbox</h1><span class="ch">Your own copy of the bookshop database</span></div>
+    <div class="sbx"><div class="schema">${schema}<button id="reset"><b>Reset database</b><span>Undo every change you made here</span></button></div>
+    <div style="display:grid;gap:12px;align-content:start">
+      <textarea id="ed" spellcheck="false" aria-label="SQL editor">${esc(store.get('rbr-sql', EX[0]))}</textarea>
+      <div class="ctrl"><button class="btn pri" id="runB">Run  ⌘↵</button>${EX.map((e, i) => `<button class="chip" data-ex="${i}">Example ${i + 1}</button>`).join('')}</div>
+      <div id="out"></div></div></div>`;
+  $('#shop').innerHTML = `<div class="lab">Tips</div><div class="dev"><div class="page" style="font-size:14px">
+    <p>Run several statements at once; the last result is shown.</p><p>Changes persist here until you press Reset. Lessons use their own untouched copy.</p>
+    <p>Try <code>EXPLAIN QUERY PLAN</code> before a query to see how SQLite will run it.</p></div></div>`;
+  renderNav();
+}
+function runSandbox(){
+  const sql = $('#ed').value; store.set('rbr-sql', sql);
+  try {
+    const t0 = performance.now(), res = sandDb.exec(sql), ms = (performance.now() - t0).toFixed(1), last = res[res.length - 1];
+    const ch = sandDb.getRowsModified();
+    $('#out').innerHTML = last ? `<div class="res"><header><span>Result · ${ms} ms</span><span>${last.values.length} rows</span></header>${grid(last.columns, last.values)}</div>`
+      : `<div class="res"><header><span>Done · ${ms} ms</span><span>${ch} row${ch === 1 ? '' : 's'} changed</span></header></div>`;
+  } catch (e) { $('#out').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+}
+
+/* ---------- routing & events ---------- */
+function go(){
+  stop();
+  const id = location.hash.slice(1);
+  document.body.classList.remove('nav');
+  if (id === 'sandbox') { cur = 'sandbox'; renderSandbox(); }
+  else { cur = L.find(l => l.id === id) || L.find(l => !done.has(l.id)) || L[0]; step = 0; renderLesson(); }
+  $('#main').scrollTop = 0;
+}
+function move(d){
+  if (cur === 'sandbox') return;
+  const n = cur.steps.length;
+  if (step + d >= n) { stop(); const i = L.indexOf(cur); location.hash = i < L.length - 1 ? L[i + 1].id : 'sandbox'; return; }
+  step = Math.max(0, step + d); renderLesson();
+}
+function stop(){ if (timer) { clearInterval(timer); timer = null; } }
+function play(){
+  if (timer) { stop(); renderLesson(); return; }
+  if (step === cur.steps.length - 1) step = 0;
+  timer = setInterval(() => { if (step >= cur.steps.length - 1) { stop(); renderLesson(); } else { step++; renderLesson(); } }, 3400);
+  renderLesson();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.id === 'next') move(1); else if (b.id === 'back') move(-1); else if (b.id === 'play') play();
+  else if (b.dataset.s) { stop(); step = +b.dataset.s; renderLesson(); }
+  else if (b.id === 'menu') document.body.classList.toggle('nav');
+  else if (b.id === 'toSand') { store.set('rbr-sql', (cur.steps[step].sql || cur.sql)); location.hash = 'sandbox'; }
+  else if (b.id === 'runB') runSandbox();
+  else if (b.dataset.ex) { $('#ed').value = EX[+b.dataset.ex]; runSandbox(); }
+  else if (b.dataset.t) { $('#ed').value = `SELECT * FROM ${b.dataset.t};`; runSandbox(); }
+  else if (b.id === 'reset') { sandDb.close(); sandDb = new SQL.Database(); sandDb.run(SEED); renderSandbox(); $('#out').innerHTML = '<div class="err" style="color:var(--mute)">Database restored to the original sample data.</div>'; }
+});
+document.addEventListener('click', e => { if (document.body.classList.contains('nav') && !e.target.closest('aside') && !e.target.closest('#menu')) document.body.classList.remove('nav'); });
+document.addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); document.body.classList.add('nav'); $('#q').focus(); return; }
+  if (e.target.id === 'ed') { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') { e.preventDefault(); runSandbox(); } return; }
+  if (e.target.matches('input,textarea')) { if (e.key === 'Escape') e.target.blur(); return; }
+  if (cur === 'sandbox' || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight') move(1); else if (e.key === 'ArrowLeft') move(-1);
+  else if (e.key === 'r' || e.key === 'R') { stop(); step = 0; renderLesson(); }
+  else if (e.key === 'p' || e.key === 'P') play();
+});
+$('#q').addEventListener('input', renderNav);
+window.addEventListener('hashchange', go);
+
+initSqlJs().then(S => {
+  SQL = S; lessonDb = new S.Database(); lessonDb.run(SEED); sandDb = new S.Database(); sandDb.run(SEED);
+  $('#boot').remove(); go();
+}).catch(e => { $('#boot').textContent = 'Could not start the SQL engine: ' + e.message; });
+}
+</script>
+</body>
+</html>
