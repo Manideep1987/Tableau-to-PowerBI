@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Power BI Interview Playbook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a sharp coach's workbook: precise, encouraging, every claim checkable.
+   IDEA: the page behaves like a live semantic model: click a slicer and watch filter context travel, LODs regroup rows, totals recompute.
+   PICTURE: an animated star schema in a green band: slicers send a pulse along relationships into the fact table and the measure card.
+   COLOUR and TYPE: white, ink #0b0b10, signal green #00a862 band, mist #eafaf2; night #07130d. Space Grotesk 500 + Inter, JetBrains Mono for DAX.
+   LAYOUT: sticky section links; full-width hero band; labs as wide two-pane modules; filterable question bank; searchable DAX reference; LOD lab; plan. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130d);--ink:light-dark(#0b0b10,#e8f3ec);--mute:light-dark(#566159,#9db3a5);
+ --line:light-dark(#e1e8e3,#1d3428);--mist:light-dark(#eafaf2,#0d2018);--g:#00a862;--gd:light-dark(#007a47,#3ed39a);--band:light-dark(#00a862,#0a4d31);
+ --on:light-dark(#ffffff,#e8f3ec);--code:light-dark(#f4f8f5,#0b1a12);--warn:light-dark(#b4531a,#f3a05f);--bad:#e5484d;--hi:light-dark(#fff3b0,#4a4210);--blue:light-dark(#2563eb,#7aa7ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(28px,3.6vw,40px)}h3{font-size:20px;line-height:1.25}
+code,pre,.mono{font-family:"JetBrains Mono",ui-monospace,Menlo,monospace;font-size:13.5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:0;overflow-x:auto;line-height:1.55;position:relative}
+.kw{color:var(--gd);font-weight:600}.str{color:var(--warn)}.cm{color:var(--mute);font-style:italic}
+button{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+nav.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav.top .in{display:flex;gap:4px;max-width:1240px;margin:0 auto;padding:8px max(5vw,16px);overflow-x:auto}
+nav.top a{flex:none;text-decoration:none;color:var(--ink);padding:8px 12px;border-radius:8px;font-size:14px;font-weight:500}
+nav.top a:hover,nav.top a.on{background:var(--mist);color:var(--gd)}
+html{scroll-padding-top:64px;scroll-behavior:smooth}
+.lede{max-width:68ch;color:var(--mute);margin:12px 0 0;font-size:17px}
+/* hero */
+.hero{background:var(--band);color:var(--on)}
+.hero h1{font-size:clamp(34px,5vw,52px);max-width:22ch}
+.hero p{max-width:62ch;margin:14px 0 0;font-size:17px;opacity:.95}
+.stats{display:flex;flex-wrap:wrap;gap:10px 36px;margin-top:22px}
+.stats b{display:block;font-family:"Space Grotesk";font-size:34px;line-height:1}.stats span{font-size:13px;opacity:.85}
+.star{margin-top:28px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:stretch}
+.starfig{position:relative;background:color-mix(in srgb,#000 14%,transparent);border-radius:16px;min-height:380px}
+.starfig svg{position:absolute;inset:0;width:100%;height:100%}
+.side{display:grid;gap:12px;align-content:start}
+.panel{background:var(--bg);color:var(--ink);border-radius:14px;padding:14px 16px}
+.panel .lab{font-size:13px;color:var(--mute);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:6px 13px;font-size:14px;min-height:36px}
+.chip.on{background:var(--g);border-color:var(--g);color:#fff}
+.card{font-family:"Space Grotesk";font-size:44px;line-height:1}
+.card small{display:block;font-family:Inter;font-size:13px;color:var(--mute);margin-top:6px}
+/* labs */
+.lab-grid{display:grid;gap:22px;margin-top:28px}
+.labx{border:1px solid var(--line);border-radius:16px;overflow:hidden;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr)}
+.labx .txt{padding:20px 22px;background:var(--mist);display:grid;gap:12px;align-content:start}
+.labx .txt p{margin:0}
+.labx .viz{padding:20px 22px;display:grid;gap:14px;align-content:start}
+.say{border-left:3px solid var(--g);padding:4px 0 4px 12px;font-size:15px}
+.say b{display:block;font-size:12px;color:var(--gd);margin-bottom:2px}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-weight:500}
+.btn.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+table.t{border-collapse:collapse;width:100%;font-size:14px}
+.t th,.t td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.t th{font-size:12px;color:var(--mute);font-weight:600}
+.t td.n,.t th.n{text-align:right;font-variant-numeric:tabular-nums}
+.t tr{transition:opacity .35s,background .35s}
+.t tr.off{opacity:.25}.t tr.cur{background:var(--hi)}.t tr.in td{background:color-mix(in srgb,var(--g) 13%,transparent)}
+.big{font-family:"Space Grotesk";font-size:38px;line-height:1}
+.big small{font-family:Inter;font-size:13px;color:var(--mute);display:block;margin-top:4px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;min-height:34px}
+.pill{font-family:"JetBrains Mono";font-size:12.5px;padding:5px 10px;border-radius:7px;background:var(--mist);border:1px solid var(--g);animation:pop .35s both}
+.pill.x{border-color:var(--bad);text-decoration:line-through;opacity:.55}
+.pill.k{border-style:dashed;border-color:var(--blue)}
+@keyframes pop{from{transform:scale(.6);opacity:0}}
+.warn{color:var(--warn);font-size:14px}
+.cal{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;align-items:end;height:170px}
+.cal div{background:var(--line);border-radius:3px 3px 0 0;transition:background .35s,height .5s;position:relative}
+.cal div.in{background:var(--g)}.cal div.cmp{background:var(--blue)}.cal div.sel{outline:2px solid var(--ink);outline-offset:1px}
+.calx{display:grid;grid-template-columns:repeat(24,minmax(0,1fr));gap:3px;font-size:10px;color:var(--mute);text-align:center}
+input[type=range]{width:100%;accent-color:var(--g);min-height:32px}
+.lanes{display:grid;gap:10px}
+.lane{display:grid;grid-template-columns:110px minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:13px}
+.track{position:relative;height:38px;border-radius:9px;background:var(--mist);overflow:hidden}
+.track .src,.track .dst{position:absolute;top:6px;height:26px;padding:0 8px;border-radius:6px;font-size:11.5px;display:grid;place-items:center;background:var(--bg);border:1px solid var(--line)}
+.track .src{left:6px}.track .dst{right:6px}
+.dot{position:absolute;top:14px;width:10px;height:10px;border-radius:50%;background:var(--g);left:70px}
+.ms{font-family:"JetBrains Mono";font-size:12px;text-align:right}
+/* question bank */
+.filters{display:grid;gap:10px;margin-top:22px}
+.filters input{width:100%;max-width:520px;padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:16px}
+.qs{display:grid;gap:10px;margin-top:18px}
+details.q{border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+details.q[open]{border-color:var(--g);box-shadow:0 8px 30px -22px var(--g)}
+details.q summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center}
+details.q summary::-webkit-details-marker{display:none}
+.lv{font-size:12px;font-weight:600;padding:3px 8px;border-radius:6px;background:var(--mist);color:var(--gd);white-space:nowrap}
+.qt{font-weight:600}.qt small{display:block;font-weight:400;color:var(--mute);font-size:13px}
+.done{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);flex:none}
+details.q.ok .done{background:var(--g);border-color:var(--g)}
+.qa{padding:0 16px 16px;display:grid;gap:12px}
+.qa h4{margin:0;font-size:12px;color:var(--mute);font-weight:600}
+.qa p{margin:0;max-width:78ch}
+.ex{background:var(--mist);border-radius:10px;padding:12px 14px}
+.trap{border-left:3px solid var(--bad);padding-left:12px}
+.copy{position:absolute;top:6px;right:6px;font-size:12px;padding:4px 10px;border-radius:6px;border:1px solid var(--line);background:var(--bg);min-height:28px}
+.count{font-size:14px;color:var(--mute)}
+/* dax ref */
+.fx{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px;margin-top:18px}
+.fn{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:8px;align-content:start}
+.fn h3{font-family:"JetBrains Mono";font-size:16px}.fn .c{font-size:12px;color:var(--gd);font-weight:600}
+.fn p{margin:0;font-size:14.5px}.fn .tip{font-size:13.5px;color:var(--mute)}
+/* lod */
+.lodbar{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.lodgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.lodgrid .k{font-size:12px;color:var(--mute);font-weight:600;margin-bottom:6px}
+.stagewrap{overflow:hidden;border:1px solid var(--line);border-radius:14px;margin-top:16px;padding:14px;background:var(--mist)}
+.stage{position:relative;transition:height .5s}
+.ch{position:absolute;left:0;top:0;width:118px;height:28px;border-radius:7px;font-size:11.5px;display:flex;align-items:center;justify-content:space-between;padding:0 8px;background:var(--bg);border:1px solid var(--line);transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .5s,border-color .4s,background .4s;white-space:nowrap;overflow:hidden}
+.ch b{font-variant-numeric:tabular-nums}
+.ch.out{opacity:.18}.ch.ghost{border-style:dashed;border-color:var(--warn)}
+.bk{position:absolute;font-size:12px;font-weight:600;color:var(--gd);transition:opacity .4s,transform .7s}
+.bk span{display:block;font-family:"Space Grotesk";font-size:18px;color:var(--ink)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;font-size:13px;margin-bottom:10px}
+.steps span{padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:var(--bg)}
+.steps span.on{background:var(--g);color:#fff;border-color:var(--g)}
+.ok{color:var(--gd);font-weight:600}.bad{color:var(--bad);font-weight:600}
+.toggle{display:flex;gap:8px;align-items:center;font-size:14px;min-height:40px}
+.toggle input{width:20px;height:20px;accent-color:var(--g)}
+.map td{white-space:normal;vertical-align:top}.map td code{white-space:pre-wrap}
+.plan{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:20px}
+.plan div{border-top:4px solid var(--g);background:var(--mist);border-radius:4px 4px 12px 12px;padding:14px 16px}
+.plan b{font-family:"Space Grotesk";font-size:18px;display:block;margin-bottom:4px}
+.plan p{margin:0;font-size:14.5px}
+footer{color:var(--mute);font-size:13px}
+/* infographics */
+.ig{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:var(--bg);display:grid;gap:12px}
+.ig .cap{font-size:13px;color:var(--mute);margin:0}
+.ig h5{margin:0;font-size:13px;font-weight:600;color:var(--gd)}
+.flow{display:flex;align-items:center;flex-wrap:wrap;row-gap:14px}
+.nd{border:1.5px solid var(--ink);border-radius:9px;padding:6px 10px;font-size:13px;font-weight:600;background:var(--bg);line-height:1.25}
+.nd small{display:block;font-weight:400;color:var(--mute);font-size:11.5px}
+.nd.g{background:var(--g);border-color:var(--g);color:#fff}.nd.g small{color:#ffffffd9}
+.ln{position:relative;flex:1 1 36px;min-width:36px;max-width:130px;height:2px;background:var(--ink);margin:0 4px}
+.ln.d{background:repeating-linear-gradient(90deg,var(--mute) 0 6px,transparent 6px 11px)}
+.ln em{position:absolute;bottom:7px;left:50%;transform:translateX(-50%);font-size:11px;font-style:normal;color:var(--mute);white-space:nowrap}
+.ln i{position:absolute;top:-4px;left:0;width:10px;height:10px;border-radius:50%;background:var(--g);animation:run 2.4s linear infinite;animation-delay:var(--dl,0s)}
+.ln.rv i{animation-direction:reverse}.ln.d i{background:var(--mute)}
+@keyframes run{from{left:0}to{left:calc(100% - 10px)}}
+.cyc>*{border-radius:9px;padding:6px 8px;animation:cyc 6s infinite;animation-delay:calc(var(--i)*2s)}
+@keyframes cyc{0%,30%{background:var(--mist);box-shadow:inset 3px 0 0 var(--g)}36%,100%{background:transparent;box-shadow:none}}
+.cols3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.cols3>div{border-radius:10px;padding:10px;background:var(--mist)}
+.cols3 b{display:block;font-size:13px;margin-bottom:6px}
+.tag{display:inline-block;font-size:12px;padding:3px 8px;border-radius:6px;background:var(--bg);border:1px solid var(--line);margin:0 4px 4px 0;animation:pop .4s both;animation-delay:calc(var(--i)*.15s)}
+.strip{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;position:relative;padding:6px 0}
+.strip span{height:34px;border-radius:5px;background:var(--mist);font-size:10.5px;display:grid;place-items:center;color:var(--mute)}
+.win{position:absolute;top:2px;bottom:2px;left:0;width:calc(25% - 2px);border:2.5px solid var(--g);border-radius:8px;animation:slide 9s steps(9,jump-none) infinite}
+@keyframes slide{from{left:0}to{left:75%}}
+.hb{display:grid;grid-template-columns:minmax(0,150px) minmax(0,1fr) 64px;gap:8px;align-items:center;font-size:13px}
+.hb i{display:block;height:14px;border-radius:3px;background:var(--g);animation:grow 1.1s both}.hb i.b{background:var(--bad)}.hb i.m{background:var(--mute)}
+.hb b{text-align:right;font-variant-numeric:tabular-nums}
+@keyframes grow{from{width:0}}
+.parts{display:flex;gap:3px;flex-wrap:wrap}
+.parts span{flex:1 1 38px;padding:8px 0;text-align:center;font-size:11.5px;border-radius:5px;background:var(--line)}
+.parts span.hot{background:var(--g);color:#fff;animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.55}}
+.steps2{display:grid;gap:6px}
+.steps2>div{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;align-items:start;padding:8px 10px;border-radius:9px;border:1px solid var(--line);animation:cyc2 8s infinite;animation-delay:calc(var(--i)*1s)}
+.steps2>div>span{width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-size:12px;font-weight:600}
+.steps2 p{margin:0;font-size:14px}.steps2 p b{display:block}
+@keyframes cyc2{0%,11%{border-color:var(--g);background:var(--mist)}14%,100%{border-color:var(--line);background:transparent}}
+.venn{position:relative;height:120px;max-width:300px}
+.venn i{position:absolute;top:8px;width:150px;height:104px;border-radius:50%;opacity:.55;display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:600}
+.venn i:first-child{left:0;background:var(--g)}.venn i:last-child{left:100px;background:var(--blue)}
+.mini{display:flex;align-items:flex-end;gap:8px;height:110px;padding-top:6px}
+.mini div{flex:1;background:var(--g);border-radius:4px 4px 0 0;transition:height .7s cubic-bezier(.2,.8,.2,1);position:relative}
+.mini div span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:11px;color:var(--mute)}
+.ok2{color:var(--gd);font-weight:700}.no2{color:var(--bad);font-weight:700}
+.ops{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.ops ol{margin:0;padding:0;list-style:none;display:grid;gap:5px;counter-reset:o}
+.ops li{padding:7px 10px;border-radius:8px;border:1px solid var(--line);font-size:13.5px;animation:cyc3 10s infinite;animation-delay:calc(var(--i)*1s)}
+.ops li.k{border-color:var(--g);font-weight:600}
+@keyframes cyc3{0%,8%{background:var(--hi)}10%,100%{background:transparent}}
+.igs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px;margin-top:24px}
+@media(max-width:600px){.cols3{grid-template-columns:minmax(0,1fr)}.ops{grid-template-columns:minmax(0,1fr)}.hb{grid-template-columns:96px minmax(0,1fr) 52px}}
+
+@media(max-width:1000px){.star{grid-template-columns:minmax(0,1fr)}.labx{grid-template-columns:minmax(0,1fr)}.lodgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.starfig{min-height:330px}.lane{grid-template-columns:74px minmax(0,1fr) 64px}.cal{height:120px}.calx span:nth-child(odd){visibility:hidden}details.q summary{grid-template-columns:minmax(0,1fr) auto}details.q summary .lv{grid-column:1/-1;justify-self:start}.big{font-size:30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<nav class="top"><div class="in" id="nav">
+ <a href="#start">Start</a><a href="#labs">Concept labs</a><a href="#info">Infographics</a><a href="#lod">Tableau LOD → DAX</a><a href="#bank">Interview questions</a><a href="#dax">DAX functions</a><a href="#plan">7-day plan</a>
+</div></nav>
+
+<header class="band hero" id="start"><div class="wrap">
+ <h1>Power BI interview playbook: concepts you can explain, not just recite</h1>
+ <p>The questions panels ask most, each with a model answer and a real project example to tell. Live labs show filter context, CALCULATE and Tableau LODs at work on real numbers. Click a slicer below and watch the filter travel.</p>
+ <div class="stats" id="stats"></div>
+ <div class="star">
+  <div class="starfig" id="starfig"><svg id="starsvg" role="img" aria-label="Star schema: Region, Product and Customer dimensions filter the Orders fact table"></svg></div>
+  <div class="side">
+   <div class="panel"><div class="lab">Slicer · Region</div><div class="chips" data-dim="Region"></div></div>
+   <div class="panel"><div class="lab">Slicer · Product (Sub-Category)</div><div class="chips" data-dim="Sub"></div></div>
+   <div class="panel"><div class="lab">Card · <code>[Sales] = SUM(Orders[Sales])</code></div><div class="card" id="heroVal">2,350<small id="heroSub">12 order rows · 6 customers in filter context</small></div></div>
+  </div>
+ </div>
+</div></header>
+
+<section class="band" style="padding-bottom:0"><div class="wrap">
+ <h2>How to answer: Answer → Example → Trade-off</h2>
+ <p class="lede">Strong candidates answer the question asked in one sentence, then tell a short story from a real project, then name a trade-off or limit. Every question below is written that way. Practise saying the <b>“Say it in the interview”</b> parts out loud; 60–90 seconds each.</p>
+</div></section>
+
+<section class="band" id="labs"><div class="wrap">
+ <h2>Concept labs</h2>
+ <p class="lede">The six ideas behind most DAX questions. Each lab computes its numbers live from the same 12-row <code>Orders</code> table the star schema uses (fictional sample data).</p>
+ <div class="lab-grid">
+
+  <article class="labx"><div class="txt">
+   <h3>1 · Row context: SUM vs SUMX</h3>
+   <p>An iterator (<code>SUMX</code>, <code>AVERAGEX</code>…) walks a table one row at a time, evaluates the expression in that row’s <b>row context</b>, then aggregates. <code>SUM</code> only adds up one column.</p>
+   <div class="say"><b>Say it in the interview</b>“Revenue is Qty × Price per line. SUM(Qty) × SUM(Price) multiplies two totals and overstates it; SUMX multiplies first on each line, then sums. On a 40-million-row fact I’d still prefer a stored Line Amount column if the business reuses it.”</div>
+  </div><div class="viz">
+   <div class="ctrl"><button class="btn pri" id="sxPlay">Play SUMX</button><button class="btn" id="sxWrong">Show the SUM × SUM mistake</button></div>
+   <div class="scroll"><table class="t" id="sxT"></table></div>
+   <div style="display:flex;gap:28px;flex-wrap:wrap"><div class="big" id="sxAcc">0<small>SUMX(Lines, [Qty] * [Price])</small></div><div class="big" id="sxBad" style="color:var(--mute)">?<small>SUM([Qty]) * SUM([Price])</small></div></div>
+  </div></article>
+
+  <article class="labx"><div class="txt">
+   <h3>2 · Filter context and CALCULATE</h3>
+   <p>Every visual cell starts with a <b>filter context</b> (here: the matrix row Region = East). <code>CALCULATE</code> evaluates an expression after adding, replacing or removing filters. Step through the classic five.</p>
+   <div class="say"><b>Say it in the interview</b>“CALCULATE is the only function that changes filter context. A boolean filter on a column overwrites any filter on that column; KEEPFILTERS intersects instead. I used REMOVEFILTERS for % of total in a regional P&amp;L.”</div>
+  </div><div class="viz">
+   <div class="ctrl" id="calcBtns"></div>
+   <pre id="calcCode"></pre>
+   <div class="pills" id="calcPills"></div>
+   <div style="display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap"><div class="big" id="calcVal"></div><p id="calcNote" style="margin:0;max-width:44ch;font-size:15px"></p></div>
+   <div class="scroll"><table class="t" id="calcT"></table></div>
+  </div></article>
+
+  <article class="labx"><div class="txt">
+   <h3>3 · Context transition</h3>
+   <p>A calculated column has a row context but <b>no filter context</b>, so <code>SUM(Orders[Sales])</code> returns the grand total on every row. Wrapping it in <code>CALCULATE</code> turns the current row into a filter: that is context transition. Measures are wrapped in CALCULATE automatically.</p>
+   <div class="say"><b>Say it in the interview</b>“In a Customer table I needed lifetime sales for segmentation. SUM gave 2,350 on every row; CALCULATE(SUM(...)) made the row’s customer a filter. That’s also why calling a measure inside an iterator is powerful, and expensive on big tables.”</div>
+  </div><div class="viz">
+   <div class="ctrl"><button class="chip on" data-ct="0">= SUM(Orders[Sales])</button><button class="chip" data-ct="1">= CALCULATE(SUM(Orders[Sales]))</button></div>
+   <div class="scroll"><table class="t" id="ctT"></table></div>
+  </div></article>
+
+  <article class="labx"><div class="txt">
+   <h3>4 · Relationships, direction and USERELATIONSHIP</h3>
+   <p>Filters flow from the <b>one</b> side to the <b>many</b> side. A Customer slicer filters Orders; Orders doesn’t filter Customer unless the relationship is bi-directional. Turn it on and watch the side effect.</p>
+   <div class="say"><b>Say it in the interview</b>“I keep relationships single-direction. When a report needed ‘customers who bought Phones’, I used CROSSFILTER(…, BOTH) inside that one measure instead of making the model bi-directional, which avoided ambiguity and kept the other visuals fast.”</div>
+  </div><div class="viz">
+   <div class="ctrl"><span style="font-size:14px">Slicer on Orders[Sub-Category]:</span><button class="chip on" data-bd="Phones">Phones</button><button class="chip" data-bd="Tables">Tables</button><label class="toggle"><input type="checkbox" id="bdi"> Both directions</label></div>
+   <div class="big" id="bdVal"></div>
+   <div class="scroll"><table class="t" id="bdT"></table></div>
+  </div></article>
+
+  <article class="labx"><div class="txt">
+   <h3>5 · Time intelligence</h3>
+   <p>Needs a contiguous date table marked as a date table and related to the fact. Drag the month, then switch the pattern: green is the period that is summed, blue is the comparison period.</p>
+   <div class="say"><b>Say it in the interview</b>“For a retail client the exec card showed MTD, YTD and YoY%. I built them on a marked Date table with DATESYTD and SAMEPERIODLASTYEAR, and used a fiscal year end of 31 March by passing \"3-31\" as year_end_date.”</div>
+  </div><div class="viz">
+   <div class="ctrl" id="tiBtns"></div>
+   <div class="cal" id="cal"></div><div class="calx" id="calx"></div>
+   <input type="range" id="tiM" min="0" max="23" value="19" aria-label="Selected month">
+   <pre id="tiCode"></pre>
+   <div style="display:flex;gap:28px;flex-wrap:wrap"><div class="big" id="tiVal"></div><div class="big" id="tiCmp"></div></div>
+  </div></article>
+
+  <article class="labx"><div class="txt">
+   <h3>6 · Import vs DirectQuery vs Direct Lake</h3>
+   <p>Where the data sits when a visual asks a question. Click the slicer and watch each mode answer. Speeds are relative; real numbers depend on source, model and capacity.</p>
+   <div class="say"><b>Say it in the interview</b>“Import for most models: fastest, full DAX, scheduled refresh. DirectQuery when data must be near real-time or too big to copy, accepting source load and DAX limits. On Fabric, Direct Lake reads Delta tables in OneLake into memory without a refresh copy. Composite models mix them.”</div>
+  </div><div class="viz">
+   <div class="ctrl"><button class="btn pri" id="smGo">Click a slicer</button></div>
+   <div class="lanes" id="lanes"></div>
+  </div></article>
+ </div>
+</div></section>
+
+<section class="band" id="info" style="padding-top:0"><div class="wrap">
+ <h2>Infographics: the three pictures to draw on the whiteboard</h2>
+ <p class="lede">When an interviewer asks “how does it work?”, sketching one of these wins the room.</p>
+ <div class="igs">
+  <figure class="ig" style="margin:0"><h5>What happens when a user clicks a slicer</h5>
+   <div class="flow"><span class="nd g">Slicer click<small>Region = East</small></span><span class="ln"><i></i></span><span class="nd">DAX query<small>SUMMARIZECOLUMNS per visual</small></span><span class="ln" style="--dl:.4s"><i></i></span><span class="nd">Formula engine<small>single-threaded logic</small></span><span class="ln" style="--dl:.8s"><i></i></span><span class="nd">Storage engine<small>VertiPaq scan or SQL (DirectQuery)</small></span><span class="ln rv" style="--dl:1.2s"><i></i></span><span class="nd g">Visual renders<small>cache reused next time</small></span></div>
+   <p class="cap">Every visual on the page sends its own query, which is why fewer visuals mean faster pages. Performance Analyzer times each hop; DAX Studio’s Server Timings split formula-engine from storage-engine time.</p></figure>
+  <figure class="ig" style="margin:0"><h5>CALCULATE in four steps (in this order)</h5>
+   <div class="steps2">
+    <div style="--i:0"><span>1</span><p><b>Evaluate the filter arguments</b>in the original filter context, e.g. VALUES(Geo[Region]) or 'Date'[Year] = 2025.</p></div>
+    <div style="--i:1"><span>2</span><p><b>Context transition</b>if there is a row context, the current row becomes a filter.</p></div>
+    <div style="--i:2"><span>3</span><p><b>Apply modifiers</b>REMOVEFILTERS / ALL, ALLSELECTED, USERELATIONSHIP, CROSSFILTER.</p></div>
+    <div style="--i:3"><span>4</span><p><b>Apply the filters, then evaluate</b>each filter replaces the filter on its columns, unless wrapped in KEEPFILTERS (intersect).</p></div>
+   </div></figure>
+  <figure class="ig" style="margin:0;grid-column:1/-1"><h5>Order of operations: Tableau vs Power BI</h5>
+   <div class="ops"><div><p class="cap" style="margin-bottom:6px">Tableau: fixed pipeline</p><ol>
+    <li style="--i:0">Extract filters</li><li style="--i:1">Data source filters</li><li style="--i:2">Context filters</li><li class="k" style="--i:3">FIXED LOD calculated</li><li style="--i:4">Dimension filters</li><li class="k" style="--i:5">INCLUDE / EXCLUDE LOD calculated</li><li style="--i:6">Measure filters</li><li style="--i:7">Table calculations</li><li style="--i:8">Table calculation filters</li></ol></div>
+    <div><p class="cap" style="margin-bottom:6px">Power BI: filter context per measure</p><ol>
+    <li style="--i:0">Power Query filters (rows never loaded)</li><li style="--i:1">RLS roles filter the model</li><li style="--i:2">Report, page and visual filters + slicers</li><li style="--i:3">Visual’s own grouping (rows / columns)</li><li class="k" style="--i:4">Each measure’s CALCULATE adds, replaces or removes filters</li><li style="--i:5">Measure filters on the visual (Top N, value filters)</li><li class="k" style="--i:6">Visual calculations over the visual’s matrix</li></ol>
+    <p class="cap" style="margin-top:8px">There’s no FIXED-before-dimension-filter switch in DAX: you decide per measure what to keep (VALUES, KEEPFILTERS, ALLSELECTED) and what to remove (REMOVEFILTERS, ALLEXCEPT).</p></div></div></figure>
+ </div>
+</div></section>
+
+<section class="band" id="lod" style="background:var(--mist)"><div class="wrap">
+ <h2>Tableau LOD → DAX, proved on the same data</h2>
+ <p class="lede">Pick an LOD. The rows regroup to the LOD’s grain, then land in the view. Two independent engines compute the answer: one follows Tableau’s order of operations, the other follows DAX filter-context rules. Add a dimension filter, and promote it to a context filter, to see why the DAX has to change.</p>
+ <div class="lodbar" id="lodBtns"></div>
+ <div class="ctrl" style="margin-top:12px">
+  <label class="toggle"><input type="checkbox" id="fOn"> Filter: Sub-Category ≠ Tables</label>
+  <label class="toggle"><input type="checkbox" id="fCtx" disabled> Tableau: add to context</label>
+  <button class="btn" id="lodReplay">Replay animation</button>
+ </div>
+ <div class="lodgrid">
+  <div><div class="k">Tableau</div><pre id="lodTab"></pre></div>
+  <div><div class="k">Power BI · DAX measure</div><pre id="lodDax"></pre></div>
+ </div>
+ <div class="stagewrap"><div class="steps" id="lodSteps"><span>1 · source rows</span><span>2 · filters</span><span>3 · LOD grain</span><span>4 · into the view</span></div><div class="stage" id="lodStage"></div></div>
+ <div class="lodgrid">
+  <div><div class="k">Result in the view</div><div class="scroll"><table class="t" id="lodRes"></table></div></div>
+  <div><div class="k">Why</div><p id="lodWhy" style="margin:0"></p></div>
+ </div>
+ <h3 style="margin-top:34px">The full translation table</h3>
+ <div class="scroll" style="margin-top:12px"><table class="t map" id="mapT"></table></div>
+</div></section>
+
+<section class="band" id="bank"><div class="wrap">
+ <h2>Interview questions panels ask most</h2>
+ <p class="lede">Each one has the answer, a real-time example to tell as your own project story (adapt the numbers to your work), the trap most people fall into, and the follow-up to expect. Tick the circle once you can say it without reading.</p>
+ <div class="filters">
+  <input id="qq" type="search" placeholder="Search questions, e.g. RLS, ALLSELECTED, refresh" aria-label="Search questions">
+  <div class="chips" id="lvF"></div><div class="chips" id="tpF"></div>
+  <div class="count" id="qCount"></div>
+ </div>
+ <div class="qs" id="qs"></div>
+</div></section>
+
+<section class="band" id="dax" style="background:var(--mist)"><div class="wrap">
+ <h2>DAX functions you will be asked about</h2>
+ <p class="lede">Syntax, what it does, an example from a real model, and the interview angle.</p>
+ <div class="filters"><input id="fq" type="search" placeholder="Search functions, e.g. TREATAS, window, time" aria-label="Search functions"><div class="chips" id="fcF"></div></div>
+ <div class="fx" id="fx"></div>
+</div></section>
+
+<section class="band" id="plan"><div class="wrap">
+ <h2>7-day prep plan</h2>
+ <div class="plan" id="planG"></div>
+ <p class="lede" style="margin-top:26px">Feature status is as of late 2026. Power BI ships monthly, so check the latest monthly feature summary before an interview and say “preview” when you aren’t sure something is GA.</p>
+ <footer style="margin-top:20px">The Orders, Lines and monthly sales data are fictional samples. Every number on this page is computed live from them.</footer>
+</div></section>
+
+<script>
+{
+/* ================= data ================= */
+const O = [['East','Phones','Asha',200],['East','Phones','Ravi',150],['East','Chairs','Asha',100],['East','Chairs','Meera',250],['East','Tables','Ravi',300],['East','Tables','Meera',80],
+ ['West','Phones','John',400],['West','Phones','Omar',90],['West','Chairs','John',120],['West','Chairs','Lena',180],['West','Tables','Lena',220],['West','Tables','Omar',260]]
+ .map(([Region,Sub,Customer,Sales],id) => ({id,Region,Sub,Customer,Sales}));
+const LINES = [['Phone X',2,300],['Phone X',1,300],['Chair Pro',4,50],['Desk Lite',1,220],['Chair Pro',2,50],['Desk Lite',3,220]].map(([p,q,pr]) => ({p,q,pr}));
+const MONTHS = Array.from({length:24},(_,i) => ({y:2024+Math.floor(i/12), m:i%12, v:Math.round(120 + i*4 + 25*Math.sin(i*0.9))}));
+const MN = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const nf = v => v === null || v === undefined || Number.isNaN(v) ? '(blank)' : Number(v).toLocaleString('en-GB',{maximumFractionDigits:2});
+const sum = (rs, f = r => r.Sales) => rs.reduce((a, r) => a + f(r), 0);
+const uniq = a => [...new Set(a)];
+const store = { get(k,d){ try{ return JSON.parse(localStorage.getItem(k)) ?? d }catch{ return d } }, set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)) }catch{} } };
+const KW = /\b(VAR|RETURN|CALCULATE|CALCULATETABLE|FILTER|ALL|ALLEXCEPT|ALLSELECTED|REMOVEFILTERS|KEEPFILTERS|VALUES|DISTINCT|SUMX|SUM|AVERAGEX|AVERAGE|MAXX|MINX|COUNTROWS|DISTINCTCOUNT|DIVIDE|IF|SWITCH|TRUE|FALSE|SELECTEDVALUE|HASONEVALUE|ISINSCOPE|RANKX|TOPN|DATESYTD|TOTALYTD|SAMEPERIODLASTYEAR|DATEADD|DATESINPERIOD|USERELATIONSHIP|CROSSFILTER|TREATAS|RELATED|USERPRINCIPALNAME|BLANK|MAX|MIN|FIXED|INCLUDE|EXCLUDE|AVG|COUNTD|THEN|END|ELSE|IIF|RUNNING_SUM|WINDOW_SUM|LOOKUP|RANK|TOTAL|INDEX|ATTR|ZN|ORDERBY|OFFSET|WINDOW|RUNNINGSUM|MOVINGAVERAGE|PREVIOUS|COALESCE|ADDCOLUMNS|SUMMARIZE|SUMMARIZECOLUMNS|ISBLANK|EOMONTH|EDATE|LOOKUPVALUE|CONCATENATEX|FORMAT|PARALLELPERIOD|NOT|IN|AND|OR|DESC|ASC|DENSE|BOTH|YEAR|MONTH|DAY)\b/g;
+function hl(code){
+  return esc(code).split('\n').map(line => {
+    const ci = line.indexOf('--'); let a = line, c = '';
+    if (ci >= 0) { a = line.slice(0, ci); c = `<span class="cm">${line.slice(ci)}</span>`; }
+    a = a.replace(/(&quot;.*?&quot;)|(&#39;.*?&#39;)/g, (m, d, s) => d ? `<span class="str">${d}</span>` : m).replace(KW, '<span class="kw">$1</span>');
+    return a + c;
+  }).join('\n');
+}
+const pre = (el, code) => { el.innerHTML = hl(code) + '<button class="copy" type="button">Copy</button>'; el.dataset.code = code; };
+
+/* ================= hero: star schema ================= */
+const hs = {Region:null, Sub:null};
+const DIM = {Region:['East','West'], Sub:['Phones','Chairs','Tables']};
+for (const el of $$('.side .chips')) {
+  const d = el.dataset.dim;
+  el.innerHTML = ['All', ...DIM[d]].map(v => `<button class="chip ${v === 'All' ? 'on' : ''}" data-hd="${d}" data-hv="${v}">${v}</button>`).join('');
+}
+const svg = $('#starsvg');
+const NODES = {Orders:{x:.5,y:.52,w:150,h:96,fact:1}, Region:{x:.16,y:.2}, Product:{x:.84,y:.2}, Customer:{x:.5,y:.9}};
+function drawStar(pulse){
+  const W = svg.clientWidth, H = svg.clientHeight, sm = W < 520;
+  const P = k => ({x:NODES[k].x*W, y:NODES[k].y*H});
+  const rows = O.filter(r => (!hs.Region || r.Region === hs.Region) && (!hs.Sub || r.Sub === hs.Sub));
+  const fo = P('Orders');
+  let s = '<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#ffffffcc"/></marker></defs>';
+  for (const k of ['Region','Product','Customer']) {
+    const p = P(k);
+    s += `<line x1="${p.x}" y1="${p.y}" x2="${fo.x}" y2="${fo.y}" stroke="#ffffff88" stroke-width="2" stroke-dasharray="${k === 'Customer' ? '0' : '0'}" marker-end="url(#ar)"/>`;
+    const mx = (p.x*.45 + fo.x*.55), my = (p.y*.45 + fo.y*.55);
+    if (!sm) s += `<text x="${mx + 8}" y="${my - 6}" fill="#ffffffcc" font-size="12" font-family="Inter">1 → *</text>`;
+  }
+  const bw = sm ? 96 : 128, bh = 50;
+  for (const k of ['Region','Product','Customer']) {
+    const p = P(k), act = (k === 'Region' && hs.Region) || (k === 'Product' && hs.Sub);
+    const sub = k === 'Region' ? (hs.Region || 'All regions') : k === 'Product' ? (hs.Sub || 'All products') : uniq(rows.map(r => r.Customer)).length + ' in context';
+    s += `<g><rect x="${p.x - bw/2}" y="${p.y - bh/2}" width="${bw}" height="${bh}" rx="10" fill="${act ? '#ffffff' : '#0b8a55'}" stroke="#fff" stroke-width="1.5"/>
+      <text x="${p.x}" y="${p.y - 4}" text-anchor="middle" font-family="Space Grotesk" font-weight="600" font-size="15" fill="${act ? '#0b0b10' : '#fff'}">${k}</text>
+      <text x="${p.x}" y="${p.y + 14}" text-anchor="middle" font-family="Inter" font-size="11.5" fill="${act ? '#0b0b10' : '#ffffffcc'}">${esc(sub)}</text></g>`;
+  }
+  const fw = sm ? 150 : 190, fh = sm ? 120 : 132;
+  s += `<rect x="${fo.x - fw/2}" y="${fo.y - fh/2}" width="${fw}" height="${fh}" rx="12" fill="#0b0b10" stroke="#fff" stroke-width="2"/>
+   <text x="${fo.x}" y="${fo.y - fh/2 + 20}" text-anchor="middle" font-family="Space Grotesk" font-weight="600" font-size="15" fill="#fff">Orders (fact)</text>`;
+  const cw = (fw - 20) / 4;
+  O.forEach((r, i) => {
+    const on = rows.includes(r), x = fo.x - fw/2 + 10 + (i % 4) * cw, y = fo.y - fh/2 + 32 + Math.floor(i / 4) * ((fh - 42) / 3);
+    s += `<rect x="${x + 1}" y="${y}" width="${cw - 4}" height="${(fh - 42)/3 - 5}" rx="4" fill="${on ? '#00d47e' : '#ffffff18'}" style="transition:fill .4s"><title>${r.Customer} · ${r.Sub} · ${r.Sales}</title></rect>`;
+    if (!sm) s += `<text x="${x + cw/2 - 1}" y="${y + (fh - 42)/6 + 1}" text-anchor="middle" font-size="10" font-family="JetBrains Mono" fill="${on ? '#0b0b10' : '#ffffff55'}">${r.Sales}</text>`;
+  });
+  if (pulse) { const p = P(pulse); s += `<circle r="7" fill="#fff"><animate attributeName="cx" from="${p.x}" to="${fo.x}" dur=".7s" fill="freeze"/><animate attributeName="cy" from="${p.y}" to="${fo.y}" dur=".7s" fill="freeze"/><animate attributeName="opacity" values="1;1;0" dur=".9s" fill="freeze"/></circle>`; }
+  svg.innerHTML = s;
+  countTo($('#heroVal'), sum(rows), `${rows.length} order rows · ${uniq(rows.map(r => r.Customer)).length} customers in filter context`);
+}
+function countTo(el, to, sub){
+  const from = +el.dataset.v || 0, t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 600;
+  el.dataset.v = to;
+  const tick = t => { const k = dur ? Math.min(1, (t - t0) / dur) : 1, v = from + (to - from) * (1 - (1 - k) ** 3);
+    el.innerHTML = `${nf(Math.round(v))}<small>${esc(sub)}</small>`; if (k < 1) requestAnimationFrame(tick); };
+  requestAnimationFrame(tick);
+}
+const heroRO = new ResizeObserver(() => drawStar()); heroRO.observe($('#starfig'));
+
+/* ================= lab 1: SUMX ================= */
+function sxTable(cur){
+  $('#sxT').innerHTML = `<thead><tr><th>Product</th><th class="n">Qty</th><th class="n">Price</th><th class="n">Qty × Price</th></tr></thead><tbody>${LINES.map((l, i) =>
+    `<tr class="${i === cur ? 'cur' : i < cur ? 'in' : ''}"><td>${l.p}</td><td class="n">${l.q}</td><td class="n">${l.pr}</td><td class="n">${i <= cur ? nf(l.q * l.pr) : ''}</td></tr>`).join('')}</tbody>`;
+}
+let sxTimer = null;
+function sxPlay(){
+  clearInterval(sxTimer); let i = -1, acc = 0; $('#sxAcc').firstChild.textContent = '0';
+  sxTimer = setInterval(() => { i++; if (i >= LINES.length) { clearInterval(sxTimer); return; } acc += LINES[i].q * LINES[i].pr; sxTable(i); $('#sxAcc').firstChild.textContent = nf(acc); }, 650);
+}
+sxTable(-1); $('#sxAcc').firstChild.textContent = nf(sum(LINES, l => l.q * l.pr));
+$('#sxPlay').onclick = sxPlay;
+$('#sxWrong').onclick = () => { const q = sum(LINES, l => l.q), p = sum(LINES, l => l.pr); $('#sxBad').innerHTML = `${nf(q * p)}<small>SUM([Qty]) × SUM([Price]) = ${q} × ${nf(p)}. Wrong grain.</small>`; $('#sxBad').style.color = 'var(--bad)'; };
+
+/* ================= lab 2: CALCULATE stepper ================= */
+const CALC = [
+ {b:'[Sales]', code:'Sales East = [Sales]   -- matrix row: Region = "East"', f:{Region:['East']}, p:[['Region = East','']], n:'No CALCULATE: the measure sees only the filter coming from the matrix row.'},
+ {b:'Add a filter', code:'CALCULATE ( [Sales], Orders[Sub-Category] = "Chairs" )', f:{Region:['East'], Sub:['Chairs']}, p:[['Region = East',''],['Sub-Category = Chairs','']], n:'A filter on a new column is added to the existing context: East AND Chairs.'},
+ {b:'REMOVEFILTERS', code:'CALCULATE ( [Sales], REMOVEFILTERS ( Orders[Region] ) )', f:{}, p:[['Region = East','x']], n:'The Region filter is removed, so every row in the matrix shows the grand total. This is the denominator for % of total.'},
+ {b:'Overwrite', code:'CALCULATE ( [Sales], Orders[Region] = "West" )', f:{Region:['West']}, p:[['Region = East','x'],['Region = West','']], n:'The trap: a boolean filter on the same column replaces the outer filter, so the East row shows West’s number.'},
+ {b:'KEEPFILTERS', code:'CALCULATE ( [Sales], KEEPFILTERS ( Orders[Region] = "West" ) )', f:{Region:[]}, p:[['Region = East',''],['Region = West','k']], n:'KEEPFILTERS intersects instead of replacing: East ∩ West is empty, so the result is blank.'},
+ {b:'% of total', code:'% of Total =\nDIVIDE ( [Sales], CALCULATE ( [Sales], REMOVEFILTERS ( Orders[Region] ) ) )', pct:1, f:{Region:['East']}, p:[['Region = East','']], n:'Numerator in the cell’s context, denominator with Region removed. DIVIDE returns blank instead of an error when the denominator is 0.'}];
+const cfilter = f => O.filter(r => (!f.Region || f.Region.includes(r.Region)) && (!f.Sub || f.Sub.includes(r.Sub)));
+$('#calcBtns').innerHTML = CALC.map((c, i) => `<button class="chip ${i ? '' : 'on'}" data-cs="${i}">${i + 1} · ${c.b}</button>`).join('');
+function calcShow(i){
+  const c = CALC[i]; $$('[data-cs]').forEach(b => b.classList.toggle('on', +b.dataset.cs === i));
+  pre($('#calcCode'), c.code);
+  $('#calcPills').innerHTML = c.p.map(([t, k]) => `<span class="pill ${k}">${t}</span>`).join('');
+  const rows = cfilter(c.f), v = rows.length ? sum(rows) : null;
+  $('#calcVal').innerHTML = c.pct ? `${(sum(cfilter({Region:['East']})) / sum(O) * 100).toFixed(1)}%<small>East ÷ all regions</small>` : `${nf(v)}<small>value in the East row</small>`;
+  $('#calcNote').textContent = c.n;
+  $('#calcT').innerHTML = `<thead><tr><th>Region</th><th>Sub-Category</th><th>Customer</th><th class="n">Sales</th></tr></thead><tbody>${O.map(r => `<tr class="${rows.includes(r) ? 'in' : 'off'}"><td>${r.Region}</td><td>${r.Sub}</td><td>${r.Customer}</td><td class="n">${r.Sales}</td></tr>`).join('')}</tbody>`;
+}
+calcShow(0);
+
+/* ================= lab 3: context transition ================= */
+function ctShow(mode, anim){
+  const cs = uniq(O.map(r => r.Customer));
+  $('#ctT').innerHTML = `<thead><tr><th>Customer[Name]</th><th>Region</th><th class="n">Lifetime Sales (calc column)</th></tr></thead><tbody>${cs.map((c, i) =>
+    `<tr style="${anim ? `animation:pop .4s both;animation-delay:${i * 90}ms` : ''}"><td>${c}</td><td>${O.find(r => r.Customer === c).Region}</td><td class="n ${mode ? 'ok' : 'bad'}">${nf(mode ? sum(O.filter(r => r.Customer === c)) : sum(O))}</td></tr>`).join('')}</tbody>`;
+}
+ctShow(0);
+
+/* ================= lab 4: bi-directional ================= */
+let bdSub = 'Phones';
+function bdShow(){
+  const both = $('#bdi').checked, cs = uniq(O.map(r => r.Customer)), buyers = uniq(O.filter(r => r.Sub === bdSub).map(r => r.Customer));
+  const vis = both ? buyers : cs;
+  $('#bdVal').innerHTML = `${vis.length}<small>COUNTROWS(Customer) with the slicer on Orders[Sub-Category] = ${bdSub}${both ? '. Bi-directional: Orders now filters Customer' : '. Single direction: Orders can’t filter Customer, so every customer counts'}</small>`;
+  $('#bdT').innerHTML = `<thead><tr><th>Customer</th><th>Bought ${bdSub}?</th></tr></thead><tbody>${cs.map(c => `<tr class="${vis.includes(c) ? 'in' : 'off'}"><td>${c}</td><td>${buyers.includes(c) ? 'yes' : 'no'}</td></tr>`).join('')}</tbody>`;
+}
+bdShow();
+
+/* ================= lab 5: time intelligence ================= */
+const TI = [
+ {k:'YTD', code:'Sales YTD = CALCULATE ( [Sales], DATESYTD ( \'Date\'[Date] ) )', sel:(i,s) => MONTHS[i].y === MONTHS[s].y && i <= s},
+ {k:'Same period LY', code:'Sales PY = CALCULATE ( [Sales], SAMEPERIODLASTYEAR ( \'Date\'[Date] ) )', sel:(i,s) => i === s - 12, cmpBase:1},
+ {k:'YoY %', code:'YoY % =\nVAR Cur = [Sales]\nVAR PY  = CALCULATE ( [Sales], SAMEPERIODLASTYEAR ( \'Date\'[Date] ) )\nRETURN DIVIDE ( Cur - PY, PY )', sel:(i,s) => i === s, cmp:(i,s) => i === s - 12, yoy:1},
+ {k:'Rolling 3M', code:'Sales R3M =\nCALCULATE ( [Sales],\n    DATESINPERIOD ( \'Date\'[Date], MAX ( \'Date\'[Date] ), -3, MONTH ) )', sel:(i,s) => i <= s && i > s - 3},
+ {k:'PY YTD', code:'Sales PYTD =\nCALCULATE ( [Sales], DATESYTD ( SAMEPERIODLASTYEAR ( \'Date\'[Date] ) ) )', sel:(i,s) => s >= 12 && MONTHS[i].y === MONTHS[s].y - 1 && MONTHS[i].m <= MONTHS[s].m}];
+let tiK = 0;
+$('#tiBtns').innerHTML = TI.map((t, i) => `<button class="chip ${i ? '' : 'on'}" data-ti="${i}">${t.k}</button>`).join('');
+$('#calx').innerHTML = MONTHS.map(m => `<span>${MN[m.m][0]}${m.m === 0 ? '’' + String(m.y).slice(2) : ''}</span>`).join('');
+const mx = Math.max(...MONTHS.map(m => m.v));
+$('#cal').innerHTML = MONTHS.map(m => `<div style="height:${m.v / mx * 100}%" title="${MN[m.m]} ${m.y}: ${m.v}k"></div>`).join('');
+function tiShow(){
+  const s = +$('#tiM').value, t = TI[tiK], bars = $$('#cal div');
+  bars.forEach((b, i) => { b.className = (t.sel(i, s) ? 'in' : t.cmp && t.cmp(i, s) ? 'cmp' : '') + (i === s ? ' sel' : ''); });
+  pre($('#tiCode'), t.code);
+  const lbl = `${MN[MONTHS[s].m]} ${MONTHS[s].y}`, tot = MONTHS.filter((_, i) => t.sel(i, s)).reduce((a, m) => a + m.v, 0);
+  if (t.yoy) { const py = s >= 12 ? MONTHS[s - 12].v : null;
+    $('#tiVal').innerHTML = py ? `${((MONTHS[s].v - py) / py * 100).toFixed(1)}%<small>${lbl}: ${MONTHS[s].v}k vs ${py}k last year</small>` : `(blank)<small>No prior-year data, so DIVIDE returns blank</small>`; }
+  else $('#tiVal').innerHTML = tot ? `${nf(tot)}k<small>${t.k} at ${lbl}</small>` : `(blank)<small>No data in the shifted period</small>`;
+  $('#tiCmp').innerHTML = `${MONTHS[s].v}k<small>[Sales] in ${lbl}</small>`;
+}
+$('#tiM').oninput = tiShow; tiShow();
+
+/* ================= lab 6: storage modes ================= */
+const LANES = [['Import','VertiPaq','visual',350],['DirectQuery','SQL source','visual',1600],['Direct Lake','OneLake Delta','visual',600]];
+$('#lanes').innerHTML = LANES.map(([n, s], i) => `<div class="lane"><b>${n}</b><div class="track"><span class="src">${s}</span><span class="dst">visual</span><span class="dot" id="dot${i}" style="opacity:0"></span></div><span class="ms" id="ms${i}">—</span></div>`).join('') +
+ '<p class="note" style="margin:0;font-size:13px;color:var(--mute)">Import answers from memory loaded at refresh. DirectQuery sends a query to the source on every interaction. Direct Lake pages Delta columns from OneLake into memory on first use, then answers from memory.</p>';
+$('#smGo').onclick = () => LANES.forEach(([, , , d], i) => {
+  const dot = $('#dot' + i), tr = dot.parentElement, w = tr.clientWidth - 150;
+  dot.animate([{transform:'translateX(0)', opacity:1}, {transform:`translateX(${w}px)`, opacity:1}], {duration:d, easing:'ease-in-out', fill:'forwards'});
+  $('#ms' + i).textContent = '…'; setTimeout(() => $('#ms' + i).textContent = ['fastest','slowest','fast'][i], d);
+});
+
+/* ================= LOD lab: two independent engines ================= */
+const LOD = [
+ {id:'fixed', b:'FIXED', view:['Region','Sub'], grain:'Region',
+  tab:'Region Total = { FIXED [Region] : SUM([Sales]) }\n% of Region   = SUM([Sales]) / SUM([Region Total])',
+  dax:c => c ? 'Region Total =\n-- context filter → keep slicer filters, then pin the row\'s Region\nCALCULATE ( [Sales], ALLSELECTED (), VALUES ( Orders[Region] ) )'
+             : 'Region Total =\n-- ignore every filter except Region (FIXED ignores dimension filters)\nCALCULATE ( [Sales], ALLEXCEPT ( Orders, Orders[Region] ) )',
+  why:(f,c) => !f ? 'FIXED computes at the Region grain regardless of the view’s Sub-Category. ALLEXCEPT removes every filter except Region, so each Sub-Category row sees its Region’s total.'
+   : c ? 'A context filter runs before FIXED, so Tables is excluded from the Region total. In DAX that means keeping the slicer: ALLSELECTED() restores the report-level filters and VALUES pins the current Region.'
+   : 'FIXED ignores dimension filters: the Region total still includes Tables even though Tables is filtered out of the view. ALLEXCEPT reproduces this: it also removes the slicer.'},
+ {id:'include', b:'INCLUDE', view:['Region'], grain:'Customer',
+  tab:'Avg per Customer = AVG( { INCLUDE [Customer] : SUM([Sales]) } )',
+  dax:() => 'Avg per Customer =\n-- iterate the customers visible in the cell, sum each, then average\nAVERAGEX ( VALUES ( Orders[Customer] ), [Sales] )',
+  why:f => 'INCLUDE adds Customer to the view’s grain, then the outer AVG re-aggregates per Region. AVERAGEX over VALUES does the same; calling the measure [Sales] triggers context transition for each customer.' + (f ? ' Both respect the dimension filter, so the DAX doesn’t change.' : '')},
+ {id:'exclude', b:'EXCLUDE', view:['Region','Sub'], grain:'Region',
+  tab:'Region Total (ex Sub) = { EXCLUDE [Sub-Category] : SUM([Sales]) }',
+  dax:() => 'Region Total (ex Sub) =\n-- drop only the visual\'s Sub-Category grouping, keep the slicer\nCALCULATE ( [Sales], ALLSELECTED ( Orders[Sub-Category] ) )',
+  why:f => f ? 'EXCLUDE respects dimension filters, so Tables is missing from the total. REMOVEFILTERS(Sub-Category) would get this wrong because it also removes the slicer. ALLSELECTED(Sub-Category) removes only the visual’s grouping.'
+   : 'EXCLUDE removes Sub-Category from the view’s grain. With no filter, it matches FIXED Region here. Turn on the filter to see how they differ.'},
+ {id:'cohort', b:'FIXED in a filter (nested)', view:['Region'], grain:'Customer',
+  tab:'Big Customers =\nCOUNTD( IF { FIXED [Customer] : SUM([Sales]) } >= 400\n        THEN [Customer] END )',
+  dax:c => c ? 'Big Customers =\nCOUNTROWS (\n    FILTER ( VALUES ( Orders[Customer] ),\n        CALCULATE ( [Sales],\n            ALLEXCEPT ( Orders, Orders[Customer], Orders[Sub-Category] ) ) >= 400 ) )'
+             : 'Big Customers =\nCOUNTROWS (\n    FILTER ( VALUES ( Orders[Customer] ),\n        CALCULATE ( [Sales], ALLEXCEPT ( Orders, Orders[Customer] ) ) >= 400 ) )',
+  why:(f,c) => 'The lifetime total is fixed per customer, then compared with 400 and counted per Region. In DAX, FILTER over VALUES iterates customers; context transition plus ALLEXCEPT gives each customer’s fixed total.' + (f && c ? ' With a context filter, keep the Sub-Category column in ALLEXCEPT so the slicer still applies.' : f ? ' The dimension filter is ignored by FIXED, so Lena and John stay big customers.' : '')}];
+
+/* --- Tableau engine: order of operations (context filter → FIXED → dimension filter → INCLUDE/EXCLUDE → view) --- */
+function tableauEval(sc, fOn, fCtx){
+  const pass = r => !(fOn && r.Sub === 'Tables');
+  const afterCtx = fOn && fCtx ? O.filter(pass) : O;
+  const afterDim = fOn ? afterCtx.filter(pass) : afterCtx;
+  const key = (r, dims) => dims.map(d => r[d]).join('|');
+  const parts = {}; afterDim.forEach(r => (parts[key(r, sc.view)] ??= []).push(r));
+  const out = {};
+  for (const [k, rows] of Object.entries(parts)) {
+    if (sc.id === 'fixed') { const reg = rows[0].Region; out[k] = sum(afterCtx.filter(r => r.Region === reg)); }
+    if (sc.id === 'include') { const by = {}; rows.forEach(r => by[r.Customer] = (by[r.Customer] || 0) + r.Sales); const v = Object.values(by); out[k] = v.reduce((a, b) => a + b, 0) / v.length; }
+    if (sc.id === 'exclude') { const reg = rows[0].Region; out[k] = sum(afterDim.filter(r => r.Region === reg)); }
+    if (sc.id === 'cohort') { const fixed = {}; afterCtx.forEach(r => fixed[r.Customer] = (fixed[r.Customer] || 0) + r.Sales);
+      out[k] = uniq(rows.filter(r => fixed[r.Customer] >= 400).map(r => r.Customer)).length; }
+  }
+  return out;
+}
+/* --- DAX engine: filter contexts as {column: Set}, CALCULATE modifiers, VALUES, iterators --- */
+const DCOLS = ['Region','Sub','Customer'];
+const dRows = fc => O.filter(r => DCOLS.every(c => !fc[c] || fc[c].has(r[c])));
+const dSales = fc => { const rs = dRows(fc); return rs.length ? sum(rs) : null; };
+const dValues = (fc, col) => new Set(dRows(fc).map(r => r[col]));
+const ALLEXCEPT = (fc, keep) => Object.fromEntries(keep.filter(c => fc[c]).map(c => [c, fc[c]]));
+const ALLSELECTED_COL = (fc, shadow, col) => { const n = {...fc}; if (shadow[col]) n[col] = shadow[col]; else delete n[col]; return n; };
+function daxEval(sc, fOn, fCtx){
+  const slicer = fOn ? {Sub:new Set(['Phones','Chairs'])} : {};
+  const cells = {};
+  dRows(slicer).forEach(r => { const k = sc.view.map(d => r[d]).join('|'); cells[k] ??= Object.fromEntries(sc.view.map(d => [d, new Set([r[d]])])); });
+  const out = {};
+  for (const [k, cell] of Object.entries(cells)) {
+    const fc = {...slicer, ...cell};
+    if (sc.id === 'fixed') out[k] = fCtx && fOn ? dSales({...slicer, Region:dValues(fc, 'Region')}) : dSales(ALLEXCEPT(fc, ['Region']));
+    if (sc.id === 'include') { const cs = [...dValues(fc, 'Customer')]; const v = cs.map(c => dSales({...fc, Customer:new Set([c])})).filter(x => x !== null); out[k] = v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; }
+    if (sc.id === 'exclude') out[k] = dSales(ALLSELECTED_COL(fc, slicer, 'Sub'));
+    if (sc.id === 'cohort') out[k] = [...dValues(fc, 'Customer')].filter(c => dSales(ALLEXCEPT({...fc, Customer:new Set([c])}, fCtx && fOn ? ['Customer','Sub'] : ['Customer'])) >= 400).length;
+  }
+  return out;
+}
+let lodI = 0, lodT = [];
+$('#lodBtns').innerHTML = LOD.map((l, i) => `<button class="chip ${i ? '' : 'on'}" data-lod="${i}">${l.b}</button>`).join('');
+const stage = $('#lodStage');
+stage.innerHTML = O.map(r => `<div class="ch" id="c${r.id}"><span>${r.Customer.slice(0, 5)} · ${r.Sub.slice(0, 3)}</span><b>${r.Sales}</b></div>`).join('');
+function layout(phase){
+  const sc = LOD[lodI], fOn = $('#fOn').checked, fCtx = fOn && $('#fCtx').checked, W = stage.clientWidth;
+  $$('#lodSteps span').forEach((s, i) => s.classList.toggle('on', i === phase));
+  stage.querySelectorAll('.bk').forEach(b => b.remove());
+  const cw = 124, ch = 34, gone = r => fOn && r.Sub === 'Tables';
+  const usedByLod = r => !gone(r) || (sc.id === 'fixed' || sc.id === 'cohort') && !fCtx;
+  if (phase <= 1) {
+    const cols = Math.max(1, Math.floor(W / cw));
+    O.forEach((r, i) => { const el = $('#c' + r.id); el.style.transform = `translate(${(i % cols) * cw}px,${Math.floor(i / cols) * ch}px)`;
+      el.classList.toggle('out', phase === 1 && gone(r) && !usedByLod(r)); el.classList.toggle('ghost', phase === 1 && gone(r) && usedByLod(r)); });
+    stage.style.height = (Math.ceil(O.length / cols) * ch) + 'px'; return;
+  }
+  const g = phase === 2 ? sc.grain : sc.view.join('|');
+  const keyOf = r => phase === 2 ? r[sc.grain] : sc.view.map(d => r[d]).join(' · ');
+  const keys = uniq(O.map(keyOf)), nb = keys.length, perRow = Math.max(1, Math.min(nb, Math.floor(W / (cw + 8)))), bw = W / perRow;
+  let maxY = 0;
+  keys.forEach((k, bi) => {
+    const bx = (bi % perRow) * bw, by = Math.floor(bi / perRow) * (ch * 4 + 40);
+    const rs = O.filter(r => keyOf(r) === k);
+    rs.forEach((r, j) => { const el = $('#c' + r.id); el.style.transform = `translate(${bx}px,${by + 40 + j * ch}px)`;
+      const inc = phase === 2 ? usedByLod(r) : !gone(r);
+      el.classList.toggle('out', !inc); el.classList.toggle('ghost', phase === 2 && gone(r) && inc); maxY = Math.max(maxY, by + 40 + (j + 1) * ch); });
+    const tot = sum(rs.filter(r => phase === 2 ? usedByLod(r) : !gone(r)));
+    const b = document.createElement('div'); b.className = 'bk'; b.style.transform = `translate(${bx}px,${by}px)`; b.style.width = (bw - 8) + 'px';
+    b.innerHTML = `${esc(k)}<span>${phase === 2 ? 'Σ ' + nf(tot) : ''}</span>`; stage.appendChild(b);
+  });
+  stage.style.height = maxY + 'px';
+}
+function lodShow(anim = true){
+  const sc = LOD[lodI], fOn = $('#fOn').checked, fCtx = fOn && $('#fCtx').checked;
+  $$('[data-lod]').forEach(b => b.classList.toggle('on', +b.dataset.lod === lodI));
+  pre($('#lodTab'), sc.tab + (fOn ? `\n-- filter shelf: Sub-Category ≠ Tables${fCtx ? '  (added to context)' : '  (dimension filter)'}` : ''));
+  pre($('#lodDax'), sc.dax(fCtx) + (fOn ? '\n-- report slicer: Sub-Category ≠ Tables' : ''));
+  const T = tableauEval(sc, fOn, fCtx), D = daxEval(sc, fOn, fCtx);
+  const keys = Object.keys(T);
+  const lab = sc.view.map(v => v === 'Sub' ? 'Sub-Category' : v);
+  $('#lodRes').innerHTML = `<thead><tr>${lab.map(l => `<th>${l}</th>`).join('')}<th class="n">SUM(Sales)</th><th class="n">Tableau</th><th class="n">DAX</th><th>Match</th></tr></thead><tbody>${keys.map(k => {
+    const parts = k.split('|'), base = sum(O.filter(r => sc.view.every((d, i) => r[d] === parts[i]) && !(fOn && r.Sub === 'Tables')));
+    const ok = Math.abs((T[k] ?? -1) - (D[k] ?? -1)) < 1e-9;
+    return `<tr>${parts.map(p => `<td>${esc(p)}</td>`).join('')}<td class="n">${nf(base)}</td><td class="n">${nf(T[k])}</td><td class="n">${nf(D[k])}</td><td class="${ok ? 'ok' : 'bad'}">${ok ? '✓ same' : '✗ differs'}</td></tr>`; }).join('')}</tbody>`;
+  $('#lodWhy').textContent = sc.why(fOn, fCtx);
+  lodT.forEach(clearTimeout); lodT = [];
+  if (!anim || matchMedia('(prefers-reduced-motion: reduce)').matches) { layout(3); return; }
+  layout(0); lodT.push(setTimeout(() => layout(1), 700), setTimeout(() => layout(2), 1700), setTimeout(() => layout(3), 3300));
+}
+$('#fOn').onchange = () => { $('#fCtx').disabled = !$('#fOn').checked; if (!$('#fOn').checked) $('#fCtx').checked = false; lodShow(); };
+$('#fCtx').onchange = () => lodShow();
+$('#lodReplay').onclick = () => lodShow();
+let lodW = 0; const lodRO = new ResizeObserver(() => { const w = stage.clientWidth; if (w && w !== lodW) { lodW = w; layout(3); } }); lodRO.observe(stage);
+const io = new IntersectionObserver(es => { if (es[0].isIntersecting) { lodShow(); io.disconnect(); } }, {threshold:.25}); io.observe(stage);
+lodShow(false);
+
+const MAP = [
+ ['{ FIXED [Customer] : SUM([Sales]) }','CALCULATE ( [Sales], ALLEXCEPT ( Customer, Customer[CustomerID] ) )','Measure. With a star schema, ALLEXCEPT on the dimension keeps date and other slicers, like a FIXED whose filters are context filters. REMOVEFILTERS() + VALUES(Customer[CustomerID]) ignores everything, like a pure FIXED.'],
+ ['{ FIXED [Customer] : MIN([Order Date]) }  (cohort)','First Order = CALCULATE ( MIN ( Orders[OrderDate] ) )   -- calc column in Customer','Static attribute → calculated column (context transition). Ignores all report filters, so it is safe to put on an axis or a slicer.'],
+ ['{ FIXED : SUM([Sales]) }','CALCULATE ( [Sales], REMOVEFILTERS () )','Grand total for every mark; ALLSELECTED() if it should respect slicers.'],
+ ['AVG( { INCLUDE [Customer] : SUM([Sales]) } )','AVERAGEX ( VALUES ( Customer[CustomerID] ), [Sales] )','Iterator + context transition. MAXX/MINX for “largest customer”.'],
+ ['{ EXCLUDE [Sub-Category] : SUM([Sales]) }','CALCULATE ( [Sales], ALLSELECTED ( Product[Sub-Category] ) )','REMOVEFILTERS(Product[Sub-Category]) if slicers on that column should also be ignored.'],
+ ['RUNNING_SUM( SUM([Sales]) )','Visual calc: RUNNINGSUM ( [Sales] )\nModel: CALCULATE ( [Sales], WINDOW ( 1, ABS, 0, REL, ALLSELECTED ( \'Date\'[YearMonth] ), ORDERBY ( \'Date\'[YearMonth] ) ) )','Or DATESYTD for a year-to-date running total.'],
+ ['WINDOW_AVG( SUM([Sales]), -2, 0 )','Visual calc: MOVINGAVERAGE ( [Sales], 3 )\nModel: DATESINPERIOD ( ..., -3, MONTH ) inside CALCULATE, divided by 3','Moving average over 3 periods.'],
+ ['LOOKUP( SUM([Sales]), -1 )','Visual calc: PREVIOUS ( [Sales] )\nModel: CALCULATE ( [Sales], OFFSET ( -1, ALLSELECTED ( \'Date\'[YearMonth] ), ORDERBY ( \'Date\'[YearMonth] ) ) )','DATEADD(\'Date\'[Date], -1, MONTH) for calendar-aware shifts.'],
+ ['RANK( SUM([Sales]) )','RANKX ( ALLSELECTED ( Product[Product] ), [Sales], , DESC, DENSE )','Visual calc: RANK(DENSE, ORDERBY([Sales], DESC)).'],
+ ['TOTAL( SUM([Sales]) ) / % of total','DIVIDE ( [Sales], CALCULATE ( [Sales], ALLSELECTED () ) )','ALLSELECTED = what the user selected; ALL/REMOVEFILTERS = whole table.'],
+ ['INDEX()','Visual calc: ROWNUMBER ()','Row number within the visual’s axis.'],
+ ['COUNTD([Customer])','DISTINCTCOUNT ( Orders[CustomerID] )','DISTINCTCOUNTNOBLANK to skip blanks.'],
+ ['ATTR([Region])','SELECTEDVALUE ( Geo[Region], "Multiple" )','Returns the alternate when more than one value is in context.'],
+ ['ZN( SUM([Sales]) )','COALESCE ( [Sales], 0 )','Careful: turning blanks into 0 makes empty rows appear in visuals.'],
+ ['IIF / CASE','IF ( … ) / SWITCH ( TRUE (), cond1, r1, cond2, r2, else )','SWITCH(TRUE()) reads like CASE WHEN.'],
+ ['Parameter (Top N, swap measure)','What-if parameter (numeric) or Field parameter (swap fields/measures)','Field parameters can also swap axis dimensions.'],
+ ['Set / group','Calculated column flag, or TOPN inside a measure, or a grouping in the model','Dynamic sets → measures; static groups → columns.'],
+ ['Context filter','CALCULATE filter argument, or KEEPFILTERS to intersect with the visual','There’s no order-of-operations switch in DAX: you choose per measure what to keep or remove.'],
+ ['Data blending','Model relationship (or TREATAS for a virtual one)','Blends become proper relationships in a star schema.'],
+ ['User filter / USERNAME()','RLS role: [Email] = USERPRINCIPALNAME ()','Dynamic RLS through a security table related to the dimensions.']];
+$('#mapT').innerHTML = `<thead><tr><th>Tableau</th><th>Power BI / DAX</th><th>Notes for the interview</th></tr></thead><tbody>${MAP.map(([a, b, c]) => `<tr><td><code>${hl(a)}</code></td><td><code>${hl(b)}</code></td><td>${esc(c)}</td></tr>`).join('')}</tbody>`;
+
+/* ================= question bank ================= */
+const LV = {F:'Fresher', M:'Mid', S:'Senior', L:'Lead'};
+const Q = [
+['F','Fundamentals','Power BI Desktop vs Service vs Report Server vs Mobile: what is each for?','Desktop is the authoring tool: Power Query, model, DAX, report pages. The Service (inside Microsoft Fabric) is where you publish to workspaces, schedule refresh, share through apps, set RLS membership and manage gateways. Report Server is the on-premises option for organisations that can’t use the cloud. Mobile apps consume reports, with optional phone layouts.','In my last project analysts built in Desktop and saved as PBIP in Git. We published to a Dev workspace, promoted through a deployment pipeline to Prod, and business users consumed an org app on mobile with a dedicated phone layout for the sales team.','Saying “the Service is just for viewing”: it also owns refresh, security, lineage, endorsement and capacity.','How do apps differ from sharing a report directly?',''],
+['F','Fundamentals','Calculated column vs measure: when do you use each?','A calculated column is computed row by row at refresh, stored in the model and uses memory; it has row context. A measure is computed at query time in the current filter context and isn’t stored. Use columns for attributes you slice or filter by (age band, flag); use measures for aggregations that must respond to slicers.','I replaced 14 calculated columns like “Sales Last Year” in a client’s model with measures. Model size dropped and the numbers finally respected the date slicer. I kept “Customer Segment” as a column because it’s used on an axis.','Putting aggregations in calculated columns: they won’t react to filters and they bloat the model.','Can a measure be used in a slicer? (Not directly; use a calculated column, a field parameter or a disconnected table.)','Profit Margin = DIVIDE ( [Profit], [Sales] )          -- measure\nAge Band = IF ( Customer[Age] < 30, "Under 30", "30+" )  -- column'],
+['F','Modelling','Why does Power BI want a star schema?','Facts hold events and numbers at one grain; dimensions hold descriptive attributes. One-to-many, single-direction relationships from dimensions to facts give predictable filter flow, simpler DAX, better VertiPaq compression and faster queries. Avoid one big flat table and deep snowflakes.','A sales report built on one 120-column flat extract was 2.1 GB and slow. Splitting it into Sales, Date, Product, Customer and Store took it under 600 MB, and time intelligence started working because we finally had a proper Date table.','Calling any model with joins a “star”. Name the grain of the fact table.','How do you handle a fact at a different grain, like a monthly budget? (Separate fact, shared dimensions, TREATAS or a month-level date dimension.)',''],
+['M','Modelling','Explain cardinality and cross-filter direction. Why avoid bi-directional relationships?','Cardinality: one-to-many (the norm), one-to-one, many-to-many. Direction controls which way filters flow; single means the one side filters the many side. Bi-directional can create ambiguous paths, unexpected numbers and slower queries, and it interacts badly with RLS. Enable it inside a single measure with CROSSFILTER instead.','A “customers who bought X” visual needed Product to filter Customer through Sales. Rather than make the relationship bi-directional for the whole model, I wrote one measure with CROSSFILTER(Sales[CustomerKey], Customer[CustomerKey], BOTH).','Using bi-directional to “fix” a slicer without explaining the side effects.','When is many-to-many legitimate? (Bridge tables, e.g. accounts with multiple owners.)','Customers Who Bought =\nCALCULATE ( COUNTROWS ( Customer ),\n    CROSSFILTER ( Sales[CustomerKey], Customer[CustomerKey], BOTH ) )'],
+['F','Power Query','Merge vs Append in Power Query?','Merge is a join: it adds columns from another query by matching keys (left, inner, anti…). Append is a union: it stacks rows of queries with the same columns.','Monthly regional sales files were appended into one Sales table. A merge with the store master brought in Store Region for cleaning before we modelled Store as a dimension.','Using merges to flatten dimensions into the fact when a relationship would be better.','What does a left anti join give you? (Rows with no match: great for data-quality checks.)',''],
+['F','Reports','Drill-down vs drill-through vs bookmarks vs tooltip pages?','Drill-down moves through a hierarchy inside the same visual. Drill-through jumps to a detail page filtered to the selected item. Bookmarks capture a page state (filters, visibility) for storytelling or toggles. Tooltip pages show a mini report on hover.','On an account review, managers right-clicked a customer and drilled through to an Account Detail page. Bookmarks toggled between chart and table views, and a tooltip page showed the last 6 months’ trend on hover.','Building 10 near-identical pages instead of one drill-through page.','How do you pass multiple filters to a drill-through page? (Keep all filters, multiple drill-through fields.)',''],
+['F','DAX core','SUM vs SUMX: when do you need an iterator?','SUM aggregates one column. SUMX iterates a table and evaluates an expression on each row, then sums: needed when the calculation must happen per row (Qty × Price) or per entity (sum of per-customer maximums).','Revenue in the source was quantity and unit price only. SUM(Qty) * SUM(Price) gave a nonsense number; SUMX(Sales, Sales[Qty] * Sales[UnitPrice]) gave the right one, matching the ERP to the penny.','Using iterators over huge tables when a stored column would do, or nesting iterators without thinking about cost.','What’s the difference between SUMX(Sales, …) and SUMX(VALUES(Customer[ID]), …)?','Revenue = SUMX ( Sales, Sales[Qty] * Sales[UnitPrice] )'],
+['S','DAX core','FILTER vs a boolean filter in CALCULATE. When do you need KEEPFILTERS?','CALCULATE([Sales], Product[Color] = "Red") is shorthand for FILTER(ALL(Product[Color]), …) on one column: fast, and it overwrites the existing Color filter. FILTER(Product, …) iterates the whole visible table: use it only for conditions across columns or on measures. KEEPFILTERS keeps the existing filter and intersects with the new one.','A “Red sales” measure showed red values even when the user picked Blue in the slicer: an overwrite. Wrapping it in KEEPFILTERS made it show blank for Blue, which is what the business wanted.','Writing FILTER(Sales, …) over a 100-million-row fact table for a simple column condition.','Rewrite FILTER(Sales, Sales[Qty] > 5) to filter a column instead of the table.','Red Sales      = CALCULATE ( [Sales], KEEPFILTERS ( Product[Color] = "Red" ) )\nBig Orders     = CALCULATE ( [Sales], FILTER ( VALUES ( Sales[OrderID] ), [Order Value] > 1000 ) )'],
+['M','DAX core','Why use variables in DAX?','Variables make measures readable, evaluate an expression once (performance), and help debugging: return a variable to inspect it. A variable is evaluated in the context where it is defined, not where it is used.','A YoY measure computed the prior-year value three times. Rewriting it with VAR Cur / VAR PY made it about 3× faster in DAX Studio and much easier for the next developer to read.','Expecting a variable to be re-evaluated inside a later CALCULATE. It is a constant once defined.','What does CALCULATE(VarX, …) return? (The same value: the variable is already evaluated.)','YoY % =\nVAR Cur = [Sales]\nVAR PY  = CALCULATE ( [Sales], SAMEPERIODLASTYEAR ( \'Date\'[Date] ) )\nRETURN DIVIDE ( Cur - PY, PY )'],
+['M','Debugging','“The total row in my matrix is wrong.” Why, and how do you fix it?','The total is not the sum of the rows: the measure is re-evaluated in the total’s filter context. For non-additive logic (distinct counts, ratios, IF thresholds), that gives a different answer. Fix it by iterating the visible grain with SUMX over VALUES, or by using ISINSCOPE/HASONEVALUE to control the total.','A commission measure applied a 5% rate when Sales > 10k per rep. The total applied it once to all reps combined. SUMX(VALUES(Rep[RepID]), [Commission]) made the total equal the sum of the rows.','Saying it’s a Power BI bug.','When is the “wrong” total actually right? (Distinct customers shouldn’t be summed.)','Commission Total = SUMX ( VALUES ( Rep[RepID] ), [Commission] )'],
+['M','DAX core','How do you build Top N with RANKX?','RANKX iterates a table (usually ALL or ALLSELECTED of the dimension) and ranks the expression. Use it to rank, or as a filter measure with a what-if parameter for a dynamic N. Alternatively, use the visual-level Top N filter or TOPN in a measure.','A category manager wanted top 10 products, with N chosen by a slicer and an “Others” bucket. A rank measure with ALLSELECTED kept the ranking inside the selected category.','Ranking over ALL(Product) when users expect the rank within their selection, and ignoring ties (DENSE vs SKIP).','How would you add an “Others” row? (Disconnected table with product names + “Others”, measure with a rank check.)','Product Rank = RANKX ( ALLSELECTED ( Product[Product] ), [Sales], , DESC, DENSE )\nShow Top N   = IF ( [Product Rank] <= \'Top N\'[Top N Value], [Sales] )'],
+['F','DAX core','COUNT vs COUNTA vs COUNTROWS vs DISTINCTCOUNT?','COUNT counts non-blank values in a column (numbers, dates, text); COUNTA does the same for any type. COUNTROWS counts rows of a table: clearest and usually fastest for “how many records”. DISTINCTCOUNT counts unique values (counting a blank too); DISTINCTCOUNTNOBLANK ignores the blank.','Active customers = DISTINCTCOUNT(Sales[CustomerKey]); order count = COUNTROWS(Sales). The business had been summing a “1” column, which double-counted after a join.','Using COUNT on a key when you mean distinct entities.','Why might DISTINCTCOUNT be slow? (High cardinality. Consider pre-aggregation.)','Orders    = COUNTROWS ( Sales )\nCustomers = DISTINCTCOUNT ( Sales[CustomerKey] )'],
+['M','DAX core','SELECTEDVALUE, HASONEVALUE and ISINSCOPE: what’s the difference?','SELECTEDVALUE returns the single value in context, or an alternate. HASONEVALUE tests whether exactly one value is visible. ISINSCOPE tests whether a column is the current grouping level in a visual hierarchy: the right tool for different logic at total vs detail levels.','A dynamic title said “Sales for Region: East” using SELECTEDVALUE, with “all regions” as the alternate. A margin matrix used ISINSCOPE to show a weighted average at category level and a simple value at product level.','Using HASONEVALUE to detect totals in a hierarchy: a slicer with one value makes it true at the total too.','How would you make a dynamic chart title?','Title = "Sales for " & SELECTEDVALUE ( Geo[Region], "all regions" )'],
+['S','DAX core','How do you compare budget vs actual when they are at different grains?','Budget is often monthly by category; actuals are daily by product. Model budget as its own fact related to shared dimensions at the grain it has (Category, Month). If no physical relationship exists, apply a virtual one with TREATAS. Show budget only at levels it supports, using ISINSCOPE.','Finance’s budget came per Category per Month. I related it to a Category dimension and a Month column on Date. At product level the budget measure returned blank by design, avoiding fake allocations.','Joining budget into the sales fact, which duplicates the budget across every sales row.','How would you allocate budget down to products? (By prior-year share, as a separate measure.)','Budget =\nCALCULATE ( SUM ( Budget[Amount] ),\n    TREATAS ( VALUES ( Product[Category] ), Budget[Category] ) )'],
+['S','DAX core','What are calculation groups and when do you use them?','A calculation group is a set of calculation items (YTD, PY, YoY %) that apply to any measure via SELECTEDMEASURE(). It prevents “measure explosion” (Sales YTD, Margin YTD, Units YTD…) and can carry dynamic format strings. You can create them in Desktop model view or Tabular Editor.','We had 9 base measures × 6 time variants = 54 measures. One Time Intelligence calculation group with 6 items replaced 45 of them and guaranteed consistent logic.','Forgetting precedence when two calculation groups apply, or that implicit measures stop working once a calculation group exists.','Calculation group or field parameter for letting users pick the measure?','-- calculation item "YTD"\nCALCULATE ( SELECTEDMEASURE (), DATESYTD ( \'Date\'[Date] ) )'],
+['F','Time intelligence','Why do you need a date table, and what makes it valid?','Time intelligence functions need a table with one row per day, contiguous across whole years, related to the fact on a date column and marked as a date table. It also gives you fiscal periods, week numbers and holidays in one place. Turn off Auto date/time in large models.','The client’s YTD measure returned blanks because sales were related on a datetime key with times in it. A proper Date table (CALENDAR from the first to the last year) related on a date column fixed it.','Relying on auto date/time: it creates a hidden table per date column and bloats the model.','How do you make a fiscal calendar? (Fiscal year/period columns, year_end_date in DATESYTD.)','Date = ADDCOLUMNS ( CALENDAR ( DATE ( 2023, 1, 1 ), DATE ( 2026, 12, 31 ) ),\n    "Year", YEAR ( [Date] ), "Month", FORMAT ( [Date], "MMM" ), "YearMonth", YEAR ( [Date] ) * 100 + MONTH ( [Date] ) )'],
+['M','Time intelligence','Write YTD, last year and YoY %.','DATESYTD or TOTALYTD for year-to-date, SAMEPERIODLASTYEAR or DATEADD(…, -1, YEAR) for last year, and DIVIDE for a blank-safe growth %. Pass a year_end_date such as "3-31" for fiscal years.','The executive card set showed MTD, YTD, PY YTD and YoY %, all off a marked Date table with an April–March fiscal year.','Dividing with “/” and getting errors or infinity where last year is 0.','How do you stop YTD showing future months? (Filter dates to ≤ the last sales date, or a “Dates with sales” flag.)','Sales YTD  = CALCULATE ( [Sales], DATESYTD ( \'Date\'[Date], "3-31" ) )\nSales PY   = CALCULATE ( [Sales], SAMEPERIODLASTYEAR ( \'Date\'[Date] ) )\nYoY %      = DIVIDE ( [Sales] - [Sales PY], [Sales PY] )'],
+['M','Time intelligence','How do you build a rolling 12-month measure?','Use DATESINPERIOD from the last visible date, going back 12 months, inside CALCULATE. It works at any granularity because it starts from MAX(\'Date\'[Date]).','Supply chain tracked a rolling-12 demand trend to smooth seasonality. I added a check so the measure is blank when there are fewer than 12 months of history.','Using the last date of the Date table rather than of the filter context.','How would you compute a rolling average instead of a sum?','Sales R12M =\nCALCULATE ( [Sales],\n    DATESINPERIOD ( \'Date\'[Date], MAX ( \'Date\'[Date] ), -12, MONTH ) )'],
+['M','Debugging','SAMEPERIODLASTYEAR returns blank. What do you check?','Is there a proper Date table, marked, contiguous and related to the fact? Is the visual using the Date table’s columns rather than the fact’s date column? Does the relationship use a date (not datetime) key? Does data exist for last year?','A report used Sales[OrderDate] on the axis instead of \'Date\'[Date]. Time intelligence filtered the Date table, but the visual grouped by the fact column, so last year was blank. Switching the axis fixed it.','Rewriting the measure before checking the model.','What if the fiscal year starts in July?',''],
+['S','Security','What is object-level security and how is it different from RLS?','RLS filters rows. OLS hides whole tables or columns from a role, so the metadata itself is secured and visuals using them break for that role. OLS is defined with Tabular Editor or TMDL, not in the Desktop UI.','Salary columns in an HR model were hidden from line managers with OLS, while RLS restricted them to their own department.','Thinking hiding a column in Desktop is security. It isn’t.','What happens to a visual that uses an OLS-secured column?',''],
+['S','Performance','What are aggregations and composite models?','A composite model mixes storage modes: for example a DirectQuery detail fact with Import dimensions (Dual mode) and an Import aggregation table at a summary grain. Power BI answers from the aggregation when the query grain allows and falls back to DirectQuery for detail. Verify hits in DAX Studio.','A 2-billion-row telemetry table stayed in DirectQuery on Databricks; a daily-by-device aggregation in Import answered 95% of visuals in under a second, and drill to raw events still worked.','Forgetting to set dimensions to Dual, which causes slow cross-source joins.','When would you choose Direct Lake instead on Fabric?',''],
+['F','Service','Workspaces, roles and apps: how do you share content?','Workspaces hold content, with roles Admin, Member, Contributor and Viewer. Apps package content for broad audiences with navigation and audiences. Direct sharing suits small, ad-hoc cases. Use Entra ID groups rather than individuals.','We had Dev, Test and Prod workspaces per domain. Only Prod published an org app with two audiences, Sales and Finance, each seeing their own pages.','Making business users workspace Members, which bypasses RLS and lets them edit.','When do users need a Pro licence vs capacity?',''],
+['F','Service','What is an on-premises data gateway?','A bridge that lets the Service refresh or query on-premises sources (SQL Server, files on a share) securely. Standard mode serves many users and services; personal mode is for one user. Cloud sources don’t need a gateway.','Nightly refresh failed whenever the gateway VM patched itself. We moved to a two-node gateway cluster and set alerts on failed refreshes.','Installing a personal gateway on someone’s laptop for production refresh.','A refresh fails at 2 a.m. What do you check first?',''],
+['S','ALM','How do you do version control and deployments for Power BI?','Save as PBIP: the model as TMDL and the report as PBIR, both text files. Commit to Git (Azure DevOps or GitHub) with Fabric Git integration. Promote Dev → Test → Prod with deployment pipelines and deployment rules for data source parameters. Review pull requests on the text diff.','Two developers kept overwriting each other’s .pbix. After moving to PBIP with Git, each change was a pull request with a readable diff of the measures and visuals, and the pipeline repointed connections per stage.','Saying “we email .pbix files and keep a v2_final copy”.','What does a deployment rule do?',''],
+['M','Service','Dataflows vs semantic models vs datamarts/lakehouse: where should transformations live?','Push reusable cleaning upstream: the warehouse, a lakehouse, or Dataflows Gen2 on Fabric, so many models reuse it. The semantic model owns relationships, measures and security. Keep Power Query in the model light when the same logic is needed by several reports.','Three teams each cleaned the same customer master differently. A shared Dataflow Gen2 writing to a lakehouse table became the single source, and all three models connected to it.','Rebuilding identical transformation logic in every report.','What is a thin report? (A report connected live to a shared semantic model.)',''],
+['S','What’s new','What is PBIR and why does it matter for teams?','PBIR is the report definition format in which each page and visual is a JSON file, with schemas, in a PBIP project. It became the default for new reports in 2026. Together with TMDL for the model, it makes reports diffable and reviewable in Git, enables bulk edits by script, and supports AI- or MCP-driven authoring.','Renaming a measure used in 60 visuals became one scripted find-and-replace across the PBIR files, reviewed in a pull request, instead of an afternoon of clicking.','Confusing PBIR (report) with TMDL (model).','What are the risks of editing PBIR by hand? (Schema validation; keep Desktop as the final check.)',''],
+['M','What’s new','What are visual calculations?','DAX calculations defined on a visual and evaluated over the visual’s matrix: RUNNINGSUM, MOVINGAVERAGE, PREVIOUS, NEXT, FIRST, LAST, ROWNUMBER, COLLAPSE. They are simpler than model measures for layout-dependent logic, like Tableau table calcs, but they aren’t reusable across visuals.','When migrating Tableau running-sum and percent-difference table calcs, visual calculations reproduced them in one line each, without complex window-function measures.','Using visual calcs for logic that other reports also need. That belongs in the model.','How do you choose between a visual calc and a measure?','Running Total = RUNNINGSUM ( [Sales] )\nvs Previous   = [Sales] - PREVIOUS ( [Sales] )'],
+['S','What’s new','What are DAX user-defined functions?','Reusable, parameterised DAX functions defined once in the model and called from measures: a way to standardise patterns such as safe division with defaults or currency conversion. They were introduced in preview in 2026, so confirm GA status before relying on them in production.','We had the same fiscal-YTD logic pasted into 30 measures. A UDF would centralise it; until GA we kept it in a calculation group.','Claiming production experience with a preview feature you only tried in a demo.','UDF vs calculation group: which problems does each solve?',''],
+['S','What’s new','What must a model have for Copilot to give trustworthy answers?','Clear table, column and measure names; descriptions; synonyms; hidden technical columns; certified measures for core KPIs; and the “prep data for AI” settings (AI schema, verified answers, instructions). Copilot and Microsoft 365 Copilot answer from the semantic model, so model quality decides answer quality, and RLS still applies.','Before enabling Copilot for sales managers, we renamed “SlsAmt_v2” to “Net Sales”, added descriptions, hid 120 technical columns and added verified answers for the top 10 questions.','Treating Copilot as magic on a messy model.','How do you govern who can use Copilot? (Tenant settings, capacity, sensitivity labels.)',''],
+['L','Migration','How would you migrate 100 Tableau workbooks to Power BI?','Inventory and rationalise first: usage, duplicates, owners. Rebuild the data model as shared certified semantic models rather than copying sheets 1:1. Translate calculations: LODs to CALCULATE, ALLEXCEPT or iterators; table calcs to visual calcs or window functions; parameters to field or what-if parameters; user filters to RLS. Reconcile numbers with automated KPI tests, run UAT with business owners, then train users and retire the old workbooks.','We cut 140 workbooks to 55 reports on 6 shared models. Each migrated report shipped with a reconciliation file comparing Tableau and Power BI totals at 3 grains, and nothing went to Prod with a variance above 0.01%.','Promising pixel-perfect copies. Tableau and Power BI have different interaction models.','How do you prove the numbers match? (Independent recomputation at the same grain and filters.)',''],
+['S','Migration','Translate { FIXED [Customer] : MIN([Order Date]) } to Power BI.','For a static attribute such as first purchase date, use a calculated column on the Customer table with CALCULATE(MIN(Sales[OrderDate])): context transition makes the row’s customer the filter. As a measure that respects slicers, use CALCULATE(MIN(Sales[OrderDate]), ALLEXCEPT(Customer, Customer[CustomerID])) or REMOVEFILTERS on the other dimensions.','Cohort analysis by first purchase year: the calculated column fed a “Cohort Year” slicer and the retention matrix, exactly like the Tableau dashboard it replaced.','Using a measure where you need a slicer or axis. Measures can’t be put on axes.','How does FIXED interact with filters, and how do you mirror that in DAX? (See the LOD lab above.)','First Order Date = CALCULATE ( MIN ( Sales[OrderDate] ) )   -- calc column in Customer\nCohort Year      = YEAR ( Customer[First Order Date] )'],
+['S','Scenario','How do you count new vs returning customers?','A customer is new in a period if their first-ever purchase date falls inside it. Compute the first purchase date per customer (calculated column or measure), then count customers in context whose first date is within the period’s dates; returning = active − new.','Marketing measured campaign impact by month with New Customers and Returning Customers measures. That replaced a manual Excel process that took 2 days every month.','Only checking whether they bought last month, not ever.','How would you define “churned”?','New Customers =\nVAR MinD = MIN ( \'Date\'[Date] ) VAR MaxD = MAX ( \'Date\'[Date] )\nRETURN COUNTROWS ( FILTER ( VALUES ( Sales[CustomerKey] ),\n    VAR F = CALCULATE ( MIN ( Sales[OrderDate] ), REMOVEFILTERS ( \'Date\' ) )\n    RETURN F >= MinD && F <= MaxD ) )'],
+['F','Behavioral','Tell me about a Power BI project you are proud of.','Use STAR: Situation (business and problem), Task (your role), Action (2–3 concrete technical decisions: model, DAX, security, performance), Result (a number: hours saved, refresh time, adoption, decisions enabled). Close with what you would do differently.','“Finance spent 3 days each month building a P&L in Excel. I owned the model: star schema over the ERP, a calculation group for actual/budget/PY, dynamic RLS by cost centre. Month-end reporting went from 3 days to 2 hours and 120 managers use the app weekly. Next time I’d set up PBIP and Git on day one.”','Describing the team’s work as “we” without your own decisions, or giving no numbers.','What was the hardest bug and how did you find it?',''],
+['M','Modelling','Multiple date columns: how do you handle order date, ship date and due date in one fact table?','Two options. (1) One Date table with one active relationship (usually Order Date) and inactive relationships for Ship Date and Due Date, each activated per measure with USERELATIONSHIP inside CALCULATE. (2) Role-playing dimensions: separate Order Date, Ship Date and Due Date tables, each with an active relationship. Choose these when users must slice by two dates at once, or self-serve without special measures. Option 1 keeps the model small; option 2 is easier for report authors.','In a logistics model, finance reported by order month while operations needed shipped-by-month and late deliveries. I kept Order Date active and added Sales by Ship Date and Sales by Due Date with USERELATIONSHIP. An IsLate flag (ship date after due date) was computed upstream in SQL. When ops wanted order month on rows and ship month on columns of one matrix, I added a Ship Date role-playing table, because one Date table can’t filter on two dates at once.','Trying to make several relationships between the same two tables active (Power BI blocks ambiguous paths), or copying the Date table for every date column when one measure would do.','USERELATIONSHIP can’t be used when RLS filters the tables involved. What then? (A role-playing table.)','Sales by Ship Date =\nCALCULATE ( [Sales], USERELATIONSHIP ( Sales[ShipDate], \'Date\'[Date] ) )\n\nLate Orders =\nCALCULATE ( COUNTROWS ( Sales ), Sales[IsLate] = TRUE () )   -- flag built upstream',1],
+['S','Modelling','When do you move from a star schema to a snowflake or a bridge table, and how do you handle many-to-many relationships or duplicate keys on the “one” side?','Stay star by default. Snowflake only when a sub-attribute table is genuinely shared or maintained separately (for example, a Category table owned by another team), accepting an extra hop. Use a bridge table for true many-to-many: accounts with several owners, patients with several diagnoses. The pattern is Dim → Bridge ← Dim, with the filter flowing through the bridge via a bi-directional bridge relationship or CROSSFILTER in the measure. Duplicate keys on the one side are a data-quality bug. Find them (group by key, count > 1) and fix them upstream, or dedupe deliberately (for example, keep the current row of a slowly changing dimension). Don’t hide them with many-to-many.','A CRM model failed to refresh with “CustomerID contains a duplicate value”: 37 customers had two rows after address changes. Instead of switching to many-to-many, we made the dimension SCD type 2 in the warehouse with a surrogate key and an IsCurrent flag. Separately, account teams needed sales by every account owner; an AccountOwner bridge handled that, and we explained that owner rows don’t add up to the total by design.','Switching the relationship to many-to-many to silence a duplicate-key error. The numbers then double-count silently.','Why doesn’t the total equal the sum of owner rows with a bridge? (A sale counts once per owner but once in the total.)','Sales by Owner =\nCALCULATE ( [Sales],\n    CROSSFILTER ( AccountOwner[AccountID], Account[AccountID], BOTH ) )',1],
+['M','Modelling','SQL vs Power Query vs DAX: how do you decide where transformation logic lives?','As far upstream as possible, as far downstream as necessary. SQL, the warehouse or the lakehouse: joins, cleansing, business keys, slowly changing dimensions, heavy reshaping, and anything reused by several models or tools. Power Query: light shaping specific to this model, source filters that fold, and the RangeStart/RangeEnd filters for incremental refresh. DAX: logic that must respond to filters and selections, such as ratios, time intelligence, ranking and security. Use calculated columns only when you must slice by a value and can’t push it upstream.','Margin % was computed three ways (a SQL view, an M step and a DAX measure) and they disagreed by 0.4%. We moved cost allocation into the warehouse, where finance’s Excel models also read it. Power Query went back to type changes and folding filters, and Margin % became one DAX measure: one number everywhere.','Pre-calculating ratios in SQL and summing them in visuals. Ratios aren’t additive.','Give an example of logic that can only live in DAX. (Anything that depends on the user’s current filters, like % of the selected total.)','Margin % = DIVIDE ( [Profit], [Sales] )   -- ratio stays a measure; costs come from the warehouse',1],
+['S','Modelling','Import vs DirectQuery vs Dual (and Direct Lake): how do they compare, and how do Microsoft Fabric or Azure fit your semantic model design?','Import copies data into VertiPaq: fastest, full DAX, needs refresh, bounded by memory and capacity. DirectQuery leaves data at the source and queries on every interaction: near real-time with no copy, but source load and latency matter and some DAX and Power Query features are limited. Dual tables act as Import or DirectQuery depending on the query, so set shared dimensions to Dual in composite models; they then join efficiently with both Import aggregations and DirectQuery facts. On Fabric, Direct Lake reads Delta tables in OneLake straight into memory without an import refresh, and can fall back to DirectQuery in some cases. Azure (SQL, Synapse, Databricks) or a Fabric lakehouse or warehouse holds the bronze, silver and gold layers. The semantic model is the governed layer on top: certified, shared, secured with RLS.','For a retailer: medallion layers in a Fabric lakehouse built by pipelines and notebooks, a Direct Lake model on the gold star schema for 400 users, a small Import model for finance that needed calculated tables, and an intraday operations page on DirectQuery against the Azure SQL orders feed with Date and Store set to Dual.','Choosing DirectQuery “because the data is big” without checking that the source can handle hundreds of concurrent visual queries.','What triggers Direct Lake fallback to DirectQuery, and how do you detect it?','',1],
+['M','DAX core','Row context vs filter context: how does CALCULATE trigger context transition, and why does that matter inside iterators like SUMX and FILTER?','Row context is the current row during iteration (calculated columns, SUMX, FILTER). It does not filter the model. Filter context is the set of filters from visuals, slicers, RLS and CALCULATE. When CALCULATE runs inside a row context it converts the current row into filters: that is context transition. Every measure reference is wrapped in an implicit CALCULATE, so SUMX(VALUES(Customer[ID]), [Sales]) evaluates [Sales] once per customer. It matters for two reasons. It is how per-entity logic works. And iterating a fact table with a measure inside triggers one transition per row: slow, and wrong when rows aren’t unique, because the transition filters on every column of the row.','“Customers with more than 3 orders” was first written as FILTER(Sales, [Order Count] > 3): 12 million context transitions, 20 seconds, and wrong results where duplicate rows existed. Iterating VALUES(Sales[CustomerKey]) instead made each customer a filter through context transition, and the measure ran in about 300 ms.','Writing SUMX(Sales, [Some Measure]) over a large fact table.','Is there context transition in SUMX(Sales, Sales[Qty] * Sales[Price])? (No: no CALCULATE and no measure reference.)','Frequent Customers =\nCOUNTROWS (\n    FILTER ( VALUES ( Sales[CustomerKey] ), [Order Count] > 3 ) )',1],
+['S','Time intelligence','How do you write rolling 2–3 month totals, YTD comparisons and running sums when fiscal calendars make built-in time intelligence fragile?','Build a proper fiscal Date table with FiscalYear, FiscalPeriod and a sequential PeriodIndex: an integer that increases by 1 every period across years. Then write measures as plain filter logic on those columns. Rolling N is the periods between the current index − N + 1 and the current index. Fiscal YTD is the same FiscalYear with dates up to the last visible date. A running total is every selected date up to the current one. This works for 4-4-5 calendars, 53-week years and odd year starts, where DATESYTD with year_end_date can’t.','A retailer ran a 4-4-5 calendar with 53-week years, and SAMEPERIODLASTYEAR compared the wrong weeks. We added FiscalYear, FiscalWeekIndex and a stored PY index column to the Date table, then rewrote Rolling 3 Periods, Fiscal YTD and Prior Year with REMOVEFILTERS on Date plus index ranges. Finance reconciled every week to the ERP before sign-off.','Forgetting REMOVEFILTERS(\'Date\'), so the current month filter still restricts the window, or doing MONTH() arithmetic that breaks at year boundaries.','How do you get the prior year in a 53-week year? (Store a prior-year index in the Date table.)','Sales Rolling 3P =\nVAR Cur = MAX ( \'Date\'[PeriodIndex] )\nRETURN CALCULATE ( [Sales], REMOVEFILTERS ( \'Date\' ),\n    \'Date\'[PeriodIndex] >= Cur - 2 && \'Date\'[PeriodIndex] <= Cur )\n\nSales Fiscal YTD =\nVAR FY = MAX ( \'Date\'[FiscalYear] )\nVAR D  = MAX ( \'Date\'[Date] )\nRETURN CALCULATE ( [Sales], REMOVEFILTERS ( \'Date\' ),\n    \'Date\'[FiscalYear] = FY, \'Date\'[Date] <= D )\n\nRunning Total =   -- Date marked as date table\nVAR D = MAX ( \'Date\'[Date] )\nRETURN CALCULATE ( [Sales],\n    FILTER ( ALLSELECTED ( \'Date\'[Date] ), \'Date\'[Date] <= D ) )',1],
+['M','DAX core','When do you use ALL, ALLEXCEPT, REMOVEFILTERS, VALUES or SELECTEDVALUE, and how do you avoid unintended filter overwrites?','REMOVEFILTERS (or ALL as a CALCULATE modifier) clears filters, for example for a % of total denominator. ALL as a table function iterates every row regardless of filters, as in a ranking scope. ALLEXCEPT(table, columns) clears everything on a table except the listed columns (FIXED-style totals), but it also clears slicers on the table’s other columns. VALUES(column) returns what is visible now; as a CALCULATE argument it re-applies the current selection explicitly. SELECTEDVALUE(column, alternate) reads a single selected value for parameters and titles. To avoid overwrites, remember that a boolean filter on a column replaces the existing filter on it: wrap it in KEEPFILTERS to intersect, and remove specific columns rather than whole tables.','A “share of category” measure used ALLEXCEPT(Product, Product[Category]). Users filtered Brand with a slicer and complained the share ignored it, because ALLEXCEPT had removed the Brand slicer too. Rewriting the denominator as CALCULATE([Sales], ALLSELECTED(Product[Subcategory])) removed only the visual’s subcategory grouping and kept every slicer.','“Red Sales” = CALCULATE([Sales], Product[Color] = "Red") still shows values when the user selects Blue: an overwrite.','What’s the difference between ALL(Product) and ALL(Product[Color]) as a modifier?','Share in Category =\nDIVIDE ( [Sales], CALCULATE ( [Sales], ALLSELECTED ( Product[Subcategory] ) ) )\n\nRed Sales (respects slicer) =\nCALCULATE ( [Sales], KEEPFILTERS ( Product[Color] = "Red" ) )\n\nSelected Region = SELECTEDVALUE ( Geo[Region], "All regions" )',1],
+['S','Performance','How do you diagnose a slow report with Performance Analyzer or DAX Studio, and when have you redesigned or removed a visual (like an oversized table) to fix performance?','Start with Performance Analyzer: refresh the visuals, sort by duration, and split each into DAX query, visual display and “other” (waiting on other visuals). Copy the slowest query into DAX Studio with Server Timings on. High formula-engine time points to a DAX pattern (iterators, context transition over facts, nested branching). High storage-engine time, or many storage-engine queries, points to the model (cardinality, relationships, large scans). VertiPaq Analyzer shows column sizes. Fix the model, then the DAX, then the report: fewer visuals per page (each visual is a query), no tables with tens of thousands of rows and dozens of measure columns, drill-through for detail, query reduction for slicers.','An operations page had a 40-column table with 25 measures over 50,000 rows plus 14 cards, and took 22 seconds; the table alone was 15. We replaced it with a top-50 summary matrix and a drill-through detail page filtered to one site, and folded the 14 cards into one multi-row card. The page loaded in 2.8 s. Usage logs showed people only exported the big table to Excel, so a paginated report now handles exports.','Tuning DAX first while a 200 MB datetime column sits in the model, or not measuring before and after.','Storage engine vs formula engine: which is multithreaded and cached? (The storage engine.)','',1],
+['M','Refresh','How do you verify query folding in Power Query, and configure incremental refresh so large historical tables don’t reload unnecessarily?','To verify folding: right-click a step and choose View Native Query (greyed out usually means that step no longer folds), use the step folding indicators in Power Query Online, run Query Diagnostics, or check the source’s query log. Keep foldable steps (filters, column selection, same-source joins) early, and move complex logic into a view. For incremental refresh: create DateTime parameters RangeStart and RangeEnd, filter with >= RangeStart and < RangeEnd (inclusive on one side only, so no row lands in two partitions), and confirm the step folds. Then set the policy: archive for example 5 years, refresh the last 10 days, optionally detect data changes on a LastModified column and refresh only complete days. After publishing, the first refresh builds the partitions; later refreshes reload only recent ones. XMLA or Tabular Editor can refresh a single old partition when history is corrected.','A 900-million-row orders table refreshed for 3 hours a night because a Table.Buffer and a custom function broke folding. I moved that logic into a SQL view and confirmed View Native Query showed a WHERE on OrderDate. Then I set a policy of storing 6 years, refreshing 7 days, with detect data changes on UpdatedAt. The nightly refresh dropped to 11 minutes, and the DBA saw source load fall with it.','Using <= on both RangeStart and RangeEnd (duplicate boundary rows), or a source that doesn’t fold, so every partition still scans the full table.','How do you backfill one corrected month without a full refresh? (Refresh that partition over XMLA.)','// Power Query step: must fold to the source\n= Table.SelectRows ( Source, each [OrderDate] >= RangeStart and [OrderDate] < RangeEnd )',1],
+['S','Performance','How do high-cardinality columns, calculated columns vs measures, and bi-directional cross-filtering affect memory and query speed?','VertiPaq stores each column as a dictionary plus encoded values, so memory grows with the number of distinct values. High-cardinality columns (transaction IDs, GUIDs, datetimes to the second, free text) dominate model size and slow scans. Fix them by removing unused keys, splitting datetime into date and time, rounding decimals and using integer surrogate keys. Calculated columns are materialised at refresh and often compress worse than imported columns; measures cost nothing at rest and compute at query time. Bi-directional relationships widen filter propagation: more storage-engine work, ambiguity risk, and RLS spreading in unexpected directions. Keep relationships single-direction and use CROSSFILTER in the measures that need it.','VertiPaq Analyzer on a 4.2 GB model showed a GUID TransactionID at 1.1 GB, a datetime with seconds at 700 MB, and 30 calculated columns. We dropped the GUID (no visual used it), split the datetime, moved 25 calculated columns upstream or into measures, and removed two bi-directional relationships. The model shrank to 1.3 GB, refresh went from 50 to 18 minutes, and the slowest page from 9 s to 2 s.','Saying “row count drives model size”. Cardinality and data type matter more.','Why can a calculated column be larger than the same column computed in SQL?','',1],
+['S','Security','How do you design dynamic RLS with USERPRINCIPALNAME(), test roles accurately, and handle users who belong to multiple roles? Where does OLS fit?','Static RLS hard-codes a filter per role. Dynamic RLS uses a security table (UserEmail plus Region, CostCentre and so on) fed from an HR or master source. Relate it to the dimension and create one role filtering Security[UserEmail] = USERPRINCIPALNAME(). For manager hierarchies, use PATH and PATHCONTAINS on an Employee table. To test: use View as with Other user (type the UPN) plus the role in Desktop, use Test as role in the Service, and keep a persona test matrix with expected totals. Multiple roles combine with OR, so a user in both East and All Regions sees everything. Prefer one data-driven role to many overlapping static roles. Workspace Admins, Members and Contributors bypass RLS, so share with viewers through an app. OLS, defined in Tabular Editor or TMDL, hides whole tables or columns, such as salaries, from a role.','3,000 branch staff had 60 static roles that HR couldn’t maintain. One dynamic role over a UserBranch table synced nightly from the HR system replaced them all. Regional managers got one row per branch they cover. Before go-live we validated a 25-persona matrix, comparing each persona’s visible totals with the source.','Testing only in Desktop as yourself, or assuming email always equals UPN (guest users often differ).','How do you secure a manager hierarchy? (PATH over EmployeeID and ManagerID, then PATHCONTAINS with the signed-in user’s ID.)','-- role filter on table Security\nSecurity[UserEmail] = USERPRINCIPALNAME ()\n\n-- manager hierarchy: role filter on Employee\nPATHCONTAINS ( Employee[Path],\n    LOOKUPVALUE ( Employee[EmployeeID], Employee[Email], USERPRINCIPALNAME () ) )',1],
+['M','Reports','How do you use field parameters or numeric range parameters to let users switch metrics or Top N cutoffs dynamically?','Field parameters (Modeling → New parameter → Fields) create a table listing measures or columns. Put it on a slicer and in the visual, and users switch the metric or the axis. Use SELECTEDVALUE on its display column for dynamic titles. Numeric range (what-if) parameters create a GENERATESERIES table and a Value measure, which you use for a Top N cutoff or a scenario. Combined: a field parameter picks the metric, a numeric parameter picks N, and a rank measure ranks by whichever metric is selected.','Sales leaders had 6 near-identical pages for Revenue, Margin and Units by Region and Channel. One page with a metric field parameter, an axis field parameter and a Top N numeric parameter (5–25) replaced all six, with a dynamic title like “Top 10 products by Margin”.','Ranking by a fixed measure while the visual shows the field-parameter measure, so the Top N doesn’t match the bars.','How do you rank by whatever metric the user picked? (SWITCH on the parameter’s order column, then RANKX.)','Selected Metric Value =\nSWITCH ( SELECTEDVALUE ( Metric[Metric Order] ),\n    0, [Revenue], 1, [Margin], 2, [Units] )\n\nRank by Metric =\nRANKX ( ALLSELECTED ( Product[Name] ), [Selected Metric Value], , DESC, DENSE )\n\nShow in Top N =\nIF ( [Rank by Metric] <= \'Top N\'[Top N Value], [Selected Metric Value] )',1],
+['L','Scenario','How do you validate numbers against source systems before rollout?','Agree the reconciliation up front: which system or report is the truth, at which grains (total, by month, by region, top entities), and within what tolerance. Automate it: run SQL against the source and DAX queries against the model (from DAX Studio, or a notebook over XMLA or semantic link) for the same filters, then compare them in a reconciliation table. Investigate every difference: extract timing, cancelled orders, currency, time zones, duplicates. Cover edge cases such as blanks, returns and RLS personas. Get sign-off from the data owner and keep the evidence.','On a revenue model, the Power BI total was 0.8% below the ERP. Reconciling by day showed differences only on the last day of each month: the ERP report used local time, our extract used UTC. Fixing the time zone in the warehouse closed the gap to zero, and the reconciliation workbook became part of the release checklist.','“It matches the old Excel.” The old Excel may be wrong too. Reconcile to the system of record.','How do you keep checking after go-live? (Scheduled data-quality tests with alerts.)','EVALUATE\nSUMMARIZECOLUMNS ( \'Date\'[YearMonth], Geo[Region], "Sales", [Sales] )   -- compare with the source query',1],
+['L','Scenario','How do you push back on low-value KPIs and handle shifting business requirements without rebuilding everything from scratch?','Push back with questions, not refusals. What decision will this KPI drive? Who acts on it, how often, and at what threshold? Show the cost (model change, refresh time, maintenance) and offer an alternative: an existing measure, a drill-through, a one-off analysis. Keep a KPI register with definitions and owners. To absorb change, build for it: a shared certified semantic model with clean measures, calculation groups and field parameters rather than hard-coded visuals, thin reports on top, PBIP in Git, and short demo cycles so changes surface early.','A director asked for 40 KPIs on one page. A 30-minute workshop mapped each KPI to a decision: 12 stayed on the main page, 18 moved to a drill-through, and 10 were dropped because nobody acted on them. When the business later redefined “active customer” from 12 to 6 months, it was one measure change in the shared model, and every report updated.','Saying yes to everything, or no without an alternative.','Tell me about a time a stakeholder disagreed with your number.','',1]];
+/* ================= per-question infographics ================= */
+const N = (t, sub = '', g = '') => `<span class="nd ${g}">${t}${sub ? `<small>${sub}</small>` : ''}</span>`;
+const Lk = (lab = '', cls = '', dl = 0) => `<span class="ln ${cls}" style="--dl:${dl}s"><i></i>${lab ? `<em>${lab}</em>` : ''}</span>`;
+const fig = (body, cap) => `<figure class="ig" style="margin:0">${body}${cap ? `<p class="cap">${cap}</p>` : ''}</figure>`;
+const bars = rows => rows.map(([l, w, v, c]) => `<div class="hb"><span>${l}</span><span><i class="${c || ''}" style="width:${w}%"></i></span><b>${v}</b></div>`).join('');
+const MATRIX = [['Boolean filter on Subcategory','no2','no2','ok2','ok2','replaces'],['REMOVEFILTERS(Product[Subcategory])','no2','no2','ok2','ok2',''],['ALLSELECTED(Product[Subcategory])','no2','ok2','ok2','ok2','best for “share of selection”'],['ALLEXCEPT(Product, Product[Category])','no2','no2','no2','ok2','keeps only Category'],['REMOVEFILTERS(Product)','no2','no2','no2','ok2',''],['REMOVEFILTERS()','no2','no2','no2','no2','grand total'],['KEEPFILTERS(Product[Color] = "Red")','ok2','ok2','ok2','ok2','intersects']];
+const INFO = [
+ ['Multiple date columns', () => fig(`<div class="cyc" style="display:grid;gap:6px">${[['Order Date','active','',''],['Ship Date','inactive → USERELATIONSHIP','d',''],['Due Date','inactive → USERELATIONSHIP','d','']].map(([c, l, d], i) => `<div style="--i:${i}"><div class="flow">${N('Date', "'Date'[Date]")}${Lk(l, d, i * .3)}${N('Sales', c)}</div></div>`).join('')}</div>`, 'Only one relationship can be active at a time. Each measure switches on the one it needs.')],
+ ['snowflake or a bridge', () => fig(`<div class="flow">${N('Owner')}${Lk('1 → *')}${N('AccountOwner', 'bridge', 'g')}${Lk('BOTH (in measure)', 'rv', .6)}${N('Account')}${Lk('1 → *', '', 1.2)}${N('Sales')}</div>`, 'The filter flows Owner → bridge → Account → Sales. A sale with 2 owners appears under both, but only once in the total.')],
+ ['SQL vs Power Query vs DAX', () => fig(`<div class="cols3">${[['Warehouse / SQL','joins · cleansing · SCD · business keys · shared logic'],['Power Query','types · folding filters · RangeStart/End · light shaping'],['DAX','ratios · time intelligence · ranking · RLS · % of selection']].map(([h, t], j) => `<div><b>${h}</b>${t.split(' · ').map((x, i) => `<span class="tag" style="--i:${i + j * 4}">${x}</span>`).join('')}</div>`).join('')}</div>`, 'Upstream → downstream: as far upstream as possible, as far downstream as necessary.')],
+ ['Import vs DirectQuery vs Dual', () => fig(`<h5>Relative trade-offs (longer = more)</h5>${bars([['Import · speed',95,'high'],['Import · freshness',35,'refresh'],['DirectQuery · speed',35,'source-bound','m'],['DirectQuery · freshness',95,'live','m'],['Dual · flexibility',80,'both'],['Direct Lake · speed',85,'high'],['Direct Lake · freshness',80,'on framing']])}`, 'An indicative comparison, not a benchmark. Real speed depends on source, model size and capacity.')],
+ ['how does CALCULATE trigger context transition', () => fig(`<div class="cyc" style="display:grid;gap:6px">${['Asha','Ravi','Meera'].map((c, i) => `<div style="--i:${i}"><div class="flow">${N('Row: ' + c, 'row context')}${Lk('CALCULATE', '', i * .3)}${N('Customer = ' + c, 'filter context', 'g')}${Lk('', '', i * .3 + .4)}${N('[Sales]', 'evaluated for ' + c)}</div></div>`).join('')}</div>`, 'Each iterated row turns into a filter. Over VALUES(key) that’s cheap; over a 12-million-row fact it’s 12 million filters.')],
+ ['rolling 2', () => fig(`<div class="strip">${Array.from({length:12}, (_, i) => `<span>P${i + 1}</span>`).join('')}<div class="win"></div></div>`, 'The window covers PeriodIndex from Cur − 2 to Cur, sliding with the current period. It never breaks at year ends because the index is continuous.')],
+ ['When do you use ALL, ALLEXCEPT', () => fig(`<div class="scroll"><table class="t"><thead><tr><th>Inside CALCULATE</th><th>Visual’s Subcategory</th><th>Slicer on Subcategory</th><th>Slicer on Brand</th><th>Date slicer</th><th></th></tr></thead><tbody>${MATRIX.map((r, i) => `<tr style="animation:pop .4s both;animation-delay:${i * .12}s"><td><code>${esc(r[0])}</code></td>${r.slice(1, 5).map(c => `<td class="${c}">${c === 'ok2' ? '✓ kept' : '✗ gone'}</td>`).join('')}<td class="count">${r[5]}</td></tr>`).join('')}</tbody></table></div>`, 'Which outer filters survive each pattern. The visual groups by Subcategory; Brand is another Product column; Date is another table.')],
+ ['Performance Analyzer or DAX Studio', () => fig(`<h5>Page load: before vs after</h5>${bars([['40-col table',68,'15.0 s','b'],['14 cards',23,'5.0 s','b'],['Other / wait',9,'2.0 s','m'],['After: matrix + drill',9,'2.0 s'],['After: multi-row card',4,'0.8 s']])}`, 'Numbers from the example story above. Measure, change one thing, measure again.')],
+ ['verify query folding', () => fig(`<h5>Applied steps</h5><div class="flow">${N('Source')}${Lk('folds')}${N('Filter rows', '✓ WHERE')}${Lk('folds', '', .3)}${N('Remove columns', '✓ SELECT')}${Lk('', 'd', .6)}${N('Table.Buffer', '✗ breaks folding')}${Lk('local', 'd', .9)}${N('Everything after runs locally')}</div><h5>Incremental refresh partitions</h5><div class="parts">${['2020','2021','2022','2023','2024','2025'].map(y => `<span>${y}</span>`).join('')}<span class="hot">last 7 days</span></div>`, 'Grey partitions are archived and kept; only the green one reloads each night. Older ones refresh only when you ask (XMLA).')],
+ ['high-cardinality columns', () => fig(`<h5>Model size before → after (GB)</h5>${bars([['GUID TransactionID',26,'1.1 → 0','b'],['Datetime (seconds)',17,'0.7 → 0.05','b'],['30 calc columns',21,'0.9 → 0.15','b'],['Other columns',36,'1.5 → 1.1','m']])}<div class="hb"><span><b style="text-align:left">Total</b></span><span><i style="width:31%"></i></span><b>4.2 → 1.3</b></div>`, 'Cardinality, not row count, drives VertiPaq size. Numbers from the example story above.')],
+ ['dynamic RLS with USERPRINCIPALNAME', () => fig(`<div class="flow">${N('ravi@contoso.com', 'signs in', 'g')}${Lk('UPN')}${N('Security table', 'Ravi → Leeds, York')}${Lk('filters', '', .4)}${N('Branch', '2 of 140 rows')}${Lk('1 → *', '', .8)}${N('Sales', 'only Leeds + York')}</div><div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap"><div class="venn"><i>Role: East</i><i>Role: All</i></div><p class="cap" style="max-width:36ch">Two roles combine with OR (a union): this user sees everything. Design one data-driven role instead of overlapping static roles.</p></div>`, '')],
+ ['field parameters or numeric range', () => fig(`<div class="chips fpchips"><span class="chip on">Revenue</span><span class="chip">Margin</span><span class="chip">Units</span><span class="chip" style="margin-left:auto">Top N = <b class="fpn">5</b></span></div><div class="mini fp">${['A','B','C','D','E'].map(p => `<div style="height:40%"><span>${p}</span></div>`).join('')}</div>`, 'One visual, many views: the field parameter swaps the metric, the numeric parameter sets N, and the rank follows the selected metric.')],
+ ['validate numbers against source', () => fig(`<div class="scroll"><table class="t rec"><thead><tr><th>Day</th><th class="n">ERP</th><th class="n">Model</th><th>Status</th></tr></thead><tbody><tr><td>30 Nov</td><td class="n">48,210</td><td class="n">48,210</td><td class="ok2">✓</td></tr><tr><td>1 Dec</td><td class="n">51,902</td><td class="n">51,902</td><td class="ok2">✓</td></tr><tr class="flip"><td>31 Dec</td><td class="n">63,440</td><td class="n rv">59,118</td><td class="rs no2">✗ −4,322</td></tr></tbody></table></div>`, 'Reconcile by day to spot the pattern. Here only month-ends differed: a UTC vs local-time cut-off. After the fix, every row matches.')],
+ ['push back on low-value KPIs', () => fig(bars([['Requested KPIs',100,'40','m'],['Main page',30,'12'],['Drill-through',45,'18'],['Dropped',25,'10','b']]), 'A 30-minute “which decision does this drive?” workshop.')],
+ ['Why does Power BI want a star schema', () => fig(`<div class="flow">${N('Date')}${Lk('1 → *')}${N('Sales', 'fact: one row per order line', 'g')}${Lk('* ← 1', 'rv', .5)}${N('Product')}</div><div class="flow">${N('Customer')}${Lk('1 → *', '', .3)}${N('Sales', 'same fact', 'g')}${Lk('* ← 1', 'rv', .8)}${N('Store')}</div>`, 'Dimensions filter the fact in one direction. Click a slicer in the hero to watch it happen.')],
+ ['The total row in my matrix is wrong', () => fig(`<div class="scroll"><table class="t"><thead><tr><th>Rep</th><th class="n">Sales</th><th class="n">Commission (5% if > 10k)</th></tr></thead><tbody><tr><td>Anil</td><td class="n">12,000</td><td class="n">600</td></tr><tr><td>Bea</td><td class="n">8,000</td><td class="n">0</td></tr><tr><td>Chen</td><td class="n">15,000</td><td class="n">750</td></tr><tr><td><b>Total (re-evaluated)</b></td><td class="n">35,000</td><td class="n no2">1,750</td></tr><tr><td><b>Total with SUMX(VALUES(Rep))</b></td><td class="n">35,000</td><td class="n ok2">1,350</td></tr></tbody></table></div>`, 'The total cell evaluates the rule on 35,000 combined, not per rep.')],
+ ['Write YTD, last year and YoY', () => fig(`<div class="strip">${MN.map((m, i) => `<span style="${i < 8 ? 'background:var(--g);color:#fff' : ''}">${m}</span>`).join('')}</div><div class="strip">${MN.map((m, i) => `<span style="${i < 8 ? 'background:var(--blue);color:#fff' : ''}">${m}</span>`).join('')}</div>`, 'Green: this year to date (Jan–Aug). Blue: the same period last year. YoY % = (green − blue) ÷ blue. Try it live in lab 5.')]];
+const infoFor = q => { const hit = INFO.find(([k]) => q[2].includes(k)); return hit ? hit[1]() : ''; };
+let fpS = 0;
+const FPV = [[90,70,55,40,30],[40,85,30,65,50],[60,35,80,45,90]];
+setInterval(() => {
+  fpS = (fpS + 1) % 3;
+  $$('.fp').forEach(el => [...el.children].forEach((b, i) => b.style.height = FPV[fpS][i] + '%'));
+  $$('.fpchips').forEach(el => { [...el.children].slice(0, 3).forEach((c, i) => c.classList.toggle('on', i === fpS)); el.querySelector('.fpn').textContent = [5, 10, 25][fpS]; });
+  $$('.rec .flip').forEach(r => { const ok = fpS !== 0; r.querySelector('.rv').textContent = ok ? '63,440' : '59,118'; const st = r.querySelector('.rs'); st.className = 'rs ' + (ok ? 'ok2' : 'no2'); st.textContent = ok ? '✓ fixed (time zone)' : '✗ −4,322'; });
+}, 2600);
+const TP = ['★', ...uniq(Q.map(q => q[1]))];
+const done = new Set(store.get('pbi-done', []));
+let lvSel = 'All', tpSel = 'All';
+$('#lvF').innerHTML = ['All', ...Object.keys(LV)].map(l => `<button class="chip ${l === 'All' ? 'on' : ''}" data-lv="${l}">${l === 'All' ? 'All levels' : LV[l]}</button>`).join('');
+$('#tpF').innerHTML = ['All', ...TP].map(t => `<button class="chip ${t === 'All' ? 'on' : ''}" data-tp="${esc(t)}">${t === 'All' ? 'All topics' : t === '★' ? '★ Most asked' : esc(t)}</button>`).join('');
+function renderQ(){
+  const f = $('#qq').value.trim().toLowerCase();
+  const list = Q.map((q, i) => [q, i]).filter(([q]) => (lvSel === 'All' || q[0] === lvSel) && (tpSel === 'All' || q[1] === tpSel || (tpSel === '★' && q[8])) && (!f || q.join(' ').toLowerCase().includes(f)));
+  $('#qCount').textContent = `${list.length} of ${Q.length} questions · ${done.size} practised`;
+  $('#qs').innerHTML = list.map(([q, i]) => `<details class="q ${done.has(i) ? 'ok' : ''}" data-i="${i}"><summary><span class="lv">${LV[q[0]]}</span><span class="qt">${esc(q[2])}<small>${q[8] ? '★ Most asked · ' : ''}${esc(q[1])}</small></span><button class="done" data-done="${i}" aria-label="Mark as practised" type="button"></button></summary>
+   <div class="qa"><div><h4>Answer</h4><p>${esc(q[3])}</p></div>
+   ${infoFor(q)}
+   <div class="ex"><h4>Say it in the interview: a real-time example</h4><p>${esc(q[4])}</p></div>
+   ${q[7] ? `<pre data-code="${esc(q[7])}">${hl(q[7])}<button class="copy" type="button">Copy</button></pre>` : ''}
+   <div class="trap"><h4>Common trap</h4><p>${esc(q[5])}</p></div>
+   <div><h4>Likely follow-up</h4><p>${esc(q[6])}</p></div></div></details>`).join('') || '<p class="count">No questions match. Clear the search or pick another filter.</p>';
+}
+renderQ();
+
+/* ================= DAX function reference ================= */
+const FX = [
+['Aggregation','SUM','SUM ( <column> )','Adds up a numeric column in the current filter context.','Sales = SUM ( Sales[Amount] )','Name explicit measures; don’t rely on implicit sums.'],
+['Aggregation','AVERAGE / MIN / MAX','AVERAGE ( <column> )','Average, minimum or maximum of a column; blanks are ignored.','Avg Price = AVERAGE ( Sales[UnitPrice] )','An average of a ratio isn’t a weighted ratio: use DIVIDE of two sums.'],
+['Aggregation','COUNTROWS','COUNTROWS ( [<table>] )','Counts rows of a table expression.','Orders = COUNTROWS ( Sales )','Clearer than COUNT on a key for “how many records”.'],
+['Aggregation','DISTINCTCOUNT','DISTINCTCOUNT ( <column> )','Counts unique values, including a blank if present.','Customers = DISTINCTCOUNT ( Sales[CustomerKey] )','Cost rises with cardinality; DISTINCTCOUNTNOBLANK skips blanks.'],
+['Iterators','SUMX','SUMX ( <table>, <expression> )','Evaluates the expression for each row, then sums.','Revenue = SUMX ( Sales, Sales[Qty] * Sales[UnitPrice] )','Iterating VALUES(dim) instead of the fact controls the grain and the totals.'],
+['Iterators','AVERAGEX / MAXX / MINX','AVERAGEX ( <table>, <expression> )','Per-row expression, then average, max or min.','Avg per Customer = AVERAGEX ( VALUES ( Customer[ID] ), [Sales] )','Equivalent of Tableau INCLUDE LODs.'],
+['Iterators','RANKX','RANKX ( <table>, <expression> [, <value> [, <order> [, <ties>]]] )','Ranks the current item against every row of the table.','Rank = RANKX ( ALLSELECTED ( Product[Name] ), [Sales], , DESC, DENSE )','The table decides the rank scope: ALL vs ALLSELECTED.'],
+['Iterators','CONCATENATEX','CONCATENATEX ( <table>, <expr> [, <delimiter>] )','Joins text values from rows.','Selected = CONCATENATEX ( VALUES ( Geo[Region] ), Geo[Region], ", " )','Handy for dynamic titles listing selections.'],
+['Filter','CALCULATE','CALCULATE ( <expr> [, <filter> …] )','Evaluates an expression in a modified filter context; triggers context transition.','East = CALCULATE ( [Sales], Geo[Region] = "East" )','A boolean filter overwrites filters on that column; use KEEPFILTERS to intersect.'],
+['Filter','CALCULATETABLE','CALCULATETABLE ( <table> [, <filter> …] )','Same as CALCULATE but returns a table.','CALCULATETABLE ( VALUES ( Customer[ID] ), Sales[Qty] > 10 )','Useful inside COUNTROWS or as a filter argument.'],
+['Filter','FILTER','FILTER ( <table>, <condition> )','Iterates a table and keeps the rows where the condition is true.','FILTER ( VALUES ( Customer[ID] ), [Sales] > 1000 )','Filter columns or VALUES, not whole fact tables.'],
+['Filter','ALL','ALL ( [<table> | <column> …] )','Returns all rows or values ignoring filters; as a modifier it removes filters.','DIVIDE ( [Sales], CALCULATE ( [Sales], ALL ( Product ) ) )','Prefer REMOVEFILTERS when you only mean “remove”.'],
+['Filter','REMOVEFILTERS','REMOVEFILTERS ( [<table> | <column> …] )','CALCULATE modifier that clears filters.','CALCULATE ( [Sales], REMOVEFILTERS ( \'Date\' ) )','Reads better than ALL in code reviews.'],
+['Filter','ALLEXCEPT','ALLEXCEPT ( <table>, <column> [, …] )','Removes all filters on the table except the listed columns.','CALCULATE ( [Sales], ALLEXCEPT ( Customer, Customer[ID] ) )','Classic FIXED LOD translation.'],
+['Filter','ALLSELECTED','ALLSELECTED ( [<table> | <column>] )','Removes the visual’s own filters, keeps outer ones (slicers, page filters).','% of Selected = DIVIDE ( [Sales], CALCULATE ( [Sales], ALLSELECTED () ) )','Tricky inside iterators (shadow filter contexts).'],
+['Filter','KEEPFILTERS','KEEPFILTERS ( <filter> )','Makes a CALCULATE filter intersect with the existing one instead of replacing it.','CALCULATE ( [Sales], KEEPFILTERS ( Product[Color] = "Red" ) )','The answer to “why does my measure ignore the slicer?”'],
+['Filter','VALUES / DISTINCT','VALUES ( <column> )','Distinct values visible in the current filter context (VALUES can include the blank row).','COUNTROWS ( VALUES ( Sales[CustomerKey] ) )','VALUES vs DISTINCT: the blank row from referential integrity violations.'],
+['Filter','SELECTEDVALUE','SELECTEDVALUE ( <column> [, <alternate>] )','The single value in context, or the alternate.','"Sales for " & SELECTEDVALUE ( Geo[Region], "all regions" )','Equivalent of Tableau ATTR.'],
+['Filter','HASONEVALUE / ISINSCOPE','ISINSCOPE ( <column> )','HASONEVALUE: exactly one value is visible. ISINSCOPE: the column is the current grouping level.','IF ( ISINSCOPE ( Product[Name] ), [Margin], [Weighted Margin] )','ISINSCOPE is the reliable way to detect subtotal levels.'],
+['Filter','TREATAS','TREATAS ( <table_expr>, <column> [, …] )','Applies values as a filter on unrelated columns: a virtual relationship.','CALCULATE ( SUM ( Budget[Amt] ), TREATAS ( VALUES ( Product[Category] ), Budget[Category] ) )','Budget vs actual at different grains.'],
+['Relationships','USERELATIONSHIP','USERELATIONSHIP ( <col1>, <col2> )','Activates an inactive relationship within CALCULATE.','CALCULATE ( [Sales], USERELATIONSHIP ( Sales[ShipDate], \'Date\'[Date] ) )','Role-playing dates.'],
+['Relationships','CROSSFILTER','CROSSFILTER ( <col1>, <col2>, <direction> )','Changes filter direction (BOTH, ONEWAY, NONE) for one calculation.','CALCULATE ( COUNTROWS ( Customer ), CROSSFILTER ( Sales[CustKey], Customer[CustKey], BOTH ) )','A better choice than a model-wide bi-directional relationship.'],
+['Relationships','RELATED / RELATEDTABLE','RELATED ( <column> )','RELATED fetches a value from the one side in row context; RELATEDTABLE returns the many-side rows.','Margin = Sales[Amount] - Sales[Qty] * RELATED ( Product[UnitCost] )','Only works along existing relationships.'],
+['Relationships','LOOKUPVALUE','LOOKUPVALUE ( <result_col>, <search_col>, <value> [, …] )','Looks up a value without a relationship.','LOOKUPVALUE ( FX[Rate], FX[Currency], Sales[Currency], FX[Date], Sales[Date] )','Slower than RELATED; prefer a relationship when one exists.'],
+['Time','DATESYTD / TOTALYTD','DATESYTD ( <dates> [, <year_end_date>] )','Dates from the start of the year to the last date in context.','CALCULATE ( [Sales], DATESYTD ( \'Date\'[Date], "3-31" ) )','Fiscal year via year_end_date.'],
+['Time','SAMEPERIODLASTYEAR','SAMEPERIODLASTYEAR ( <dates> )','The same dates shifted back one year.','CALCULATE ( [Sales], SAMEPERIODLASTYEAR ( \'Date\'[Date] ) )','Needs a contiguous, marked Date table.'],
+['Time','DATEADD','DATEADD ( <dates>, <n>, <interval> )','Shifts the dates in context by n days, months, quarters or years.','CALCULATE ( [Sales], DATEADD ( \'Date\'[Date], -1, MONTH ) )','More flexible than SAMEPERIODLASTYEAR.'],
+['Time','DATESINPERIOD','DATESINPERIOD ( <dates>, <start>, <n>, <interval> )','A window of dates from a start date.','CALCULATE ( [Sales], DATESINPERIOD ( \'Date\'[Date], MAX ( \'Date\'[Date] ), -12, MONTH ) )','Rolling 12 months.'],
+['Time','PARALLELPERIOD','PARALLELPERIOD ( <dates>, <n>, <interval> )','The full parallel period (a whole year or month), shifted.','CALCULATE ( [Sales], PARALLELPERIOD ( \'Date\'[Date], -1, YEAR ) )','Returns the full period, unlike DATEADD.'],
+['Time','CALENDAR / CALENDARAUTO','CALENDAR ( <start>, <end> )','Creates a date table.','Date = CALENDAR ( DATE ( 2023, 1, 1 ), DATE ( 2026, 12, 31 ) )','Mark it as the date table; turn off auto date/time.'],
+['Table','SUMMARIZECOLUMNS','SUMMARIZECOLUMNS ( <groupBy> …, <name>, <expr> )','Grouped table with measures: what visuals generate.','EVALUATE SUMMARIZECOLUMNS ( Geo[Region], "Sales", [Sales] )','Seen in Performance Analyzer queries.'],
+['Table','ADDCOLUMNS / SUMMARIZE','ADDCOLUMNS ( <table>, <name>, <expr> )','Adds calculated columns to a table expression.','ADDCOLUMNS ( VALUES ( Customer[ID] ), "LTV", [Sales] )','Use SUMMARIZE to group and ADDCOLUMNS to calculate.'],
+['Table','TOPN','TOPN ( <n>, <table>, <orderBy> [, <order>] )','Top n rows by an expression (ties can return more).','CALCULATE ( [Sales], TOPN ( 10, VALUES ( Product[Name] ), [Sales] ) )','Sales of the top 10 products.'],
+['Table','GENERATESERIES','GENERATESERIES ( <start>, <end> [, <step>] )','A table of numbers, as what-if parameters use.','Discount = GENERATESERIES ( 0, 0.3, 0.05 )','Disconnected tables for scenarios.'],
+['Table','UNION / EXCEPT / INTERSECT','EXCEPT ( <t1>, <t2> )','Set operations on tables.','Lost Customers = COUNTROWS ( EXCEPT ( [PrevCustomers], [CurCustomers] ) )','Churn analysis patterns.'],
+['Logic','DIVIDE','DIVIDE ( <num>, <den> [, <alt>] )','Safe division that returns blank (or alt) when den = 0.','Margin % = DIVIDE ( [Profit], [Sales] )','Always use it over “/” in measures.'],
+['Logic','IF / SWITCH','SWITCH ( TRUE (), <cond>, <result> …, <else> )','Branching logic; SWITCH(TRUE()) reads like CASE WHEN.','SWITCH ( TRUE (), [Sales] > 1e6, "A", [Sales] > 1e5, "B", "C" )','Return BLANK(), not 0, to keep empty rows hidden.'],
+['Logic','COALESCE / ISBLANK','COALESCE ( <v1>, <v2> … )','The first non-blank value.','COALESCE ( [Sales], 0 )','Turning blanks into 0 shows every row in visuals.'],
+['Window','OFFSET','OFFSET ( <delta>, <relation>, <orderBy> [, …] )','A row relative to the current one: previous month, next product.','CALCULATE ( [Sales], OFFSET ( -1, ALLSELECTED ( \'Date\'[YearMonth] ), ORDERBY ( \'Date\'[YearMonth] ) ) )','Like Tableau LOOKUP(…, -1).'],
+['Window','WINDOW','WINDOW ( <from>, <type>, <to>, <type>, <relation>, <orderBy> … )','A range of rows: running or moving windows.','CALCULATE ( [Sales], WINDOW ( 1, ABS, 0, REL, ALLSELECTED ( \'Date\'[YearMonth] ), ORDERBY ( \'Date\'[YearMonth] ) ) )','Like Tableau RUNNING_SUM and WINDOW_SUM.'],
+['Window','INDEX / RANK / ROWNUMBER','RANK ( [<ties>], <relation>, <orderBy> … )','Absolute position, rank or row number over a relation.','RANK ( DENSE, ALLSELECTED ( Product[Name] ), ORDERBY ( Product[ListPrice], DESC ) )','Window functions order by columns of the relation.'],
+['Visual calc','RUNNINGSUM / MOVINGAVERAGE','RUNNINGSUM ( <column> [, <axis>] )','Visual-level running total or moving average.','Running = RUNNINGSUM ( [Sales] )','The Tableau table-calc equivalents; not reusable across visuals.'],
+['Visual calc','PREVIOUS / NEXT / FIRST / LAST','PREVIOUS ( <column> [, <steps>] )','The value from a neighbouring or boundary row of the visual.','Delta = [Sales] - PREVIOUS ( [Sales] )','Percent difference like Tableau’s quick table calc.'],
+['Visual calc','COLLAPSE / EXPAND','COLLAPSE ( <expr>, <axis> )','The value at the parent level of the visual’s hierarchy.','% of Parent = DIVIDE ( [Sales], COLLAPSE ( [Sales], ROWS ) )','% of category within a matrix.'],
+['Security','USERPRINCIPALNAME','USERPRINCIPALNAME ()','The signed-in user’s UPN (email) for dynamic RLS.','Security[Email] = USERPRINCIPALNAME ()','USERNAME() returns DOMAIN\\user in some on-premises setups.'],
+['Text','FORMAT','FORMAT ( <value>, <format> )','Formats a value as text.','FORMAT ( \'Date\'[Date], "MMM YYYY" )','Returns text, so sort it by a numeric column. Prefer dynamic format strings for measures.']];
+const FC = uniq(FX.map(f => f[0])); let fcSel = 'All';
+$('#fcF').innerHTML = ['All', ...FC].map(c => `<button class="chip ${c === 'All' ? 'on' : ''}" data-fc="${esc(c)}">${c === 'All' ? 'All' : esc(c)}</button>`).join('');
+function renderFx(){
+  const f = $('#fq').value.trim().toLowerCase();
+  const list = FX.filter(x => (fcSel === 'All' || x[0] === fcSel) && (!f || x.join(' ').toLowerCase().includes(f)));
+  $('#fx').innerHTML = list.map(x => `<div class="fn"><span class="c">${esc(x[0])}</span><h3>${esc(x[1])}</h3><code>${esc(x[2])}</code><p>${esc(x[3])}</p><pre data-code="${esc(x[4])}">${hl(x[4])}<button class="copy" type="button">Copy</button></pre><p class="tip">Interview angle: ${esc(x[5])}</p></div>`).join('') || '<p class="count">No functions match.</p>';
+}
+renderFx();
+
+/* ================= plan & stats ================= */
+const PLAN = [['Day 1','Model','Star schema, cardinality, direction, role-playing dates. Draw a model for your own project on paper.'],['Day 2','Context','Row vs filter context, CALCULATE, context transition. Explain labs 1–3 out loud.'],['Day 3','DAX patterns','ALL/ALLSELECTED/REMOVEFILTERS, RANKX Top N, wrong totals, SELECTEDVALUE titles.'],['Day 4','Time','Date table, YTD/PY/YoY%, rolling 12M, fiscal years. Write each from memory.'],['Day 5','Service','RLS (static and dynamic), workspaces and apps, gateways, incremental refresh, deployment pipelines + PBIP/Git.'],['Day 6','Performance & new','Performance Analyzer, DAX Studio, VertiPaq; Direct Lake, PBIR, visual calcs, Copilot readiness.'],['Day 7','Mock + LODs','Tableau LOD → DAX table, then a timed mock: 10 questions, 90 seconds each, recorded.']];
+$('#planG').innerHTML = PLAN.map(([d, t, p]) => `<div><span class="count">${d}</span><b>${t}</b><p>${p}</p></div>`).join('');
+$('#stats').innerHTML = [[Q.length,'interview questions with model answers'],[FX.length,'DAX functions explained'],[LOD.length + MAP.length,'Tableau → DAX translations'],[6,'live concept labs']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
+
+/* ================= events ================= */
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.classList.contains('copy')) { const code = b.closest('pre').dataset.code; navigator.clipboard?.writeText(code).then(() => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1400); }).catch(() => { b.textContent = 'Select & copy'; }); return; }
+  if (b.dataset.hd) { const d = b.dataset.hd; hs[d] = b.dataset.hv === 'All' ? null : b.dataset.hv; $$(`[data-hd="${d}"]`).forEach(x => x.classList.toggle('on', x === b)); drawStar(d === 'Region' ? 'Region' : 'Product'); }
+  else if (b.dataset.cs) calcShow(+b.dataset.cs);
+  else if (b.dataset.ct) { $$('[data-ct]').forEach(x => x.classList.toggle('on', x === b)); ctShow(+b.dataset.ct, true); }
+  else if (b.dataset.bd) { bdSub = b.dataset.bd; $$('[data-bd]').forEach(x => x.classList.toggle('on', x === b)); bdShow(); }
+  else if (b.dataset.ti) { tiK = +b.dataset.ti; $$('[data-ti]').forEach(x => x.classList.toggle('on', x === b)); tiShow(); }
+  else if (b.dataset.lod) { lodI = +b.dataset.lod; lodShow(); }
+  else if (b.dataset.lv) { lvSel = b.dataset.lv; $$('[data-lv]').forEach(x => x.classList.toggle('on', x === b)); renderQ(); }
+  else if (b.dataset.tp) { tpSel = b.dataset.tp; $$('[data-tp]').forEach(x => x.classList.toggle('on', x === b)); renderQ(); }
+  else if (b.dataset.fc) { fcSel = b.dataset.fc; $$('[data-fc]').forEach(x => x.classList.toggle('on', x === b)); renderFx(); }
+  else if (b.dataset.done) { e.preventDefault(); const i = +b.dataset.done; done.has(i) ? done.delete(i) : done.add(i); store.set('pbi-done', [...done]); b.closest('details').classList.toggle('ok', done.has(i)); $('#qCount').textContent = $('#qCount').textContent.replace(/\d+ practised/, done.size + ' practised'); }
+});
+$('#bdi').onchange = bdShow;
+$('#qq').oninput = renderQ; $('#fq').oninput = renderFx;
+const secs = ['start','labs','info','lod','bank','dax','plan'].map(id => document.getElementById(id));
+const navIO = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id)); }), {rootMargin:'-40% 0px -55% 0px'});
+secs.forEach(s => navIO.observe(s));
+}
+</script>
+</body>
+</html>
