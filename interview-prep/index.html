@@ -194,6 +194,35 @@ footer{color:var(--mute);font-size:13px}
 .mrB div span{white-space:nowrap}
 .terms{margin:8px 0 0;padding-left:22px;display:grid;gap:6px;max-width:78ch}.terms li::marker{color:var(--gd);font-weight:600}
 @media(max-width:600px){.mr{grid-template-columns:minmax(0,1fr)}}
+.fa{border-left:3px solid var(--blue);padding:2px 0 2px 12px;margin-top:8px;display:grid;gap:8px}
+.fa,.relex,.relcards,.card p,.sc p{overflow-wrap:anywhere}
+@media(max-width:760px){.ln em{white-space:normal;width:max-content;max-width:110px;text-align:center;line-height:1.2}}
+.fq>p b{font-weight:600}
+.scd tr{transition:opacity .5s,background .5s}.scd:not(.after) .scdNew{opacity:0}.scd.after .scdNew{background:color-mix(in srgb,var(--g) 14%,transparent);animation:pop .5s both}
+.scd.after .scdOld td{color:var(--mute)}.scd .scdTo,.scd .scdCur{transition:color .4s}.scd.after .scdTo,.scd.after .scdCur{color:var(--bad);font-weight:600}
+.relcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:22px}
+.relcards>div{border:1px solid var(--line);border-radius:12px;padding:14px 16px;display:grid;gap:6px;align-content:start}
+.relcards b{font-family:"Space Grotesk";font-size:18px}.relcards p{margin:0;font-size:14.5px}.relcards code{font-size:12.5px;color:var(--gd)}
+.rpD{display:grid;grid-template-columns:minmax(0,1fr) 120px minmax(0,1.4fr) 120px minmax(0,1fr);gap:8px;align-items:center}
+.rpT{border:1.5px solid var(--ink);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:4px;align-content:flex-start}
+.rpT b{width:100%;font-family:"Space Grotesk"}.rpT small{width:100%;font-size:11.5px;color:var(--mute);margin-bottom:4px}
+.rpT span{font-size:11.5px;padding:3px 7px;border-radius:5px;transition:opacity .4s,background .4s;white-space:nowrap}
+.rpT span.on{background:color-mix(in srgb,var(--g) 22%,transparent)}.rpT span.off{opacity:.25;text-decoration:line-through}
+.rpT.fact{border-color:var(--g)}
+.rpL{display:grid;gap:8px;justify-items:center;text-align:center}.rpL small{font-size:11.5px;color:var(--mute)}
+.rpL .ln{width:100%;max-width:none;margin:14px 0 0}
+.rpK{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sk td.arr{color:var(--g);font-weight:700}.sk tbody tr{animation:pop .5s both;animation-delay:calc(var(--i)*.25s)}
+.gx{width:100%;min-width:560px;height:auto;max-height:340px;display:block}.gx line{stroke:var(--line);stroke-width:2;transition:stroke .4s}.gx line.on{stroke:var(--g);stroke-width:3;stroke-dasharray:8 6;animation:dash 1s linear infinite}
+.gx .el{font-size:13px;fill:var(--gd);font-weight:600}.gx rect{fill:var(--bg);stroke:var(--ink);stroke-width:1.5;transition:fill .4s,opacity .4s}.gx text{font-size:16px;font-weight:600;text-anchor:middle;fill:var(--ink)}.gx .el{text-anchor:start}
+.gx .gn{opacity:.45;transition:opacity .4s}.gx .gn.on{opacity:1}.gx .gn.f.on rect{fill:var(--g);stroke:var(--g)}.gx .gn.f.on text{fill:#fff}.gx .gn.d.on rect{stroke:var(--g);stroke-width:2.5}
+@keyframes dash{to{stroke-dashoffset:-14}}
+.relex{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:14px;margin-top:22px}
+.relex article p{margin:0;font-size:15px}
+.amb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center}
+.ambp{display:grid;gap:8px}.ambp span{font-size:12.5px;padding:6px 10px;border-radius:8px;border:2px solid}
+.ambp .p1{border-color:var(--blue);animation:pulse 2s infinite}.ambp .p2{border-color:var(--bad);animation:pulse 2s infinite 1s}
+@media(max-width:760px){.rpD{grid-template-columns:minmax(0,1fr)}.rpL{grid-template-columns:auto minmax(0,1fr) auto;align-items:center}.rpL .ln{margin:0}.amb{grid-template-columns:minmax(0,1fr)}}
 .igs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px;margin-top:24px}
 @media(max-width:600px){.cols3{grid-template-columns:minmax(0,1fr)}.ops{grid-template-columns:minmax(0,1fr)}.hb{grid-template-columns:96px minmax(0,1fr) 52px}}
 
@@ -204,7 +233,7 @@ footer{color:var(--mute);font-size:13px}
 </head>
 <body>
 <nav class="top"><div class="in" id="nav">
- <a href="#start">Start</a><a href="#labs">Concept labs</a><a href="#info">Infographics</a><a href="#lod">Tableau LOD → DAX</a><a href="#scen">Scenarios</a><a href="#bank">Interview questions</a><a href="#dax">DAX functions</a><a href="#plan">7-day plan</a>
+ <a href="#start">Start</a><a href="#labs">Concept labs</a><a href="#info">Infographics</a><a href="#rel">Relationships</a><a href="#lod">Tableau LOD → DAX</a><a href="#scen">Scenarios</a><a href="#bank">Interview questions</a><a href="#dax">DAX functions</a><a href="#plan">7-day plan</a>
 </div></nav>
 
 <header class="band hero" id="start"><div class="wrap">
@@ -316,6 +345,129 @@ footer{color:var(--mute);font-size:13px}
     <li style="--i:0">Power Query filters (rows never loaded)</li><li style="--i:1">RLS roles filter the model</li><li style="--i:2">Report, page and visual filters + slicers</li><li style="--i:3">Visual’s own grouping (rows / columns)</li><li class="k" style="--i:4">Each measure’s CALCULATE adds, replaces or removes filters</li><li style="--i:5">Measure filters on the visual (Top N, value filters)</li><li class="k" style="--i:6">Visual calculations over the visual’s matrix</li></ol>
     <p class="cap" style="margin-top:8px">There’s no FIXED-before-dimension-filter switch in DAX: you decide per measure what to keep (VALUES, KEEPFILTERS, ALLSELECTED) and what to remove (REMOVEFILTERS, ALLEXCEPT).</p></div></div></figure>
  </div>
+</div></section>
+
+<section class="band" id="rel"><div class="wrap">
+ <h2>Relationships: cardinality, single vs both directions</h2>
+ <p class="lede">A relationship does one job: it lets a filter on one table reach another. Cardinality says how rows match; cross-filter direction says which way the filter is allowed to travel. Get these two right and most “why is my number wrong?” questions disappear.</p>
+
+ <div class="relcards">
+  <div><b>One-to-many (1 : *)</b><p>One Product row matches many Sales rows. The normal case: dimension on the one side, fact on the many side.</p><code>Product[ProductID] 1 → * Sales[ProductID]</code></div>
+  <div><b>One-to-one (1 : 1)</b><p>Each row matches at most one row, for example Employee and EmployeeDetails. Usually a sign the tables should be merged.</p><code>Employee[ID] 1 – 1 EmployeeDetails[ID]</code></div>
+  <div><b>Many-to-many (* : *)</b><p>Neither side is unique. Legitimate for a coarser-grain fact (budget by Category) or through a bridge table; dangerous as a fix for duplicate keys.</p><code>Product[Category] * → * Budget[Category]</code></div>
+  <div><b>Single direction</b><p>The filter flows one way only: from the one side to the many side. The default and the safe choice.</p><code>Product → Sales</code></div>
+  <div><b>Both directions</b><p>The filter also flows back from the many side to the one side, and onwards to other tables. Powerful, but it causes ambiguity, slower queries and surprising totals.</p><code>Product ⇄ Sales</code></div>
+  <div><b>Active vs inactive</b><p>Only one active path between two tables. Inactive relationships (dashed) are switched on per measure with USERELATIONSHIP.</p><code>USERELATIONSHIP ( Sales[ShipDate], 'Date'[Date] )</code></div>
+ </div>
+
+ <h3 style="margin-top:30px">Playground: click a slicer, then switch a relationship to Both</h3>
+ <div class="ig" style="margin-top:12px">
+  <div class="ctrl"><span class="count">Slicer on Product:</span><div class="chips" id="rpProd"></div></div>
+  <div class="ctrl"><span class="count">Slicer on Customer:</span><div class="chips" id="rpCust"></div></div>
+  <div class="rpD" id="rpDiag"></div>
+  <div class="kpis rpK" id="rpKpi"></div>
+  <p id="rpNote" style="margin:0;max-width:80ch"></p>
+  <p class="cap">Tip: click the Single/Both buttons on each relationship. Choose Phones with Sales → Customer on Single, then on Both, and watch COUNTROWS(Customer) change.</p>
+ </div>
+
+ <div class="relex">
+  <article class="ig"><h5>Example 1 · Single direction (the default)</h5>
+   <div class="flow"><span class="nd">Date</span><span class="ln"><i></i><em>1 → *</em></span><span class="nd g">Sales</span><span class="ln rv" style="--dl:.5s"><i></i><em>* ← 1</em></span><span class="nd">Product</span></div>
+   <p>A Year slicer filters Sales; a Category slicer filters Sales. Neither dimension filters the other, which is what you want: the Category slicer keeps listing every category in every year.</p>
+   <div class="say"><b>Say it in the interview</b>“My default is one-to-many, single direction, dimension to fact. It gives one predictable filter path and the fastest queries.”</div></article>
+
+  <article class="ig"><h5>Example 2 · When Both is the right answer: bridge tables</h5>
+   <div class="flow"><span class="nd">Owner</span><span class="ln"><i></i><em>1 → *</em></span><span class="nd g">AccountOwner<small>bridge</small></span><span class="ln rv" style="--dl:.4s"><i></i><em>⇄ both</em></span><span class="nd">Account</span><span class="ln" style="--dl:.8s"><i></i><em>1 → *</em></span><span class="nd">Sales</span></div>
+   <p>An account can have several owners. To filter Sales by Owner, the filter must cross the bridge “backwards”, from AccountOwner to Account. Setting Both on that one bridge relationship (or CROSSFILTER in the measure) is the textbook use.</p>
+   <pre data-code="Sales by Owner =&#10;CALCULATE ( [Sales], CROSSFILTER ( AccountOwner[AccountID], Account[AccountID], BOTH ) )">Sales by Owner =
+<span class="kw">CALCULATE</span> ( [Sales], <span class="kw">CROSSFILTER</span> ( AccountOwner[AccountID], Account[AccountID], <span class="kw">BOTH</span> ) )<button class="copy" type="button">Copy</button></pre></article>
+
+  <article class="ig"><h5>Example 3 · Why Both everywhere breaks models: ambiguity</h5>
+   <div class="amb"><span class="nd">Date</span><div class="ambp"><span class="p1">Date → Budget (direct)</span><span class="p2">Date → Sales → Product ⇄ Budget</span></div><span class="nd g">Budget</span></div>
+   <p>Budget and Sales both relate to Date and to Product. Make Product–Budget bi-directional and a Date filter can now reach Budget along two paths that may disagree. Power BI refuses ambiguous active paths, so it deactivates a relationship (or warns), and the numbers change in ways nobody expects.</p>
+   <div class="say"><b>Say it in the interview</b>“I avoid model-wide bi-directional filters because they create multiple filter paths. If one measure needs it, I use CROSSFILTER inside that measure.”</div></article>
+
+  <article class="ig"><h5>Example 4 · Slicers that only show relevant items</h5>
+   <p>The classic reason people switch on Both: “my Customer slicer should only list customers who bought the selected product”. A safer fix leaves the relationship single and adds a visual-level filter on the Customer slicer: <code>[Sales] is not blank</code>. Same user experience, with no side effects on every other visual.</p>
+   <div class="flow"><span class="nd">Product slicer</span><span class="ln"><i></i></span><span class="nd g">Sales</span><span class="ln d" style="--dl:.5s"><i></i><em>slicer filter: [Sales] not blank</em></span><span class="nd">Customer slicer</span></div></article>
+
+  <article class="ig"><h5>Example 5 · Many-to-many at a coarser grain</h5>
+   <div class="flow"><span class="nd">Product<small>Category repeats</small></span><span class="ln"><i></i><em>* → * single</em></span><span class="nd g">Budget<small>month × category</small></span></div>
+   <p>Budget is set per Category, but Category isn’t unique in Product. A many-to-many relationship on Category, filtering from Product to Budget, lets a Category slicer filter Budget. Below Category (one product), budget is undefined, so blank it with ISINSCOPE.</p></article>
+
+  <article class="ig"><h5>Example 6 · RLS and direction</h5>
+   <p>RLS filters travel along relationships like any other filter. With single direction, a Region role on Store filters Sales, but not Customer: users could still see every customer name in a slicer. The relationship option “Apply security filter in both directions” pushes RLS across a Both relationship. Use it deliberately, and test with View as.</p>
+   <div class="flow"><span class="nd g">RLS on Store<small>Region = North</small></span><span class="ln"><i></i></span><span class="nd">Sales</span><span class="ln d" style="--dl:.5s"><i></i><em>Both + security</em></span><span class="nd">Customer</span></div></article>
+ </div>
+
+ <div class="scroll" style="margin-top:22px"><table class="t map"><thead><tr><th>Use Both directions when…</th><th>Avoid Both when…</th></tr></thead><tbody>
+  <tr><td>it’s a bridge table for a true many-to-many</td><td>it’s a fact table to a large dimension</td></tr>
+  <tr><td>one specific measure needs it (use CROSSFILTER in that measure)</td><td>it would create a second path between two tables (ambiguity)</td></tr>
+  <tr><td>a small dimension-to-dimension link needs two-way filtering and you’ve tested the totals</td><td>you only want a tidier slicer list (use a visual-level filter instead)</td></tr>
+  <tr><td>RLS must flow to a related dimension and you’ve tested every persona</td><td>performance matters on a big model (extra joins on every query)</td></tr>
+ </tbody></table></div>
+
+ <h3 id="keys" style="margin-top:34px">Surrogate keys, bridge tables and fact constellation (galaxy schema)</h3>
+ <p class="lede" style="margin-top:6px">Three building blocks that come up together in modelling rounds: the key that joins everything, the table that fixes true many-to-many, and the schema you get when several fact tables share the same dimensions.</p>
+
+ <div class="relex">
+  <article class="ig"><h5>Surrogate key: a meaningless integer that the warehouse owns</h5>
+   <div class="scroll"><table class="t sk"><thead><tr><th>Source</th><th>Business key</th><th>Name</th><th></th><th>CustomerKey</th></tr></thead><tbody>
+    <tr style="--i:0"><td>CRM</td><td>C-102</td><td>Asha</td><td class="arr">→</td><td><b>1</b></td></tr>
+    <tr style="--i:1"><td>ERP</td><td>102</td><td>Ravi</td><td class="arr">→</td><td><b>2</b></td></tr>
+    <tr style="--i:2"><td>CRM</td><td>C-102 (moved)</td><td>Asha · York</td><td class="arr">→</td><td><b>3</b></td></tr>
+    <tr style="--i:3"><td>late fact</td><td>?</td><td>Unknown</td><td class="arr">→</td><td><b>-1</b></td></tr>
+   </tbody></table></div>
+   <p>A <b>business (natural) key</b> comes from the source: CustomerID, SKU, email. A <b>surrogate key</b> is an integer the warehouse generates (IDENTITY, a sequence or ROW_NUMBER) and that means nothing to the business. You need it because:</p>
+   <ol class="terms"><li><b>History (SCD Type 2):</b> one customer, several versions; each version gets its own key.</li><li><b>Several sources:</b> “102” in ERP and “C-102” in CRM never collide.</li><li><b>Unknown member:</b> facts that arrive before their dimension row point to -1 instead of disappearing.</li><li><b>Speed and size:</b> a small integer compresses and joins better than a long text key.</li></ol>
+   <pre data-code="-- at load time, look up the key that was valid on the transaction date&#10;SELECT f.OrderID, COALESCE(d.CustomerKey, -1) AS CustomerKey, f.Amount&#10;FROM stg.Orders f&#10;LEFT JOIN dw.DimCustomer d&#10;  ON d.CustomerID = f.CustomerID&#10; AND f.OrderDate &gt;= d.ValidFrom AND f.OrderDate &lt; d.ValidTo;">-- at load time, look up the key that was valid on the transaction date
+<span class="kw">SELECT</span> f.OrderID, <span class="kw">COALESCE</span>(d.CustomerKey, -1) <span class="kw">AS</span> CustomerKey, f.Amount
+<span class="kw">FROM</span> stg.Orders f
+<span class="kw">LEFT JOIN</span> dw.DimCustomer d
+  <span class="kw">ON</span> d.CustomerID = f.CustomerID
+ <span class="kw">AND</span> f.OrderDate &gt;= d.ValidFrom <span class="kw">AND</span> f.OrderDate &lt; d.ValidTo;<button class="copy" type="button">Copy</button></pre>
+   <div class="say"><b>Say it in the interview</b>“I relate facts to dimensions on the surrogate key, keep the business key as a visible attribute for search and DISTINCTCOUNT, and hide every key column from report view. If there’s no warehouse, Power Query can add an Index column to the dimension and merge it into the fact, but that’s a fallback, not history.”</div></article>
+
+  <article class="ig"><h5>Bridge table: one account, several owners</h5>
+   <div class="flow"><span class="nd">Owner</span><span class="ln"><i></i><em>1 → *</em></span><span class="nd g">AccountOwner<small>bridge + Share %</small></span><span class="ln rv" style="--dl:.4s"><i></i><em>⇄ both</em></span><span class="nd">Account</span><span class="ln" style="--dl:.8s"><i></i><em>1 → *</em></span><span class="nd">Sales</span></div>
+   <div class="ctrl"><span class="count">Credit:</span><div class="chips" id="brMode"><button class="chip on" type="button" data-br="0">Full credit</button><button class="chip" type="button" data-br="1">Weighted by Share %</button></div></div>
+   <div class="scroll"><table class="t" id="brTbl"></table></div>
+   <p id="brNote" style="margin:0"></p>
+   <p>Build it with one row per valid pair (AccountID, OwnerID), unique keys on both dimensions, Owner → bridge single, bridge ⇄ Account both (or CROSSFILTER in the measure), Account → Sales single. Hide the bridge. Typical uses: account owners, patients and diagnoses, products in several promotions, employees in several cost centres.</p>
+   <pre data-code="Sales (weighted) =&#10;SUMX (&#10;    AccountOwner,&#10;    AccountOwner[Share] * CALCULATE ( [Sales] )&#10;)">Sales (weighted) =
+<span class="kw">SUMX</span> (
+    AccountOwner,
+    AccountOwner[Share] * <span class="kw">CALCULATE</span> ( [Sales] )
+)<button class="copy" type="button">Copy</button></pre>
+   <div class="say"><b>Say it in the interview</b>“With full credit each owner sees the whole account, so owner rows add up to more than the total. That’s correct and I label it. If finance needs rows to add up, I add a Share column to the bridge and use a weighted measure.”</div></article>
+ </div>
+
+ <article class="ig" style="margin-top:14px"><h5>Fact constellation (galaxy schema): several facts sharing conformed dimensions</h5>
+  <div class="ctrl"><span class="count">Highlight:</span><div class="chips" id="gxPick"></div></div>
+  <div class="scroll"><svg class="gx" id="gxSvg" viewBox="0 0 660 330" role="img" aria-label="Galaxy schema: Sales, Purchase Orders and Budget facts sharing Date and Product dimensions"></svg></div>
+  <p id="gxNote" style="margin:0"></p>
+  <div class="scroll"><table class="t gxm"><thead><tr><th>Bus matrix: fact \ dimension</th><th>Date</th><th>Product</th><th>Customer</th><th>Supplier</th><th>Grain</th></tr></thead><tbody>
+   <tr><td>Sales</td><td class="ok2">day</td><td class="ok2">product</td><td class="ok2">✓</td><td></td><td>order line</td></tr>
+   <tr><td>Purchase Orders</td><td class="ok2">day</td><td class="ok2">product</td><td></td><td class="ok2">✓</td><td>PO line</td></tr>
+   <tr><td>Budget</td><td class="ok2">month</td><td class="ok2">category</td><td></td><td></td><td>month × category</td></tr>
+  </tbody></table></div>
+  <h5 style="margin-top:4px">How to build one, step by step</h5>
+  <ol class="terms">
+   <li><b>List the business processes and their grain</b> (sales order line, PO line, monthly budget) in a bus matrix like the one above.</li>
+   <li><b>Build each conformed dimension once</b>, with a surrogate key, and share it: one Date table and one Product table for every fact. Never a “Sales Date” and a “PO Date” copy.</li>
+   <li><b>Load each fact at its own grain</b> with only keys and numbers; point missing keys to the -1 unknown member.</li>
+   <li><b>Relate every fact to its dimensions</b>: one-to-many, single direction, dimension to fact. <b>Never relate a fact to another fact</b>; they meet only through shared dimensions.</li>
+   <li><b>Handle coarser grains</b>: Budget at month × category relates to Date on a month-start date (or a Month table) and to Product on Category (many-to-many, single direction, or a Category dimension). Blank values below the grain with ISINSCOPE.</li>
+   <li><b>Write cross-fact measures in _Measures</b>: Sales vs Budget, PO quantity vs invoiced quantity, margin after purchase cost. Shared slicers (Date, Product) filter every fact; a non-shared slicer (Customer) filters only Sales, so say so on the page or hide it.</li>
+   <li><b>Validate each fact on its own</b> against its source total, then the cross-fact measures.</li>
+  </ol>
+  <pre data-code="Sales vs Budget % =&#10;DIVIDE ( [Sales] - [Budget], [Budget] )&#10;&#10;Budget =&#10;IF ( ISINSCOPE ( Product[Product] ), BLANK (), SUM ( Budget[Amount] ) )">Sales vs Budget % =
+<span class="kw">DIVIDE</span> ( [Sales] - [Budget], [Budget] )
+
+Budget =
+<span class="kw">IF</span> ( <span class="kw">ISINSCOPE</span> ( Product[Product] ), <span class="kw">BLANK</span> (), <span class="kw">SUM</span> ( Budget[Amount] ) )<button class="copy" type="button">Copy</button></pre>
+  <div class="say"><b>Say it in the interview</b>“A galaxy schema is several stars sharing conformed dimensions. I don’t join invoice and PO facts directly; both relate to Date, Supplier and Material, and I compare them in measures. That keeps every filter path single and unambiguous.”</div>
+ </article>
 </div></section>
 
 <section class="band" id="lod" style="background:var(--mist)"><div class="wrap">
@@ -714,6 +866,9 @@ const Q = [
 ['F','Behavioral','Tell me about a Power BI project you are proud of.','Use STAR: Situation (business and problem), Task (your role), Action (2–3 concrete technical decisions: model, DAX, security, performance), Result (a number: hours saved, refresh time, adoption, decisions enabled). Close with what you would do differently.','“Finance spent 3 days each month building a P&L in Excel. I owned the model: star schema over the ERP, a calculation group for actual/budget/PY, dynamic RLS by cost centre. Month-end reporting went from 3 days to 2 hours and 120 managers use the app weekly. Next time I’d set up PBIP and Git on day one.”','Describing the team’s work as “we” without your own decisions, or giving no numbers.','What was the hardest bug and how did you find it?',''],
 ['M','Modelling','Multiple date columns: how do you handle order date, ship date and due date in one fact table?','Two options. (1) One Date table with one active relationship (usually Order Date) and inactive relationships for Ship Date and Due Date, each activated per measure with USERELATIONSHIP inside CALCULATE. (2) Role-playing dimensions: separate Order Date, Ship Date and Due Date tables, each with an active relationship. Choose these when users must slice by two dates at once, or self-serve without special measures. Option 1 keeps the model small; option 2 is easier for report authors.','In a logistics model, finance reported by order month while operations needed shipped-by-month and late deliveries. I kept Order Date active and added Sales by Ship Date and Sales by Due Date with USERELATIONSHIP. An IsLate flag (ship date after due date) was computed upstream in SQL. When ops wanted order month on rows and ship month on columns of one matrix, I added a Ship Date role-playing table, because one Date table can’t filter on two dates at once.','Trying to make several relationships between the same two tables active (Power BI blocks ambiguous paths), or copying the Date table for every date column when one measure would do.','USERELATIONSHIP can’t be used when RLS filters the tables involved. What then? (A role-playing table.)','Sales by Ship Date =\nCALCULATE ( [Sales], USERELATIONSHIP ( Sales[ShipDate], \'Date\'[Date] ) )\n\nLate Orders =\nCALCULATE ( COUNTROWS ( Sales ), Sales[IsLate] = TRUE () )   -- flag built upstream',1],
 ['S','Modelling','When do you move from a star schema to a snowflake or a bridge table, and how do you handle many-to-many relationships or duplicate keys on the “one” side?','Stay star by default. Snowflake only when a sub-attribute table is genuinely shared or maintained separately (for example, a Category table owned by another team), accepting an extra hop. Use a bridge table for true many-to-many: accounts with several owners, patients with several diagnoses. The pattern is Dim → Bridge ← Dim, with the filter flowing through the bridge via a bi-directional bridge relationship or CROSSFILTER in the measure. Duplicate keys on the one side are a data-quality bug. Find them (group by key, count > 1) and fix them upstream, or dedupe deliberately (for example, keep the current row of a slowly changing dimension). Don’t hide them with many-to-many.','A CRM model failed to refresh with “CustomerID contains a duplicate value”: 37 customers had two rows after address changes. Instead of switching to many-to-many, we made the dimension SCD type 2 in the warehouse with a surrogate key and an IsCurrent flag. Separately, account teams needed sales by every account owner; an AccountOwner bridge handled that, and we explained that owner rows don’t add up to the total by design.','Switching the relationship to many-to-many to silence a duplicate-key error. The numbers then double-count silently.','Why doesn’t the total equal the sum of owner rows with a bridge? (A sale counts once per owner but once in the total.)','Sales by Owner =\nCALCULATE ( [Sales],\n    CROSSFILTER ( AccountOwner[AccountID], Account[AccountID], BOTH ) )',1],
+["M", "Modelling", "What is a surrogate key, and why not just use the business key from the source?", "A surrogate key is a meaningless integer that the warehouse generates for each dimension row (IDENTITY, a sequence or ROW_NUMBER). The business key (CustomerID, SKU) stays as an attribute. Surrogate keys let you keep history (SCD Type 2 gives each version of a customer its own key), combine sources whose IDs collide, point late-arriving facts to an Unknown member (-1) instead of losing them, and join on small integers that compress well in VertiPaq. Facts get the key during load with a lookup on business key plus the valid date range.", "A retailer merged two ERPs after an acquisition: both had a customer “1001”, and they were different people. We kept SourceSystem + CustomerID as the business key, generated CustomerKey in the warehouse, and the duplicate-key refresh error disappeared without any many-to-many workaround.", "Counting customers with DISTINCTCOUNT on the surrogate key: a customer with three history versions counts three times. Count the business key.", "What happens to a fact row whose customer isn’t in the dimension yet? (It gets the -1 Unknown key and is re-pointed when the customer arrives.)", "-- fact load: take the key that was valid on the order date\nSELECT f.OrderID, COALESCE(d.CustomerKey, -1) AS CustomerKey, f.Amount\nFROM stg.Orders f\nLEFT JOIN dw.DimCustomer d\n  ON d.CustomerID = f.CustomerID\n AND f.OrderDate >= d.ValidFrom AND f.OrderDate < d.ValidTo;", 1],
+["M", "Modelling", "What is a bridge table, how do you build it, and why don’t the rows add up to the total?", "A bridge table resolves a true many-to-many between two dimensions, such as accounts and owners: one row per valid pair (AccountID, OwnerID). Pattern: Owner 1→* Bridge *←1 Account 1→* Sales. Owner → bridge is single direction; bridge → Account must let the filter flow back, so set Both on that one relationship or use CROSSFILTER inside the measure. Hide the bridge. With full credit, every owner of an account sees the account’s whole sales, so owner rows add up to more than the total; the total still counts each sale once. If the business needs rows that add up, add a Share (allocation %) column to the bridge and use a weighted SUMX measure.", "Account A (1,000) has owners Asha and Ravi; account B (600) only Asha; account C (400) Ravi 70% and Meera 30%. Full credit: Asha 1,600, Ravi 1,400, Meera 400, rows sum to 3,400 while the total is 2,000. Weighted: Asha 1,100, Ravi 780, Meera 120, summing to exactly 2,000. The Relationships section has this as a live toggle.", "Setting every relationship in the model to Both to make the bridge work. Only the bridge-to-dimension link needs it.", "How do you stop two owners from both being credited with the same sale in a commission report? (Allocation % on the bridge plus a weighted measure, agreed with finance.)", "Sales (weighted) =\nSUMX (\n    AccountOwner,\n    AccountOwner[Share] * CALCULATE ( [Sales] )\n)", 0],
+["S", "Modelling", "What is a fact constellation (galaxy schema), and how do you build one in Power BI?", "A galaxy schema is several fact tables, each at its own grain, sharing conformed dimensions: for example Sales, Purchase Orders and Budget all using the same Date and Product tables. Build it like this: list processes and grains in a bus matrix; build each conformed dimension once with a surrogate key; load each fact with only keys and numbers; relate every fact to its dimensions one-to-many, single direction; never relate fact to fact. Facts at a coarser grain (budget by month and category) relate to the month and to Category, and the measure is blanked below that grain with ISINSCOPE. Cross-fact comparisons (Sales vs Budget, PO vs invoice) are measures, and shared slicers filter every fact at once.", "In a procure-to-pay model, invoice lines and PO lines were at different grains and the first draft joined them on PONumber, which duplicated invoice amounts. We split them into two facts sharing Date, Supplier and Material, added a PO dimension for the shared PONumber, and wrote PO Value, Invoiced Value and Open PO Value as measures. Totals matched the ERP, and one Supplier slicer filtered both.", "Joining two fact tables directly on a shared ID: it multiplies rows and creates many-to-many paths. Facts meet only through shared dimensions.", "A Customer slicer doesn’t change the Budget visual. Is that a bug? (No: Budget has no Customer key. Show a note, hide the slicer on that page, or blank the measure when Customer is filtered.)", "Sales vs Budget % =\nDIVIDE ( [Sales] - [Budget], [Budget] )\n\nBudget =\nIF ( ISINSCOPE ( Product[Product] ), BLANK (), SUM ( Budget[Amount] ) )", 1],
 ['M','Modelling','SQL vs Power Query vs DAX: how do you decide where transformation logic lives?','As far upstream as possible, as far downstream as necessary. SQL, the warehouse or the lakehouse: joins, cleansing, business keys, slowly changing dimensions, heavy reshaping, and anything reused by several models or tools. Power Query: light shaping specific to this model, source filters that fold, and the RangeStart/RangeEnd filters for incremental refresh. DAX: logic that must respond to filters and selections, such as ratios, time intelligence, ranking and security. Use calculated columns only when you must slice by a value and can’t push it upstream.','Margin % was computed three ways (a SQL view, an M step and a DAX measure) and they disagreed by 0.4%. We moved cost allocation into the warehouse, where finance’s Excel models also read it. Power Query went back to type changes and folding filters, and Margin % became one DAX measure: one number everywhere.','Pre-calculating ratios in SQL and summing them in visuals. Ratios aren’t additive.','Give an example of logic that can only live in DAX. (Anything that depends on the user’s current filters, like % of the selected total.)','Margin % = DIVIDE ( [Profit], [Sales] )   -- ratio stays a measure; costs come from the warehouse',1],
 ['S','Modelling','Import vs DirectQuery vs Dual (and Direct Lake): how do they compare, and how do Microsoft Fabric or Azure fit your semantic model design?','Import copies data into VertiPaq: fastest, full DAX, needs refresh, bounded by memory and capacity. DirectQuery leaves data at the source and queries on every interaction: near real-time with no copy, but source load and latency matter and some DAX and Power Query features are limited. Dual tables act as Import or DirectQuery depending on the query, so set shared dimensions to Dual in composite models; they then join efficiently with both Import aggregations and DirectQuery facts. On Fabric, Direct Lake reads Delta tables in OneLake straight into memory without an import refresh, and can fall back to DirectQuery in some cases. Azure (SQL, Synapse, Databricks) or a Fabric lakehouse or warehouse holds the bronze, silver and gold layers. The semantic model is the governed layer on top: certified, shared, secured with RLS.','For a retailer: medallion layers in a Fabric lakehouse built by pipelines and notebooks, a Direct Lake model on the gold star schema for 400 users, a small Import model for finance that needed calculated tables, and an intraday operations page on DirectQuery against the Azure SQL orders feed with Date and Store set to Dual.','Choosing DirectQuery “because the data is big” without checking that the source can handle hundreds of concurrent visual queries.','What triggers Direct Lake fallback to DirectQuery, and how do you detect it?','',1],
 ['M','DAX core','Row context vs filter context: how does CALCULATE trigger context transition, and why does that matter inside iterators like SUMX and FILTER?','Row context is the current row during iteration (calculated columns, SUMX, FILTER). It does not filter the model. Filter context is the set of filters from visuals, slicers, RLS and CALCULATE. When CALCULATE runs inside a row context it converts the current row into filters: that is context transition. Every measure reference is wrapped in an implicit CALCULATE, so SUMX(VALUES(Customer[ID]), [Sales]) evaluates [Sales] once per customer. It matters for two reasons. It is how per-entity logic works. And iterating a fact table with a measure inside triggers one transition per row: slow, and wrong when rows aren’t unique, because the transition filters on every column of the row.','“Customers with more than 3 orders” was first written as FILTER(Sales, [Order Count] > 3): 12 million context transitions, 20 seconds, and wrong results where duplicate rows existed. Iterating VALUES(Sales[CustomerKey]) instead made each customer a filter through context transition, and the measure ran in about 300 ms.','Writing SUMX(Sales, [Some Measure]) over a large fact table.','Is there context transition in SUMX(Sales, Sales[Qty] * Sales[Price])? (No: no CALCULATE and no measure reference.)','Frequent Customers =\nCOUNTROWS (\n    FILTER ( VALUES ( Sales[CustomerKey] ), [Order Count] > 3 ) )',1],
@@ -759,6 +914,79 @@ setInterval(() => {
   $$('.fpchips').forEach(el => { [...el.children].slice(0, 3).forEach((c, i) => c.classList.toggle('on', i === fpS)); el.querySelector('.fpn').textContent = [5, 10, 25][fpS]; });
   $$('.rec .flip').forEach(r => { const ok = fpS !== 0; r.querySelector('.rv').textContent = ok ? '63,440' : '59,118'; const st = r.querySelector('.rs'); st.className = 'rs ' + (ok ? 'ok2' : 'no2'); st.textContent = ok ? '✓ fixed (time zone)' : '✗ −4,322'; });
 }, 2600);
+/* ================= follow-up answers ================= */
+const FA = [
+'An app packages a workspace’s content (dashboards, reports, workbooks) with its own navigation and audiences, so different groups see different pages from one install. Users get updates when you republish the app and can’t edit anything. Direct sharing grants access one report at a time: fine for a quick, ad-hoc share, hard to manage at scale. For business users, publish an app to Entra ID groups.',
+'Not directly: a slicer needs a column. Options: a calculated column for static bands (age band, price band); a disconnected table of bands plus a measure that tests each item’s band, for dynamic segmentation that responds to dates; a field parameter if users should pick which measure to show; or a visual-level filter using the measure (for example [Sales] > 1000).',
+'Keep it as its own fact table at its own grain (month × category). Relate it to dimensions at that grain: a Category dimension, or a many-to-many relationship from Product[Category] to Budget[Category] filtering in one direction, plus a month column on the Date table. Or use TREATAS in the budget measure. Then hide or blank the budget below the grain it supports (ISINSCOPE on Product), rather than inventing an allocation.',
+'When the business really has many-to-many: accounts with several owners, patients with several diagnoses, products in several promotions (use a bridge table), or a fact stored at a coarser grain than the dimension, such as budget by Category related to Product[Category]. It isn’t legitimate as a fix for duplicate keys in a dimension.',
+'Rows from the left table with no match in the right one. It’s the quickest data-quality check: sales lines whose ProductID is missing from the product master, or customers with no orders. A right anti join gives the reverse.',
+'Add several fields to the target page’s drill-through well (for example Customer and Year), and switch on “Keep all filters” so slicers and filters from the source page travel too. Cross-report drill-through lets the target live in a different report in the same workspace or app.',
+'SUMX(Sales, …) iterates every sales row with a row context: plain column math such as Qty × Price, with no context transition. SUMX(VALUES(Customer[ID]), [Measure]) iterates customers; calling the measure triggers context transition, so the logic runs once per customer and the results are summed. Use the second for per-entity rules (caps, thresholds, commissions) and for totals that should equal the sum of the rows.',
+'CALCULATE([Sales], KEEPFILTERS(Sales[Qty] > 5)). The boolean filter only touches the Qty column, which is much cheaper than iterating the whole table, and KEEPFILTERS keeps any existing filter on Qty, so the semantics match FILTER(Sales, …). Without KEEPFILTERS it would replace an existing Qty filter.',
+'The same value. A variable is evaluated once, where it is defined, so CALCULATE can’t change it. To recalculate under new filters, put the expression or the measure itself inside CALCULATE, or define the variable inside the CALCULATE.',
+'When the measure isn’t additive: distinct counts (a customer who bought in two regions counts once in the total), averages, ratios, percentages, maximums. Then the re-evaluated total is the correct business answer. Explain it to users rather than forcing a sum.',
+'Build a disconnected table with every product name plus an “Others” row, and use it on the visual’s axis. The measure returns the product’s own sales when the product ranks within Top N, returns total sales minus the Top N sales on the “Others” row, and returns blank for the rest. With RANKX and a numeric parameter for N, users still choose the cutoff.',
+'Distinct counts can’t be added up from smaller pieces, so the engine needs the actual distinct values: on high-cardinality keys that means big dictionaries and expensive scans, and in DirectQuery a COUNT(DISTINCT) on the source. Reduce cardinality (integer keys), pre-aggregate at the grain you report, avoid huge distinct-count tables, and consider approximate distinct counts where the source supports them.',
+'Write a measure that returns text, such as "Sales for " & SELECTEDVALUE(Geo[Region], "all regions"), or CONCATENATEX(VALUES(Geo[Region]), Geo[Region], ", ") for several selections. Then bind it to the visual: Format → Title → fx → Field value. It updates with every slicer change.',
+'Allocate by a driver, usually prior-year share: Allocated Budget = Category Budget × (product PY sales ÷ category PY sales). Build it as a separate, clearly named measure (“Allocated Budget”), so nobody mistakes it for budget that was actually set per product.',
+'A field parameter chooses which measure or field the visual shows: pick a metric, or swap the axis. A calculation group transforms whatever measure is shown: YTD, PY, YoY %, currency conversion, format strings. They combine well: a field parameter picks Revenue / Margin / Units, and a calculation-group slicer picks Actual / YTD / PY.',
+'Add fiscal columns to the Date table: FiscalYear, FiscalQuarter and FiscalMonthNumber (with sort-by columns). For an April start: FiscalYear = YEAR(Date) + IF(MONTH(Date) >= 4, 1, 0), using the convention that FY2026 ends in March 2026. YTD uses DATESYTD(\'Date\'[Date], "3-31"). For 4-4-5 calendars, add period index columns instead.',
+'Blank the measure after the last date with data: VAR LastSale = CALCULATE(MAX(Sales[OrderDate]), REMOVEFILTERS()) RETURN IF(MIN(\'Date\'[Date]) <= LastSale, [Sales YTD]). Or add an IsPast flag column to the Date table and filter the visual on it.',
+'Average the monthly values inside the window: AVERAGEX(CALCULATETABLE(VALUES(\'Date\'[YearMonth]), DATESINPERIOD(\'Date\'[Date], MAX(\'Date\'[Date]), -12, MONTH)), [Sales]). That is the average monthly sales over the last 12 months. In a single visual, MOVINGAVERAGE([Sales], 12) as a visual calculation is simpler.',
+'Use "6-30" as the year end: DATESYTD(\'Date\'[Date], "6-30") for fiscal YTD, and DATESYTD(SAMEPERIODLASTYEAR(\'Date\'[Date]), "6-30") for the prior fiscal YTD. Add FiscalYear and FiscalMonth columns so slicers and axes show fiscal periods. SAMEPERIODLASTYEAR itself doesn’t change: it still shifts by one year.',
+'For users in that role the object doesn’t exist: it vanishes from the field list, and any visual that uses it shows an error instead of data. Design pages for each audience, or use measures that don’t reference secured objects, so restricted users never see broken visuals.',
+'When the data already sits as Delta tables in OneLake (a Fabric lakehouse or warehouse), volumes are large, users want fresh data without a scheduled import, and a Fabric capacity is available. Aggregations over DirectQuery remain the answer when the source lives outside Fabric (for example Databricks or Synapse SQL) or there is no capacity.',
+'Pro is needed to publish, share and collaborate, and to view content in workspaces that aren’t on a capacity. Free users can view content only when the workspace sits on an F64-or-larger capacity (or legacy Premium) and they have viewer access. Content in a Premium Per User workspace needs PPU for everyone. Fabric items such as lakehouses and Direct Lake need a capacity.',
+'Read the refresh history error first. Then check the gateway (online, current version, cluster healthy), data source credentials (expired password or OAuth token), the source itself (maintenance window, locks), timeouts from broken folding or data growth, capacity throttling, and too many refreshes scheduled at the same minute. Set failure notifications so you hear about it before users do.',
+'It overrides a data source connection or a parameter value when content lands in a stage. For example, the Test stage swaps ServerName from dev-sql to uat-sql automatically, so the same model points at the right database in every stage without manual edits.',
+'A report file with no model of its own, connected live to a shared semantic model in the Service. Many thin reports reuse one certified model, so measures and security are defined once. Report authors can add report-level measures but not tables or relationships.',
+'Invalid JSON or a schema violation stops the report opening, a renamed field leaves a broken reference, and duplicated visual IDs cause conflicts. Keep edits small and reviewed, validate against the published schemas in your editor and in CI, and open the report in Desktop before merging.',
+'Use a visual calculation when the logic depends on this visual’s layout (running total along its axis, % of parent in this matrix, compare with the previous row) and nobody needs it elsewhere. Use a model measure when it must be reused, appear in several visuals or reports, work in Analyze in Excel, or be understood by Copilot.',
+'A UDF is a function library: reusable logic with parameters that you call explicitly inside measures (safe division, currency conversion, fiscal-period helpers). A calculation group is behaviour applied on top of whatever measure is in the visual, chosen at query time (YTD, PY, YoY %). UDFs are newer (preview in 2026), so check their status.',
+'Through tenant settings: enable Copilot only for chosen security groups, or delegate the decision to capacity admins. It also needs a paid capacity that supports Copilot, plus a decision on cross-geo processing for data residency. Keep sensitivity labels on content, remember RLS still applies, review audit logs, and train users on checking answers.',
+'Automate a reconciliation: the same KPIs at several grains (total, by month, by region, top customers) under the same filters, from Tableau (its data source or underlying SQL) and from Power BI (DAX queries), compared within an agreed tolerance. Investigate every difference and get the data owner’s sign-off. My migrator does this with two independent engines.',
+'FIXED runs after context filters but before dimension filters, so it ignores normal filters. In DAX nothing runs in a fixed order: you choose per measure. ALLEXCEPT(Table, Table[Customer]) ignores slicers on that table’s other columns (FIXED-like). ALLSELECTED() plus VALUES(Table[Customer]) keeps the slicers (context-filter-like). The LOD lab above shows both on the same data.',
+'Agree it with the business first. A common definition: a customer who bought in the previous 12 months but hasn’t bought in the current period (or whose last purchase is more than N days ago). Compute each customer’s last purchase date, then count customers whose last purchase falls inside the look-back window but before the current period starts.',
+'Use STAR. For example: “Revenue was 0.8% low only at month ends. Reconciling by day showed the extract cut off in UTC while the ERP used local time. I fixed it in the warehouse, added a daily reconciliation test so it can’t come back, and documented the cut-off rule.” Interviewers want your method, not just the fix.',
+'Use a role-playing table (a Ship Date copy of the Date table with its own active relationship), or a virtual relationship in the measure: CALCULATE([Sales], REMOVEFILTERS(\'Date\'), TREATAS(VALUES(\'Date\'[Date]), Sales[ShipDate])).',
+'Each owner row shows every sale that owner is linked to, so a sale with two owners appears under both. The total row filters on all owners at once, so that sale counts once. This is non-additive by design. If you need split credit, store an allocation % on the bridge and use SUMX with the weights.',
+"Point it to the Unknown member: the fact gets CustomerKey = -1, so its amount still appears in totals under “Unknown”, nothing is dropped by the relationship, and a data-quality check reports how many rows are waiting. When the customer row arrives, either re-point those facts in the next load (the late-arriving dimension pattern) or insert an inferred member row with the business key and fill in its attributes later.",
+"Add a Share column (allocation %) to the bridge, agreed with finance so that each account’s shares sum to 100%, and report commission with a weighted measure: SUMX over the bridge of Share × CALCULATE([Sales]). Owner rows then add up to the total. Validate it: the sum of weighted sales across owners must equal total sales, and any account whose shares don’t sum to 100% is flagged.",
+"It isn’t a bug: Budget has no Customer key, so there is no relationship for the filter to travel along and Budget correctly shows the unfiltered value. Make that clear: put Customer slicers only on pages for facts that have Customer, add a note, or make the Budget measure return BLANK when ISFILTERED(Customer) is true so nobody reads an unfiltered number as a filtered one.",
+'Anything that depends on the user’s current selection: % of the selected total, dynamic Top N, ranking within a slicer, time intelligence relative to the selected period, values from what-if parameters, and user-based logic such as dynamic RLS.',
+'In Direct Lake over the SQL endpoint, fallback happens for SQL views, for tables beyond the capacity’s guardrails (rows, size), and when security is defined in the SQL endpoint. Detect it with DAX Studio or Performance Analyzer (DirectQuery events appear), and control it with the DirectLakeBehavior property: DirectLakeOnly fails the query instead of falling back. Direct Lake on OneLake handles this differently, so check the current docs.',
+'No. SUMX creates a row context and reads plain columns; there’s no CALCULATE and no measure reference, so no transition happens. Replace the expression with a measure such as [Line Amount] and a transition happens on every row.',
+'Store it in the Date table: a PYWeekIndex column holding the same fiscal week last year, computed upstream with the retailer’s calendar rules (including what week 53 compares to). The measure then uses REMOVEFILTERS(\'Date\') with \'Date\'[WeekIndex] = the current PYWeekIndex.',
+'ALL(Product) removes filters from every Product column (and the tables it expands to), so you get the total across all products. ALL(Product[Color]) removes only the Color filter; Category and Brand filters stay, so you get the total across colours within the current category or brand.',
+'The storage engine (VertiPaq): it is multithreaded and caches results. The formula engine is single-threaded and doesn’t cache across queries. So push work to the storage engine: simple aggregations over columns, fewer complex expressions inside iterators (they cause CallbackDataID calls), and filtering columns rather than tables.',
+'Refresh only that partition through the XMLA endpoint (SSMS, Tabular Editor, a TMSL script, or the enhanced refresh REST API with an objects list). It needs PPU or a capacity. Republishing the model from Desktop replaces the partitions, so deploy metadata-only changes with ALM Toolkit or XMLA instead.',
+'VertiPaq picks each segment’s sort order from the imported columns only. Calculated columns are computed afterwards and don’t influence it, so they get worse run-length encoding. They also skip source-side optimisations such as narrower data types. Computing the same column in SQL or Power Query usually compresses better.',
+'Employee table with EmployeeID and ManagerID; a calculated column Path = PATH(Employee[EmployeeID], Employee[ManagerID]); a role filter PATHCONTAINS(Employee[Path], <signed-in user’s EmployeeID via LOOKUPVALUE on USERPRINCIPALNAME()>). Each manager sees themselves and everyone below them. Scenario 7 has the full code.',
+'Return the selected measure with SWITCH on the field parameter’s order column, SWITCH(SELECTEDVALUE(Metric[Metric Order]), 0, [Revenue], 1, [Margin], 2, [Units]), and rank that with RANKX over ALLSELECTED(Product[Name]). Use SELECTEDVALUE(Metric[Metric]) in the title so it says which metric the Top N uses.',
+'Schedule the reconciliation (a notebook or pipeline running source SQL against DAX queries daily). Add data-quality rules (row counts, null and orphan keys, freshness) and alerts through email or Activator, turn on refresh-failure notifications, keep a small monitoring dashboard, and give each check an owner.',
+'Listen first and get their number with its definition and filters. Reconcile at detail level: differences are nearly always definitions (gross vs net, cut-off dates, excluded returns). Agree one definition with the KPI owner, record it in the KPI register, and add it as the measure’s description so Copilot and users see it.'];
+const SCFA = [
+'Type 2, built upstream. When a tracked attribute changes (a customer moves city), close the old row by setting ValidTo and IsCurrent = false, and insert a new row with a new surrogate key, ValidFrom = the change date and IsCurrent = true. The fact table stores the surrogate key that was valid on the transaction date, so 2024 sales stay with Leeds and later sales go to York: history is preserved. Type 1 simply overwrites the attribute, so all history moves to York; use it for corrections such as a fixed typo. In Power BI, relate the fact to the surrogate key, show IsCurrent-only rows in slicers where users expect one row per customer, and count customers with DISTINCTCOUNT on the business key (CustomerID), not on the surrogate key.',
+'With the Open at Month End measure in the code above: remove the Date filter, keep invoices dated on or before the month end, and keep those with no payment date or a payment after the month end. Put it on a month axis to get the ageing trend; add a due-date check for “overdue”.',
+'DATEADD shifts exactly the dates in context: Jan–Mar this year becomes Jan–Mar last year. PARALLELPERIOD returns whole periods at the interval you name, so PARALLELPERIOD(…, -1, YEAR) always returns all of last year, even when one month is selected. Use DATEADD or SAMEPERIODLASTYEAR for like-for-like comparisons, and PARALLELPERIOD for “full last year” context.',
+'The data: deployment copies definitions, so you refresh in the target stage. Settings configured per stage, such as data source credentials and gateway bindings, plus workspace access and app publishing, also stay with each stage, so you set them once per stage. Check the deployment pipelines docs for the exact list of what is and isn’t copied.',
+'When the team is small and almost everyone who views also builds, or when you need premium features (large models, XMLA read/write, more refreshes) for a few people rather than hundreds of viewers. Once many read-only viewers appear, a capacity where viewers need no paid licence becomes cheaper. Compare current prices for your user counts.',
+'COUNTROWS(FILTER(VALUES(DimPO[PONumber]), NOT ISBLANK([PO Amount]) && ISBLANK([Invoiced Amount]))). To list them, put DimPO[PONumber] in a table visual with a visual-level filter on that condition.',
+'Keep salaries in a detail table protected by RLS (or hide the salary column with OLS), and give managers an aggregated table or measure at team level, built upstream, so the totals don’t need individual rows. Test with the manager persona that only the totals appear.',
+'In Tableau, add the Region filter to context. In DAX, keep the slicer: CALCULATE([Sales], ALLSELECTED(), VALUES(Customer[CustomerID])), or apply ALLEXCEPT to the Customer table only, so slicers on other tables (Region, Date) still apply.',
+'Select the slicer, open Format → Edit interactions, and click the “None” icon above the visual that should ignore it. The same menu switches a chart between Filter and Highlight.',
+'Automate a reconciliation of the same KPIs at several grains (total, month, region, top entities) from both tools under the same filters, compare within an agreed tolerance, explain every difference, and get the data owner’s sign-off. Keep the evidence with the release.',
+'Invalid JSON or schema breaks opening; references to renamed fields or measures break visuals; duplicated IDs conflict. Make small reviewed changes, validate against the schemas in CI, and open the project in Desktop before merging.',
+'Send metadata, not data rows. Redact identifiers before any call. Run agents under least-privilege identities so RLS and permissions limit what they can query. Expose no export or write-to-production tools on the MCP server, log every tool call, keep a human approval step, and use your organisation’s approved AI agreements and data-residency settings.'];
+const stripHint = t => t.replace(/\s*\((?:[^()]|\([^()]*\))*\)\s*$/, '');
+const fuBlock = (fu, fa, extra = '') => `<div class="fq"><h4>Likely follow-up</h4><p><b>${esc(stripHint(fu))}</b></p>${fa ? `<div class="fa"><h4>How to answer it</h4><p>${esc(fa)}</p>${extra}</div>` : ''}</div>`;
+const SCD_FIG = () => fig(`<h5>Example: Ava moves from Leeds to York on 1 Jul 2025</h5><div class="scroll"><table class="t scd"><thead><tr><th>Surrogate key</th><th>CustomerID</th><th>City</th><th>ValidFrom</th><th>ValidTo</th><th>IsCurrent</th></tr></thead><tbody>
+ <tr class="scdOld"><td class="n">101</td><td>C001</td><td>Leeds</td><td>2023-01-01</td><td class="scdTo">9999-12-31</td><td class="scdCur">TRUE</td></tr>
+ <tr class="scdNew"><td class="n">245</td><td>C001</td><td>York</td><td>2025-07-01</td><td>9999-12-31</td><td>TRUE</td></tr></tbody></table></div>
+ <div class="flow">${N('Order Mar 2024', 'stores key 101')}${Lk('→ Leeds')}${N('Sales by City', 'Leeds keeps its history', 'g')}${Lk('← York', 'rv', .6)}${N('Order Sep 2025', 'stores key 245')}</div>
+ <div class="cols3"><div><b>Type 1: overwrite</b><span class="tag" style="--i:0">no history</span><span class="tag" style="--i:1">fix typos</span></div><div><b>Type 2: new row</b><span class="tag" style="--i:2">full history</span><span class="tag" style="--i:3">surrogate key + dates</span></div><div><b>In Power BI</b><span class="tag" style="--i:4">relate on surrogate key</span><span class="tag" style="--i:5">count CustomerID</span></div></div>`, 'Animated: the old row is closed (ValidTo, IsCurrent = FALSE), then a new current row is inserted. Facts keep the key that was valid on their date.');
+
 const TP = ['★', ...uniq(Q.map(q => q[1]))];
 const done = new Set(store.get('pbi-done', []));
 let lvSel = 'All', tpSel = 'All';
@@ -774,7 +1002,7 @@ function renderQ(){
    <div class="ex"><h4>Say it in the interview: a real-time example</h4><p>${esc(q[4])}</p></div>
    ${q[7] ? `<pre data-code="${esc(q[7])}">${hl(q[7])}<button class="copy" type="button">Copy</button></pre>` : ''}
    <div class="trap"><h4>Common trap</h4><p>${esc(q[5])}</p></div>
-   <div><h4>Likely follow-up</h4><p>${esc(q[6])}</p></div></div></details>`).join('') || '<p class="count">No questions match. Clear the search or pick another filter.</p>';
+   ${fuBlock(q[6], FA[i])}</div></details>`).join('') || '<p class="count">No questions match. Clear the search or pick another filter.</p>';
 }
 renderQ();
 
@@ -952,7 +1180,7 @@ function renderSC(){
    <div class="qa"><div><h4>Answer</h4><p>${esc(q.a)}</p>${q.list ? `<ol class="terms">${q.list.map(x => { const [h, ...r] = x.split(': '); return `<li><b>${esc(h)}</b>${r.length ? ': ' + esc(r.join(': ')) : ''}</li>`; }).join('')}</ol>` : ''}</div>${q.ig()}
    <div class="ex"><h4>Say it in the interview: a real-time example</h4><p>${esc(q.ex)}</p></div>
    ${q.code ? `<pre data-code="${esc(q.code)}">${hl(q.code)}<button class="copy" type="button">Copy</button></pre>` : ''}
-   <div class="trap"><h4>Common trap</h4><p>${esc(q.trap)}</p></div><div><h4>Likely follow-up</h4><p>${esc(q.fu)}</p></div></div></details>`).join('');
+   <div class="trap"><h4>Common trap</h4><p>${esc(q.trap)}</p></div>${fuBlock(q.fu, SCFA[i], i === 0 ? SCD_FIG() : '')}</div></details>`).join('');
   rlsShow(); mrRender();
 }
 renderSC();
@@ -964,6 +1192,75 @@ document.addEventListener('click', e => {
   else if (b.dataset.mrd) { mr.d = !mr.d; mr.sel = null; b.textContent = mr.d ? 'Drill up ⤴' : 'Drill down ⤵'; mrRender(); }
   else if (b.dataset.mrb) { mr.sel = mr.sel === b.dataset.mrb ? null : b.dataset.mrb; mrRender(); }
 });
+
+/* ================= relationships playground ================= */
+const RP = {prod:null, cust:null, ps:'Single', cs:'Single'};
+const PRODS = ['Phones','Chairs','Tables'], CUSTS = uniq(O.map(r => r.Customer));
+$('#rpProd').innerHTML = ['None', ...PRODS].map((v, i) => `<button class="chip ${i ? '' : 'on'}" data-rpp="${v}" type="button">${v}</button>`).join('');
+$('#rpCust').innerHTML = ['None', ...CUSTS].map((v, i) => `<button class="chip ${i ? '' : 'on'}" data-rpc="${v}" type="button">${v}</button>`).join('');
+function rpRender(){
+  const sales = O.filter(r => (!RP.prod || r.Sub === RP.prod) && (!RP.cust || r.Customer === RP.cust));
+  let prods = RP.prod ? [RP.prod] : PRODS.slice(), custs = RP.cust ? [RP.cust] : CUSTS.slice();
+  if (RP.ps === 'Both' && RP.cust) prods = prods.filter(p => sales.some(r => r.Sub === p));
+  if (RP.cs === 'Both' && RP.prod) custs = custs.filter(c => sales.some(r => r.Customer === c));
+  const lane = (d) => d === 'Both' ? '<span class="ln"><i></i><em>both ⇄</em></span>' : '<span class="ln"><i></i><em>single →</em></span>';
+  const lnR = (d) => d === 'Both' ? '<span class="ln rv" style="--dl:.3s"><i></i><em>⇄ both</em></span>' : '<span class="ln rv"><i></i><em>← single</em></span>';
+  $('#rpDiag').innerHTML = `<div class="rpT"><b>Product</b><small>one side</small>${PRODS.map(p => `<span class="${prods.includes(p) ? 'on' : 'off'}">${p}</span>`).join('')}</div>
+    <div class="rpL"><button class="chip" data-rpd="ps" type="button">${RP.ps === 'Both' ? 'Both ⇄' : 'Single →'}</button>${lane(RP.ps)}<small>1 : *</small></div>
+    <div class="rpT fact"><b>Sales</b><small>many side · ${sales.length} of 12 rows</small>${O.map(r => `<span class="${sales.includes(r) ? 'on' : 'off'}">${r.Customer.slice(0, 4)} · ${r.Sub.slice(0, 3)} · ${r.Sales}</span>`).join('')}</div>
+    <div class="rpL"><button class="chip" data-rpd="cs" type="button">${RP.cs === 'Both' ? '⇄ Both' : '← Single'}</button>${lnR(RP.cs)}<small>* : 1</small></div>
+    <div class="rpT"><b>Customer</b><small>one side</small>${CUSTS.map(c => `<span class="${custs.includes(c) ? 'on' : 'off'}">${c}</span>`).join('')}</div>`;
+  $('#rpKpi').innerHTML = [[nf(sum(sales)), '[Sales]'], [prods.length, 'COUNTROWS(Product)'], [custs.length, 'COUNTROWS(Customer)']].map(([v, l]) => `<div><b>${v}</b><span>${l}</span></div>`).join('');
+  let t;
+  if (!RP.prod && !RP.cust) t = 'No slicer selected: every table shows all its rows. Pick a product or a customer.';
+  else {
+    const parts = [];
+    if (RP.prod) parts.push(`The Product slicer (${RP.prod}) filters Sales, because filters always flow from the one side to the many side: ${sales.length} sales rows remain.` + (RP.cs === 'Both' ? ` Sales → Customer is Both, so the filter continues into Customer: only the ${custs.length} customers who bought ${RP.prod} remain.` : ` Sales → Customer is Single, so Customer is not filtered: all ${custs.length} customers still count, and a Customer slicer would still list everyone.`));
+    if (RP.cust) parts.push(`The Customer slicer (${RP.cust}) filters Sales.` + (RP.ps === 'Both' ? ` Product–Sales is Both, so Product narrows to what ${RP.cust} bought (${prods.join(', ')}).` : ` Product–Sales is Single, so Product still shows all ${prods.length} products.`));
+    t = parts.join(' ');
+  }
+  $('#rpNote').textContent = t;
+}
+rpRender();
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.rpp) { RP.prod = b.dataset.rpp === 'None' ? null : b.dataset.rpp; $$('[data-rpp]').forEach(x => x.classList.toggle('on', x === b)); rpRender(); }
+  else if (b.dataset.rpc) { RP.cust = b.dataset.rpc === 'None' ? null : b.dataset.rpc; $$('[data-rpc]').forEach(x => x.classList.toggle('on', x === b)); rpRender(); }
+  else if (b.dataset.rpd) { RP[b.dataset.rpd] = RP[b.dataset.rpd] === 'Both' ? 'Single' : 'Both'; rpRender(); }
+});
+let scdS = 0;
+setInterval(() => { scdS = 1 - scdS; $$('.scd').forEach(t => { t.classList.toggle('after', !!scdS); t.querySelector('.scdTo').textContent = scdS ? '2025-06-30' : '9999-12-31'; t.querySelector('.scdCur').textContent = scdS ? 'FALSE' : 'TRUE'; }); }, 2800);
+
+/* ================= bridge credit + galaxy schema ================= */
+const BR = [['A', 1000, [['Asha', .5], ['Ravi', .5]]], ['B', 600, [['Asha', 1]]], ['C', 400, [['Ravi', .7], ['Meera', .3]]]];
+let brM = 0;
+function brRender() {
+  const own = {}; BR.forEach(([, s, os]) => os.forEach(([o, w]) => own[o] = (own[o] || 0) + (brM ? s * w : s)));
+  const sum = Object.values(own).reduce((a, b) => a + b, 0), tot = BR.reduce((a, r) => a + r[1], 0);
+  $('#brTbl').innerHTML = `<thead><tr><th>Account</th><th class="n">Sales</th><th>Owners (Share)</th></tr></thead><tbody>${BR.map(([a, s, os]) => `<tr><td>${a}</td><td class="n">${nf(s)}</td><td>${os.map(([o, w]) => `${o} (${Math.round(w * 100)}%)`).join(', ')}</td></tr>`).join('')}</tbody>`
+    + `<thead><tr><th>Owner</th><th class="n">${brM ? 'Sales (weighted)' : 'Sales'}</th><th></th></tr></thead><tbody>${Object.entries(own).map(([o, v]) => `<tr class="pop"><td>${o}</td><td class="n">${nf(Math.round(v))}</td><td></td></tr>`).join('')}<tr><td><b>Total</b></td><td class="n"><b>${nf(tot)}</b></td><td>${brM ? '' : `owner rows add up to ${nf(sum)}`}</td></tr></tbody>`;
+  $('#brNote').innerHTML = brM ? `Weighted: owner rows add up to <b>${nf(Math.round(sum))}</b>, the same as the total. Use this when credit must be split.` : `Full credit: each owner gets the whole account, so rows add up to <b>${nf(sum)}</b> but the total stays <b>${nf(tot)}</b>, because the total is not the sum of the rows: account A is counted once.`;
+  $$('#brMode .chip').forEach(c => c.classList.toggle('on', +c.dataset.br === brM));
+}
+$('#brMode').addEventListener('click', e => { const c = e.target.closest('[data-br]'); if (c) { brM = +c.dataset.br; brRender(); } });
+brRender();
+
+const GXN = { Date: [180, 45, 'd'], Product: [480, 45, 'd'], Sales: [110, 165, 'f'], PO: [330, 165, 'f', 'Purchase Orders'], Budget: [550, 165, 'f'], Customer: [110, 285, 'd'], Supplier: [330, 285, 'd'] };
+const GXE = [['Sales', 'Date', '1:*'], ['Sales', 'Product', '1:*'], ['Sales', 'Customer', '1:*'], ['PO', 'Date', '1:*'], ['PO', 'Product', '1:*'], ['PO', 'Supplier', '1:*'], ['Budget', 'Date', 'month'], ['Budget', 'Product', 'category *:*']];
+const GXT = { All: 'Two conformed dimensions, Date and Product, are shared by all three facts: that is what makes this a constellation and not three separate stars. Customer belongs only to Sales; Supplier only to Purchase Orders.', Sales: 'Sales relates to Date, Product and Customer. A Customer slicer filters Sales only; Purchase Orders and Budget ignore it.', PO: 'Purchase Orders relates to Date, Product and Supplier. Compare it with Sales through the shared Product and Date, never with a fact-to-fact join.', Budget: 'Budget is at month × category, a coarser grain: it relates to Date on the month and to Product on Category, and is blanked below Category.' };
+let gxS = 0, gxUser = false; const GXK = ['All', 'Sales', 'PO', 'Budget'];
+$('#gxPick').innerHTML = GXK.map((k, i) => `<button class="chip" type="button" data-gx="${i}">${k === 'PO' ? 'Purchase Orders' : k === 'All' ? 'Shared dimensions' : k}</button>`).join('');
+function gxRender() {
+  const k = GXK[gxS], on = e => k === 'All' ? (e[1] === 'Date' || e[1] === 'Product') : e[0] === k;
+  const lit = new Set(GXE.filter(on).flatMap(e => [e[0], e[1]]));
+  $('#gxSvg').innerHTML = GXE.map(e => { const [x1, y1] = GXN[e[0]], [x2, y2] = GXN[e[1]]; return `<line class="${on(e) ? 'on' : ''}" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}"/>${on(e) ? `<text class="el" x="${(x1 + x2) / 2 + 6}" y="${(y1 + y2) / 2 - 4}">${e[2]}</text>` : ''}`; }).join('')
+    + Object.entries(GXN).map(([n, [x, y, t, lab]]) => `<g class="gn ${t} ${lit.has(n) ? 'on' : ''}"><rect x="${x - 72}" y="${y - 22}" width="144" height="44" rx="9"/><text x="${x}" y="${y + 6}">${lab || n}</text></g>`).join('');
+  $('#gxNote').textContent = GXT[k];
+  $$('#gxPick .chip').forEach(c => c.classList.toggle('on', +c.dataset.gx === gxS));
+}
+$('#gxPick').addEventListener('click', e => { const c = e.target.closest('[data-gx]'); if (c) { gxUser = true; gxS = +c.dataset.gx; gxRender(); } });
+gxRender();
+setInterval(() => { if (!gxUser) { gxS = (gxS + 1) % GXK.length; gxRender(); } }, 3200);
 
 /* ================= plan & stats ================= */
 const PLAN = [['Day 1','Model','Star schema, cardinality, direction, role-playing dates. Draw a model for your own project on paper.'],['Day 2','Context','Row vs filter context, CALCULATE, context transition. Explain labs 1–3 out loud.'],['Day 3','DAX patterns','ALL/ALLSELECTED/REMOVEFILTERS, RANKX Top N, wrong totals, SELECTEDVALUE titles.'],['Day 4','Time','Date table, YTD/PY/YoY%, rolling 12M, fiscal years. Write each from memory.'],['Day 5','Service','RLS (static and dynamic), workspaces and apps, gateways, incremental refresh, deployment pipelines + PBIP/Git.'],['Day 6','Performance & new','Performance Analyzer, DAX Studio, VertiPaq; Direct Lake, PBIR, visual calcs, Copilot readiness.'],['Day 7','Mock + LODs','Tableau LOD → DAX table, then a timed mock: 10 questions, 90 seconds each, recorded.']];
@@ -987,7 +1284,7 @@ document.addEventListener('click', e => {
 });
 $('#bdi').onchange = bdShow;
 $('#qq').oninput = renderQ; $('#fq').oninput = renderFx;
-const secs = ['start','labs','info','lod','scen','bank','dax','plan'].map(id => document.getElementById(id));
+const secs = ['start','labs','info','rel','lod','scen','bank','dax','plan'].map(id => document.getElementById(id));
 const navIO = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id)); }), {rootMargin:'-40% 0px -55% 0px'});
 secs.forEach(s => navIO.observe(s));
 }
