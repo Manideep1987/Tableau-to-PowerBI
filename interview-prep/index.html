@@ -183,6 +183,17 @@ footer{color:var(--mute);font-size:13px}
 .ops li{padding:7px 10px;border-radius:8px;border:1px solid var(--line);font-size:13.5px;animation:cyc3 10s infinite;animation-delay:calc(var(--i)*1s)}
 .ops li.k{border-color:var(--g);font-weight:600}
 @keyframes cyc3{0%,8%{background:var(--hi)}10%,100%{background:transparent}}
+.mr{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+.mrbars{display:grid;gap:4px;margin-top:6px}
+.mrbars button{display:grid;grid-template-columns:64px minmax(0,1fr) 48px;gap:8px;align-items:center;border:0;background:none;padding:4px 0;text-align:left;font-size:13px;min-height:34px;border-radius:6px}
+.mrbars button:hover{background:var(--mist)}
+.mrbars i{display:block;height:16px;background:var(--g);border-radius:3px;transition:width .5s,opacity .3s}
+.mrbars button.dim i{opacity:.25}.mrbars b{text-align:right;font-variant-numeric:tabular-nums}
+.mrB{height:150px;margin-bottom:22px}.mrB.hl div{background:color-mix(in srgb,var(--g) 28%,transparent)}
+.mrB div i{position:absolute;left:0;right:0;bottom:0;background:var(--g);border-radius:4px 4px 0 0;transition:height .5s}
+.mrB div span{white-space:nowrap}
+.terms{margin:8px 0 0;padding-left:22px;display:grid;gap:6px;max-width:78ch}.terms li::marker{color:var(--gd);font-weight:600}
+@media(max-width:600px){.mr{grid-template-columns:minmax(0,1fr)}}
 .igs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:16px;margin-top:24px}
 @media(max-width:600px){.cols3{grid-template-columns:minmax(0,1fr)}.ops{grid-template-columns:minmax(0,1fr)}.hb{grid-template-columns:96px minmax(0,1fr) 52px}}
 
@@ -193,7 +204,7 @@ footer{color:var(--mute);font-size:13px}
 </head>
 <body>
 <nav class="top"><div class="in" id="nav">
- <a href="#start">Start</a><a href="#labs">Concept labs</a><a href="#info">Infographics</a><a href="#lod">Tableau LOD → DAX</a><a href="#bank">Interview questions</a><a href="#dax">DAX functions</a><a href="#plan">7-day plan</a>
+ <a href="#start">Start</a><a href="#labs">Concept labs</a><a href="#info">Infographics</a><a href="#lod">Tableau LOD → DAX</a><a href="#scen">Scenarios</a><a href="#bank">Interview questions</a><a href="#dax">DAX functions</a><a href="#plan">7-day plan</a>
 </div></nav>
 
 <header class="band hero" id="start"><div class="wrap">
@@ -327,6 +338,12 @@ footer{color:var(--mute);font-size:13px}
  </div>
  <h3 style="margin-top:34px">The full translation table</h3>
  <div class="scroll" style="margin-top:12px"><table class="t map" id="mapT"></table></div>
+</div></section>
+
+<section class="band" id="scen" style="background:var(--mist)"><div class="wrap">
+ <h2>Scenario round: the 12 questions from your notes</h2>
+ <p class="lede">Each answer is built to be spoken: the answer first, then the real-time example, then the trade-off. Every one has an infographic; the terminology one is a live mini report you can click.</p>
+ <div class="qs" id="scq"></div>
 </div></section>
 
 <section class="band" id="bank"><div class="wrap">
@@ -818,10 +835,140 @@ function renderFx(){
 }
 renderFx();
 
+/* ================= scenario round ================= */
+const RT = ['Revenue','Margin'];
+const SC = [
+{t:'How do you create a star schema?',
+ a:'Start from the business process and its grain, for example “one row per invoice line”. Facts hold the numeric events at that grain plus foreign keys; dimensions hold the descriptive who, what, where and when. In Power Query: load the source once as a staging query (load disabled), Reference it for each dimension, keep that dimension’s columns, remove duplicates on the business key, and add a surrogate key if the source key isn’t clean. Build the fact from the keys and numeric columns only, and add a proper Date table. In the model: one-to-many, single-direction relationships from each dimension to the fact, mark the date table, hide the keys, keep measures in a measures table. If a warehouse exists, build the star there and keep Power Query light.',
+ ex:'A client sent one 80-column sales extract. I split it into FactSales (date, product, customer and store keys, qty, amount), DimProduct, DimCustomer, DimStore and a Date table. The model shrank by about 60%, slicers became instant, and YTD started working because there was finally a real Date table.',
+ trap:'Calling a flat table with a few lookups a star, or building a dimension with duplicate keys (refresh fails on the one side).',
+ fu:'How do you handle a slowly changing dimension? (Type 2 upstream: surrogate key plus valid-from and valid-to dates.)',
+ code:'// DimProduct: a Reference of the staging query\nlet\n    Source = Staging,\n    Keep   = Table.SelectColumns ( Source, {"ProductID", "Product", "Category", "Brand"} ),\n    Dim    = Table.Distinct ( Keep, {"ProductID"} )\nin\n    Dim',
+ ig:() => fig(`<div class="steps2">${[['Pick the grain','one row per invoice line'],['Find the dimensions','who · what · where · when'],['Split in Power Query','Reference staging → select columns → remove duplicates'],['Slim the fact','keys + numbers only'],['Relate and mark','1 → * single direction, mark Date table, hide keys']].map(([h, p], i) => `<div style="--i:${i}"><span>${i + 1}</span><p><b>${h}</b>${p}</p></div>`).join('')}</div><div class="flow">${N('DimDate')}${Lk('1 → *')}${N('FactSales', 'keys + qty + amount', 'g')}${Lk('* ← 1', 'rv', .5)}${N('DimProduct')}</div>`, 'Five steps, in this order. Say the grain first: interviewers listen for it.')},
+{t:'Two date columns: how do you handle them (inactive relationship)?',
+ a:'A Date table can have only one active relationship to a fact. Make the most-used date (say Invoice Date) active, and create the other one (Payment Date) as an inactive relationship, shown as a dashed line. Measures that need the second date switch it on with USERELATIONSHIP inside CALCULATE. If users need to slice by both dates in the same visual, or the table has RLS, use a role-playing copy of the Date table instead (for example, “Payment Date”) with its own active relationship.',
+ ex:'For accounts receivable, invoices had Invoice Date and Payment Date. Revenue by invoice month used the active relationship; Collections by payment month used USERELATIONSHIP; days sales outstanding combined both. Finance got invoiced-vs-collected on one chart without duplicating the fact table.',
+ trap:'Trying to make both relationships active (Power BI won’t allow an ambiguous path), or merging the dates into one column.',
+ fu:'How would you count invoices still unpaid at month end? (Invoice Date ≤ end of month and Payment Date blank or later, with REMOVEFILTERS on Date.)',
+ code:'Collections =\nCALCULATE ( SUM ( Invoice[Amount] ),\n    USERELATIONSHIP ( Invoice[PaymentDate], \'Date\'[Date] ) )\n\nOpen at Month End =\nVAR EOM = MAX ( \'Date\'[Date] )\nRETURN CALCULATE ( SUM ( Invoice[Amount] ), REMOVEFILTERS ( \'Date\' ),\n    Invoice[InvoiceDate] <= EOM,\n    ISBLANK ( Invoice[PaymentDate] ) || Invoice[PaymentDate] > EOM )',
+ ig:() => fig(`<div class="cyc" style="display:grid;gap:6px">${[['Invoice Date','active (solid)',''],['Payment Date','inactive → USERELATIONSHIP','d']].map(([c, l, d], i) => `<div style="--i:${i}"><div class="flow">${N('Date')}${Lk(l, d, i * .4)}${N('Invoice', c)}</div></div>`).join('')}</div>`, 'Solid line is active; dashed is inactive and switched on per measure.')},
+{t:'Which time intelligence functions do you use, and what do they need?',
+ a:'They need a contiguous Date table (whole years), related to the fact on a date column and marked as a date table. The families are: period-to-date (TOTALYTD/QTD/MTD, DATESYTD/QTD/MTD); shifting (SAMEPERIODLASTYEAR, DATEADD, PARALLELPERIOD, PREVIOUSMONTH/QUARTER/YEAR); windows (DATESINPERIOD, DATESBETWEEN); boundaries (STARTOFMONTH, ENDOFMONTH, FIRSTDATE, LASTDATE); and semi-additive balances (CLOSINGBALANCEMONTH, OPENINGBALANCEYEAR, LASTNONBLANK). For a fiscal year, pass year_end_date (for example "3-31"). For 4-4-5 or 53-week calendars, use index columns in the Date table, or the newer calendar-based time intelligence (check whether it is GA in your version).',
+ ex:'Inventory: summing month-end stock snapshots across a quarter tripled the number. CLOSINGBALANCEMONTH and LASTNONBLANK gave the true quarter-end stock, while sales used DATESYTD with a March year end.',
+ trap:'Summing a balance (stock, headcount, account balance) over time. Balances are semi-additive.',
+ fu:'What’s the difference between DATEADD(…, -1, YEAR) and PARALLELPERIOD(…, -1, YEAR)? (PARALLELPERIOD returns the whole year.)',
+ code:'Sales YTD (FY Mar) = TOTALYTD ( [Sales], \'Date\'[Date], "3-31" )\nSales PY           = CALCULATE ( [Sales], SAMEPERIODLASTYEAR ( \'Date\'[Date] ) )\nSales Last Month   = CALCULATE ( [Sales], PREVIOUSMONTH ( \'Date\'[Date] ) )\nSales R3M          = CALCULATE ( [Sales], DATESINPERIOD ( \'Date\'[Date], MAX ( \'Date\'[Date] ), -3, MONTH ) )\nStock Closing      = CALCULATE ( SUM ( Stock[Qty] ),\n                         LASTNONBLANK ( \'Date\'[Date], CALCULATE ( SUM ( Stock[Qty] ) ) ) )',
+ ig:() => fig(`<div class="scroll"><table class="t">${[['Period to date','DATESYTD · TOTALYTD · MTD · QTD','Jan → today'],['Shift','SAMEPERIODLASTYEAR · DATEADD · PARALLELPERIOD','same dates, last year'],['Window','DATESINPERIOD · DATESBETWEEN','last 3 / 12 months'],['Boundary','STARTOFMONTH · ENDOFMONTH · LASTDATE','first or last day'],['Balance','CLOSINGBALANCEMONTH · LASTNONBLANK','stock at month end']].map((r, i) => `<tr style="animation:pop .4s both;animation-delay:${i * .15}s"><td><b>${r[0]}</b></td><td><code>${r[1]}</code></td><td class="count">${r[2]}</td></tr>`).join('')}</table></div><div class="strip">${MN.map((m, i) => `<span style="${i < 8 ? 'background:var(--g);color:#fff' : ''}">${m}</span>`).join('')}</div>`, 'Five families cover almost every question. Green shows YTD at August. Try them live in lab 5.')},
+{t:'How do you move content between environments (Dev → Test → Prod)?',
+ a:'Use separate Dev, Test and Prod workspaces. Two ways to promote, often combined. (1) Deployment pipelines: deploy Dev → Test → Prod, with deployment rules that swap data source or parameter values per stage. (2) Git integration: connect the Dev workspace to a branch, review changes by pull request, then deploy with deployment pipelines or with the Fabric REST APIs / the fabric-cicd library from GitHub Actions or Azure DevOps under a service principal. Parameterise server and database names in Power Query, never edit in Prod, refresh after deploying (data isn’t copied), and check gateway bindings, credentials, RLS role membership and app audiences per stage.',
+ ex:'We had DEV, UAT and PROD workspaces on a Fabric capacity. Developers committed PBIP to feature branches; a pull request ran Best Practice Analyzer checks in GitHub Actions; merging deployed to DEV; the deployment pipeline promoted to UAT and PROD, with a rule swapping the SQL server parameter from the dev server to the prod server. A 2-hour manual release checklist became a 10-minute flow.',
+ trap:'Publishing from Desktop straight to Prod, or hard-coding the server name, so Prod quietly reads Dev data.',
+ fu:'What does not move with a deployment? (The data itself: you refresh in the target. Plus per-stage settings such as credentials and some permissions.)',
+ code:'// Power Query: parameters swapped by deployment rules\nlet\n    Source = Sql.Database ( ServerName, DatabaseName ),\n    Sales  = Source{[Schema = "dbo", Item = "FactSales"]}[Data]\nin\n    Sales',
+ ig:() => fig(`<div class="flow">${N('Feature branch', 'PBIP in Git')}${Lk('pull request')}${N('Checks', 'BPA · schema')}${Lk('merge', '', .4)}${N('DEV', 'dev-sql', 'g')}${Lk('rules', '', .8)}${N('TEST', 'uat-sql', 'g')}${Lk('rules', '', 1.2)}${N('PROD', 'prod-sql', 'g')}</div>`, 'The same artefact moves forward; only the parameters change per stage.')},
+{t:'What are the Power BI Service types (licences and capacities)?',
+ a:'Desktop is free for authoring. In the Service: Free (personal My workspace only, or viewing content that sits in a large enough capacity). Pro (publish, share and collaborate; models up to 1 GB; 8 scheduled refreshes a day). Premium Per User (PPU: premium features per person, models up to 100 GB, 48 refreshes a day, XMLA read/write; viewers also need PPU). Fabric capacity (F SKUs): you buy compute, not users; from F64 up, Free users can view content; it unlocks Fabric items such as lakehouses, warehouses, notebooks and Direct Lake. Embedded serves apps for external users. Report Server is the on-premises option, licensed with Premium or SQL Server Enterprise with Software Assurance.',
+ ex:'For a 900-user organisation, 40 report builders had Pro, and content lived in an F64 capacity so the 860 viewers needed no Pro licence. Finance’s 18 GB model used the large semantic model format on the capacity.',
+ trap:'Saying everyone needs Pro. In an F64+ capacity, viewers don’t. And mixing up PPU with capacity (PPU viewers still need PPU).',
+ fu:'When is PPU cheaper than capacity? (Small teams that need premium features but have few viewers.)',
+ code:'',
+ ig:() => fig(`<div class="scroll"><table class="t"><thead><tr><th></th><th>Free</th><th>Pro</th><th>PPU</th><th>Fabric F64+</th></tr></thead><tbody>${[['Publish & share','—','✓','✓','✓ (with Pro/PPU authors)'],['View shared content','in F64+ only','✓','PPU content needs PPU','✓ Free users'],['Max model size','—','1 GB','100 GB','by SKU (large format)'],['Scheduled refresh / day','—','8','48','48'],['XMLA read/write','—','—','✓','✓'],['Fabric items, Direct Lake','—','—','—','✓']].map((r, i) => `<tr style="animation:pop .4s both;animation-delay:${i * .12}s">${r.map((c, j) => j ? `<td>${c}</td>` : `<td><b>${c}</b></td>`).join('')}</tr>`).join('')}</tbody></table></div>`, 'Check Microsoft’s current licensing page before quoting limits: they change.')},
+{t:'How do you connect multiple fact tables, like invoice and PO data?',
+ a:'Use a fact constellation (galaxy): never relate fact to fact. Build conformed dimensions that both facts share, such as Supplier, Material, Plant, Date, and a PO dimension of distinct PO numbers from both facts. Each fact relates one-to-many to the dimensions it has at its own grain: PO lines on PO Date, invoice lines on Invoice Date. Measures from each fact then combine through the shared dimensions, for example Open PO = PO Amount − Invoiced Amount. Slice only with shared-dimension fields: a column from one fact can’t filter the other. Where grains differ (partial invoices against a PO line), compare at the level both share, such as the PO number or PO line key.',
+ ex:'Procure-to-pay: finance wanted PO value vs invoiced vs paid by supplier. FactPOLine and FactInvoiceLine shared DimSupplier, DimMaterial, DimDate and DimPO. A three-way-match measure flagged invoices more than 2% above PO value, and the AP team cleared the exceptions list every week.',
+ trap:'Merging invoices into the PO table in Power Query (PO value repeats for every partial invoice), or a bi-directional fact-to-fact relationship.',
+ fu:'How do you list POs with no invoice yet? (Iterate VALUES(DimPO[PONumber]) and keep those where [Invoiced Amount] is blank.)',
+ code:'DimPO =\nDISTINCT ( UNION ( VALUES ( PO[PONumber] ), VALUES ( Invoice[PONumber] ) ) )\n\nPO Amount       = SUM ( PO[LineAmount] )\nInvoiced Amount = SUM ( Invoice[Amount] )\nOpen PO         = [PO Amount] - [Invoiced Amount]\nOver-billed POs =\nCOUNTROWS ( FILTER ( VALUES ( DimPO[PONumber] ),\n    [Invoiced Amount] > [PO Amount] * 1.02 ) )',
+ ig:() => fig(`<h5>Bus matrix: which dimensions each fact shares</h5><div class="scroll"><table class="t"><thead><tr><th>Fact \\ Dimension</th><th>Date</th><th>Supplier</th><th>Material</th><th>Plant</th><th>PO</th></tr></thead><tbody>${[['PO lines','PO date','✓','✓','✓','✓'],['Invoice lines','Invoice date','✓','✓','✓','✓'],['Goods receipts','Receipt date','✓','✓','✓','✓']].map((r, i) => `<tr style="animation:pop .4s both;animation-delay:${i * .2}s"><td><b>${r[0]}</b></td>${r.slice(1).map(c => `<td class="ok2">${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>${bars([['Supplier A · PO',90,'90k','m'],['Supplier A · invoiced',70,'70k'],['Supplier B · PO',60,'60k','m'],['Supplier B · invoiced',64,'64k','b']])}`, 'Shared dimensions are the bridge between facts. Supplier B is invoiced above its PO: the over-billing measure catches it.')},
+{t:'How do you implement hierarchy-level RLS?',
+ a:'Two common patterns. (1) A people hierarchy: an Employee table with EmployeeID and ManagerID, a calculated column Path = PATH(EmployeeID, ManagerID), and a role on Employee using PATHCONTAINS with the signed-in user’s ID. Each manager then sees themselves and everyone below them. (2) Org or geography levels: a security table (Email, Level, Value), where a user may hold “Region = North” or “Branch = Leeds”. The role filter on the Branch dimension checks each level with IN and ORs them together. Keep the security table hidden and not related to the model, compute PATH at refresh, test personas with View as, and remember multiple roles combine with OR.',
+ ex:'A sales org of a CEO, 4 regional heads, 40 country managers and 600 branch managers had been maintained as 45 static roles. One PATH-based role over the HR hierarchy, refreshed nightly, replaced them all: when someone changed teams, their access changed the next morning without a ticket.',
+ trap:'Building one static role per manager, or forgetting that PATH needs a single parent per employee (no loops).',
+ fu:'How do you let a manager see their team’s totals but not individual salaries? (RLS for rows, plus OLS or aggregate-only measures.)',
+ code:'Path = PATH ( Employee[EmployeeID], Employee[ManagerID] )   -- calc column\n\n-- role filter on Employee\nPATHCONTAINS ( Employee[Path],\n    LOOKUPVALUE ( Employee[EmployeeID], Employee[Email], USERPRINCIPALNAME () ) )\n\n-- level-based role filter on Branch (Security table is disconnected)\nVAR u = USERPRINCIPALNAME ()\nRETURN\n    Branch[Region]  IN CALCULATETABLE ( VALUES ( Security[Value] ), Security[Email] = u, Security[Level] = "Region" )\n || Branch[Country] IN CALCULATETABLE ( VALUES ( Security[Value] ), Security[Email] = u, Security[Level] = "Country" )\n || Branch[Branch]  IN CALCULATETABLE ( VALUES ( Security[Value] ), Security[Email] = u, Security[Level] = "Branch" )',
+ ig:() => fig(`<div class="scroll"><table class="t rlsT"><thead><tr><th>Employee</th><th>ID</th><th>Manager</th><th>Path</th></tr></thead><tbody>${RLS_EMP.map(e => `<tr data-p="${e[3]}"><td>${e[0]}</td><td class="n">${e[1]}</td><td class="n">${e[2] ?? ''}</td><td><code>${e[3]}</code></td></tr>`).join('')}</tbody></table></div><p class="cap">Signed in as <b class="rlsWho">Priya (ID 2)</b>: highlighted rows are visible, because PATHCONTAINS(Path, <span class="rlsId">2</span>) is true.</p>`, 'Cycles through three users: the CEO sees everyone, a regional head sees their own region’s branches, and a branch manager sees only themselves.')},
+{t:'Explain LOD functions (Tableau) and their Power BI equivalents.',
+ a:'Level of detail expressions compute at a grain other than the view’s. FIXED computes at exactly the listed dimensions, ignoring the view, and ignoring dimension filters unless they are context filters. INCLUDE adds a finer dimension, then re-aggregates up to the view. EXCLUDE removes a dimension from the view’s grain. In Power BI: FIXED becomes CALCULATE with ALLEXCEPT, or REMOVEFILTERS plus VALUES (or a calculated column for static attributes such as first order date). INCLUDE becomes an iterator over VALUES (AVERAGEX, MAXX). EXCLUDE becomes CALCULATE with ALLSELECTED or REMOVEFILTERS on the removed column.',
+ ex:'Cohort retention used {FIXED [Customer] : MIN([Order Date])}. In Power BI it became a First Order Date calculated column on Customer, plus a Cohort Year column used as matrix rows. The numbers matched Tableau at every grain in the reconciliation.',
+ trap:'Translating FIXED into ALLEXCEPT without checking filters: a report slicer may then be ignored (or kept) differently from Tableau. Run both on the same filters.',
+ fu:'FIXED ignores my Region filter in Tableau. How do I make it respect it? (Add Region to context; in DAX keep the slicer with ALLSELECTED or VALUES.)',
+ code:'Region Total   = CALCULATE ( [Sales], ALLEXCEPT ( Geo, Geo[Region] ) )               -- FIXED\nAvg / Customer = AVERAGEX ( VALUES ( Customer[CustomerID] ), [Sales] )              -- INCLUDE\nEx Sub-Cat     = CALCULATE ( [Sales], ALLSELECTED ( Product[Sub-Category] ) )        -- EXCLUDE',
+ ig:() => fig(`<div class="cols3">${[['FIXED','exact grain, ignores the view','ALLEXCEPT · REMOVEFILTERS + VALUES · calc column'],['INCLUDE','finer grain, then roll up','AVERAGEX / MAXX over VALUES'],['EXCLUDE','drop one dimension','ALLSELECTED · REMOVEFILTERS(column)']].map(([h, a, d], j) => `<div><b>${h}</b><span class="tag" style="--i:${j * 2}">${a}</span><span class="tag" style="--i:${j * 2 + 1}">${d}</span></div>`).join('')}</div><a class="btn pri" href="#lod" style="display:inline-grid;place-items:center;text-decoration:none;width:max-content">Open the LOD lab ↗</a>`, 'The lab above runs both engines on the same data, with dimension and context filters.')},
+{t:'Top 10 terms interviewers expect you to use (slicers, interactivity…)',
+ a:'Name these ten precisely. Try slicer, cross-filter vs cross-highlight and drill-down in the live mini report below.',
+ list:['Slicer: an on-canvas filter for users.','Filters pane: visual-, page- and report-level filters, plus drill-through filters.','Cross-filter vs cross-highlight: clicking one visual filters or highlights the others; change it with Format → Edit interactions (Filter, Highlight, None).','Drill-down / drill-up through a hierarchy inside a visual.','Drill-through to a detail page for the selected item.','Bookmarks plus the selection pane for page states, toggles and storytelling.','Sync slicers: one slicer applied across pages.','Tooltip pages: a mini report on hover.','Report vs dashboard: a report is multi-page and interactive; a dashboard is a single Service canvas of pinned tiles from many reports.','Conditional formatting and field parameters: data-driven colours and user-switchable measures or axes.'],
+ ex:'On a sales review page, Region and Year slicers were synced across pages. Clicking a region bar cross-highlighted the category chart, but I set the trend chart to filter, because highlights on a line chart confuse users. Right-clicking a customer drilled through to an account page, and a bookmark toggled between chart and table.',
+ trap:'Saying “filter” for everything. Interviewers listen for cross-highlight vs cross-filter and Edit interactions.',
+ fu:'How do you stop a slicer affecting one visual? (Edit interactions → None on that visual.)',
+ code:'',
+ ig:() => fig(`<div class="ctrl"><span class="count">Slicer · Sub-Category</span>${['All','Phones','Chairs','Tables'].map((s, i) => `<button class="chip mrS ${i ? '' : 'on'}" data-mrs="${s}" type="button">${s}</button>`).join('')}</div>
+   <div class="ctrl"><span class="count">Edit interactions (bar → columns):</span>${['Filter','Highlight','None'].map((s, i) => `<button class="chip mrI ${i === 1 ? 'on' : ''}" data-mri="${s}" type="button">${s}</button>`).join('')}<button class="chip" data-mrd="1" type="button">Drill down ⤵</button></div>
+   <div class="mr"><div><div class="count mrA">Sales by Region (click a bar)</div><div class="mrbars mrA2"></div></div><div><div class="count">Sales by Sub-Category</div><div class="mini mrB"></div></div></div>`, 'Live mini report on the same 12 Orders rows: click a bar, switch Filter vs Highlight, drill from Region to Customer.')},
+{t:'What issues did you face during the Tableau → Power BI migration?',
+ a:'The recurring ones, and what fixed them. LOD semantics: FIXED behaves differently with filters, so translate with ALLEXCEPT or VALUES deliberately and reconcile. Table calculations: addressing and partitioning have no 1:1 equivalent, so use visual calculations or window functions. Data blending: rebuild as relationships in a star schema. Custom SQL and extracts: move into views or Power Query with folding. Parameters and parameter actions: use what-if or field parameters, bookmarks and drill-through. User filters: dynamic RLS with USERPRINCIPALNAME. Totals and COUNTD mismatches: check the totals’ filter context and use DISTINCTCOUNT. Visual and formatting gaps (dual axis, viz-in-tooltip, custom shapes): agree on equivalents, don’t chase pixels. And people: training, a side-by-side period and a clear retirement date.',
+ ex:'In my Tableau-to-Power BI migrator project, every formula translation is classified PASS, REVIEW or UNSUPPORTED with a recorded strategy, and nothing is trusted on looks. An independent Tableau-semantics engine and a DAX engine recompute the KPIs on the same data. Most REVIEW items were LODs under filters and table calcs, exactly the cases where valid DAX can still give a different number.',
+ trap:'Saying there were no issues, or listing only technical problems and no people or process ones.',
+ fu:'How did you prove the numbers matched? (Automated reconciliation at several grains, with a tolerance and owner sign-off.)',
+ code:'',
+ ig:() => fig(`<div class="scroll"><table class="t map"><thead><tr><th>Issue</th><th>Power BI fix</th></tr></thead><tbody>${[['FIXED LOD + filters','ALLEXCEPT / VALUES, reconcile'],['Table calcs (addressing)','visual calcs · WINDOW · OFFSET'],['Data blending','relationships, star schema'],['Custom SQL / extracts','views · Power Query that folds'],['Parameter actions','field / what-if parameters, bookmarks'],['User filters','dynamic RLS'],['Totals, COUNTD differences','DISTINCTCOUNT, SUMX over VALUES'],['Adoption','training, side-by-side, retire old']].map((r, i) => `<tr style="animation:pop .4s both;animation-delay:${i * .12}s"><td><b>${r[0]}</b></td><td>${r[1]}</td></tr>`).join('')}</tbody></table></div>`, 'Lead with the number-reconciliation story: it’s what panels hiring for migrations care about most.')},
+{t:'PBIP, TMDL, CI/CD with GitHub, and Copilot: how do they fit together?',
+ a:'PBIP saves a project as folders of text. The .SemanticModel folder holds the model as TMDL (one file per table, plus relationships, roles and expressions); the .Report folder holds the report as PBIR (JSON per page and visual). Commit it to GitHub and every measure or visual change becomes a readable pull-request diff. CI in GitHub Actions can run Best Practice Analyzer rules (Tabular Editor CLI) and schema checks. CD deploys to workspaces through Fabric Git integration plus deployment pipelines, or through the Fabric REST APIs / fabric-cicd library under a service principal. Copilot comes in two flavours: in Power BI it drafts report pages, summaries and DAX (in the DAX query view), and it works best on a well-named, described model. In the repository, AI coding assistants (GitHub Copilot, Claude Code) can edit TMDL directly, but only through reviewed pull requests.',
+ ex:'My Tableau-to-Power BI migrator writes its output as a PBIP project (TMDL tables, relationships and roles; PBIR pages and visuals), so each converted report lands as reviewable text. A reviewer sees the exact DAX in the diff, CI checks it, and Desktop opens it unchanged.',
+ trap:'Saying “we keep .pbix files in SharePoint” as version control.',
+ fu:'What’s the risk of hand-editing PBIR or TMDL? (Invalid schema or references. Validate in CI and open in Desktop before merging.)',
+ code:'// tables/Sales.tmdl (excerpt)\ntable Sales\n\tmeasure \'Sales YTD\' = CALCULATE ( [Sales], DATESYTD ( \'Date\'[Date] ) )\n\t\tformatString: #,0\n\t\tdisplayFolder: Time\n\n# .github/workflows/deploy.yml (excerpt)\n#   on: push to main  ->  run BPA checks  ->  deploy with fabric-cicd (service principal)',
+ ig:() => fig(`<div class="flow">${N('Desktop', 'save as PBIP')}${Lk('commit')}${N('GitHub', 'PR: TMDL/PBIR diff', 'g')}${Lk('Actions', '', .4)}${N('CI checks', 'BPA · schema')}${Lk('deploy', '', .8)}${N('Fabric', 'Dev → Test → Prod', 'g')}</div><div class="cols3"><div><b>Copilot in Power BI</b><span class="tag" style="--i:0">report pages</span><span class="tag" style="--i:1">summaries</span><span class="tag" style="--i:2">DAX query help</span></div><div><b>AI in the repo</b><span class="tag" style="--i:3">edit TMDL</span><span class="tag" style="--i:4">bulk rename</span><span class="tag" style="--i:5">descriptions</span></div><div><b>Guardrails</b><span class="tag" style="--i:6">PR review</span><span class="tag" style="--i:7">CI checks</span><span class="tag" style="--i:8">no direct Prod</span></div></div>`, 'Text files make Power BI work like software: review, test, deploy.')},
+{t:'How would you integrate Power BI with Claude through MCP?',
+ a:'MCP (Model Context Protocol) is an open standard, introduced by Anthropic, that lets an AI application (the client, such as Claude Desktop or Claude Code) call tools exposed by an MCP server. Microsoft publishes MCP servers for Power BI: a modeling server that works against semantic models (list tables, run DAX queries, create or rename measures, add descriptions, bulk changes), and remote, Service-side capabilities. Check the current names and preview status in Microsoft’s docs. Good uses: documenting hundreds of measures, enforcing naming standards, drafting DAX and testing it with DAX queries, translating Tableau calculations, and preparing a model for Copilot. Guardrails: point it at Dev models or PBIP in Git, review every change as a diff, use least-privilege identities, keep credentials and raw data out of prompts, have a human approve, and remember queries run under the user’s identity, so RLS still applies.',
+ ex:'In my migration tool, Claude is used only for formulas the rule engine can’t translate. Identifiers are redacted before the call. The suggestion must parse as DAX and reference objects that exist, and it lands as REVIEW until a person accepts it as an override. I’d apply the same guardrails to an MCP server that writes to a dev model.',
+ trap:'Letting an agent write straight to a production semantic model, or claiming features without checking whether they are GA or preview.',
+ fu:'How do you stop an AI agent from leaking sensitive data? (Redaction, least privilege, RLS, audit logs, and no export tools.)',
+ code:'// Shape of an MCP client config (take the exact server command from Microsoft\'s docs)\n{\n  "mcpServers": {\n    "powerbi-modeling": { "command": "<server command>", "args": [] }\n  }\n}',
+ ig:() => fig(`<div class="flow">${N('Claude', 'MCP client', 'g')}${Lk('tool call')}${N('MCP server', 'list tables · run DAX · create measure')}${Lk('', 'rv', .5)}${N('Semantic model', 'Dev / PBIP in Git', 'g')}</div><div>${['least privilege','redact identifiers','Dev only','review diffs','human approves','RLS still applies'].map((t, i) => `<span class="tag" style="--i:${i}">${t}</span>`).join('')}</div>`, 'The agent proposes; Git, CI and a person decide.')}];
+const RLS_EMP = [['Arjun (CEO)',1,null,'1'],['Priya (North head)',2,1,'1|2'],['Sam (South head)',3,1,'1|3'],['Kofi (Leeds)',4,2,'1|2|4'],['Mei (York)',5,2,'1|2|5'],['Tom (Bristol)',6,3,'1|3|6']];
+const RLS_USERS = [[1,'Arjun (ID 1)'],[2,'Priya (ID 2)'],[5,'Mei (ID 5)']];
+let rlsI = 1;
+function rlsShow(){
+  const [id, who] = RLS_USERS[rlsI];
+  $$('.rlsT tbody tr').forEach(r => { const vis = r.dataset.p.split('|').includes(String(id)); r.classList.toggle('in', vis); r.classList.toggle('off', !vis); });
+  $$('.rlsWho').forEach(e => e.textContent = who); $$('.rlsId').forEach(e => e.textContent = id);
+}
+const mr = {s:'All', i:'Highlight', d:false, sel:null};
+function mrRender(){
+  const base = O.filter(r => mr.s === 'All' || r.Sub === mr.s), dim = mr.d ? 'Customer' : 'Region';
+  const keys = uniq(base.map(r => r[dim])), vals = keys.map(k => sum(base.filter(r => r[dim] === k))), mxA = Math.max(...vals, 1);
+  if (mr.sel && !keys.includes(mr.sel)) mr.sel = null;
+  $$('.mrA').forEach(e => e.textContent = `Sales by ${dim} (click a bar${mr.sel ? '; click again to clear' : ''})`);
+  $$('.mrA2').forEach(e => e.innerHTML = keys.map((k, i) => `<button type="button" data-mrb="${esc(k)}" class="${mr.sel && mr.sel !== k ? 'dim' : ''}"><span>${esc(k)}</span><i style="width:${vals[i] / mxA * 100}%"></i><b>${nf(vals[i])}</b></button>`).join(''));
+  const cats = uniq(base.map(r => r.Sub)), tot = cats.map(c => sum(base.filter(r => r.Sub === c)));
+  const part = cats.map(c => sum(base.filter(r => r.Sub === c && (!mr.sel || r[dim] === mr.sel))));
+  const active = mr.sel && mr.i !== 'None', hlm = active && mr.i === 'Highlight';
+  const shown = active && mr.i === 'Filter' ? part : tot, mxB = Math.max(...shown, 1);
+  $$('.mrB').forEach(e => { e.classList.toggle('hl', hlm);
+    e.innerHTML = cats.map((c, i) => `<div style="height:${shown[i] / mxB * 100}%" title="${c}: ${shown[i]}">${hlm ? `<i style="height:${tot[i] ? part[i] / tot[i] * 100 : 0}%"></i>` : ''}<span>${c} · ${nf(hlm ? part[i] : shown[i])}</span></div>`).join(''); });
+}
+function renderSC(){
+  $('#scq').innerHTML = SC.map((q, i) => `<details class="q" ${i ? '' : 'open'}><summary><span class="lv">Scenario ${i + 1}</span><span class="qt">${esc(q.t)}</span><span></span></summary>
+   <div class="qa"><div><h4>Answer</h4><p>${esc(q.a)}</p>${q.list ? `<ol class="terms">${q.list.map(x => { const [h, ...r] = x.split(': '); return `<li><b>${esc(h)}</b>${r.length ? ': ' + esc(r.join(': ')) : ''}</li>`; }).join('')}</ol>` : ''}</div>${q.ig()}
+   <div class="ex"><h4>Say it in the interview: a real-time example</h4><p>${esc(q.ex)}</p></div>
+   ${q.code ? `<pre data-code="${esc(q.code)}">${hl(q.code)}<button class="copy" type="button">Copy</button></pre>` : ''}
+   <div class="trap"><h4>Common trap</h4><p>${esc(q.trap)}</p></div><div><h4>Likely follow-up</h4><p>${esc(q.fu)}</p></div></div></details>`).join('');
+  rlsShow(); mrRender();
+}
+renderSC();
+setInterval(() => { rlsI = (rlsI + 1) % RLS_USERS.length; rlsShow(); }, 3000);
+document.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.mrs) { mr.s = b.dataset.mrs; $$('.mrS').forEach(x => x.classList.toggle('on', x === b)); mrRender(); }
+  else if (b.dataset.mri) { mr.i = b.dataset.mri; $$('.mrI').forEach(x => x.classList.toggle('on', x === b)); mrRender(); }
+  else if (b.dataset.mrd) { mr.d = !mr.d; mr.sel = null; b.textContent = mr.d ? 'Drill up ⤴' : 'Drill down ⤵'; mrRender(); }
+  else if (b.dataset.mrb) { mr.sel = mr.sel === b.dataset.mrb ? null : b.dataset.mrb; mrRender(); }
+});
+
 /* ================= plan & stats ================= */
 const PLAN = [['Day 1','Model','Star schema, cardinality, direction, role-playing dates. Draw a model for your own project on paper.'],['Day 2','Context','Row vs filter context, CALCULATE, context transition. Explain labs 1–3 out loud.'],['Day 3','DAX patterns','ALL/ALLSELECTED/REMOVEFILTERS, RANKX Top N, wrong totals, SELECTEDVALUE titles.'],['Day 4','Time','Date table, YTD/PY/YoY%, rolling 12M, fiscal years. Write each from memory.'],['Day 5','Service','RLS (static and dynamic), workspaces and apps, gateways, incremental refresh, deployment pipelines + PBIP/Git.'],['Day 6','Performance & new','Performance Analyzer, DAX Studio, VertiPaq; Direct Lake, PBIR, visual calcs, Copilot readiness.'],['Day 7','Mock + LODs','Tableau LOD → DAX table, then a timed mock: 10 questions, 90 seconds each, recorded.']];
 $('#planG').innerHTML = PLAN.map(([d, t, p]) => `<div><span class="count">${d}</span><b>${t}</b><p>${p}</p></div>`).join('');
-$('#stats').innerHTML = [[Q.length,'interview questions with model answers'],[FX.length,'DAX functions explained'],[LOD.length + MAP.length,'Tableau → DAX translations'],[6,'live concept labs']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
+$('#stats').innerHTML = [[Q.length,'interview questions with model answers'],[FX.length,'DAX functions explained'],[LOD.length + MAP.length,'Tableau → DAX translations'],[12,'scenario answers'],[6,'live concept labs']].map(([n, l]) => `<div><b>${n}</b><span>${l}</span></div>`).join('');
 
 /* ================= events ================= */
 document.addEventListener('click', e => {
@@ -840,7 +987,7 @@ document.addEventListener('click', e => {
 });
 $('#bdi').onchange = bdShow;
 $('#qq').oninput = renderQ; $('#fq').oninput = renderFx;
-const secs = ['start','labs','info','lod','bank','dax','plan'].map(id => document.getElementById(id));
+const secs = ['start','labs','info','lod','scen','bank','dax','plan'].map(id => document.getElementById(id));
 const navIO = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id)); }), {rootMargin:'-40% 0px -55% 0px'});
 secs.forEach(s => navIO.observe(s));
 }
