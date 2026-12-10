@@ -233,7 +233,7 @@ footer{color:var(--mute);font-size:13px}
 </head>
 <body>
 <nav class="top"><div class="in" id="nav">
- <a href="#start">Start</a><a href="#labs">Concept labs</a><a href="#info">Infographics</a><a href="#rel">Relationships</a><a href="#lod">Tableau LOD → DAX</a><a href="#scen">Scenarios</a><a href="#bank">Interview questions</a><a href="#dax">DAX functions</a><a href="#plan">7-day plan</a>
+ <a href="#start">Start</a><a href="#labs">Concept labs</a><a href="#info">Infographics</a><a href="#rel">Relationships</a><a href="#keys">Galaxy schema</a><a href="#lod">Tableau LOD → DAX</a><a href="#scen">Scenarios</a><a href="#bank">Interview questions</a><a href="#dax">DAX functions</a><a href="#plan">7-day plan</a>
 </div></nav>
 
 <header class="band hero" id="start"><div class="wrap">
@@ -407,8 +407,38 @@ footer{color:var(--mute);font-size:13px}
   <tr><td>RLS must flow to a related dimension and you’ve tested every persona</td><td>performance matters on a big model (extra joins on every query)</td></tr>
  </tbody></table></div>
 
- <h3 id="keys" style="margin-top:34px">Surrogate keys, bridge tables and fact constellation (galaxy schema)</h3>
- <p class="lede" style="margin-top:6px">Three building blocks that come up together in modelling rounds: the key that joins everything, the table that fixes true many-to-many, and the schema you get when several fact tables share the same dimensions.</p>
+</div></section>
+
+<section class="band" id="keys" style="border-top:1px solid var(--line)"><div class="wrap">
+ <h2>Galaxy schema, surrogate keys and bridge tables</h2>
+ <p class="lede">Three building blocks that come up together in modelling rounds: the key that joins everything, the table that fixes true many-to-many, and the schema you get when several fact tables share the same dimensions.</p>
+
+ <article class="ig" style="margin-top:22px"><h5>Fact constellation (galaxy schema): several facts sharing conformed dimensions</h5>
+  <div class="ctrl"><span class="count">Highlight:</span><div class="chips" id="gxPick"></div></div>
+  <div class="scroll"><svg class="gx" id="gxSvg" viewBox="0 0 660 330" role="img" aria-label="Galaxy schema: Sales, Purchase Orders and Budget facts sharing Date and Product dimensions"></svg></div>
+  <p id="gxNote" style="margin:0"></p>
+  <div class="scroll"><table class="t gxm"><thead><tr><th>Bus matrix: fact \ dimension</th><th>Date</th><th>Product</th><th>Customer</th><th>Supplier</th><th>Grain</th></tr></thead><tbody>
+   <tr><td>Sales</td><td class="ok2">day</td><td class="ok2">product</td><td class="ok2">✓</td><td></td><td>order line</td></tr>
+   <tr><td>Purchase Orders</td><td class="ok2">day</td><td class="ok2">product</td><td></td><td class="ok2">✓</td><td>PO line</td></tr>
+   <tr><td>Budget</td><td class="ok2">month</td><td class="ok2">category</td><td></td><td></td><td>month × category</td></tr>
+  </tbody></table></div>
+  <h5 style="margin-top:4px">How to build one, step by step</h5>
+  <ol class="terms">
+   <li><b>List the business processes and their grain</b> (sales order line, PO line, monthly budget) in a bus matrix like the one above.</li>
+   <li><b>Build each conformed dimension once</b>, with a surrogate key, and share it: one Date table and one Product table for every fact. Never a “Sales Date” and a “PO Date” copy.</li>
+   <li><b>Load each fact at its own grain</b> with only keys and numbers; point missing keys to the -1 unknown member.</li>
+   <li><b>Relate every fact to its dimensions</b>: one-to-many, single direction, dimension to fact. <b>Never relate a fact to another fact</b>; they meet only through shared dimensions.</li>
+   <li><b>Handle coarser grains</b>: Budget at month × category relates to Date on a month-start date (or a Month table) and to Product on Category (many-to-many, single direction, or a Category dimension). Blank values below the grain with ISINSCOPE.</li>
+   <li><b>Write cross-fact measures in _Measures</b>: Sales vs Budget, PO quantity vs invoiced quantity, margin after purchase cost. Shared slicers (Date, Product) filter every fact; a non-shared slicer (Customer) filters only Sales, so say so on the page or hide it.</li>
+   <li><b>Validate each fact on its own</b> against its source total, then the cross-fact measures.</li>
+  </ol>
+  <pre data-code="Sales vs Budget % =&#10;DIVIDE ( [Sales] - [Budget], [Budget] )&#10;&#10;Budget =&#10;IF ( ISINSCOPE ( Product[Product] ), BLANK (), SUM ( Budget[Amount] ) )">Sales vs Budget % =
+<span class="kw">DIVIDE</span> ( [Sales] - [Budget], [Budget] )
+
+Budget =
+<span class="kw">IF</span> ( <span class="kw">ISINSCOPE</span> ( Product[Product] ), <span class="kw">BLANK</span> (), <span class="kw">SUM</span> ( Budget[Amount] ) )<button class="copy" type="button">Copy</button></pre>
+  <div class="say"><b>Say it in the interview</b>“A galaxy schema is several stars sharing conformed dimensions. I don’t join invoice and PO facts directly; both relate to Date, Supplier and Material, and I compare them in measures. That keeps every filter path single and unambiguous.”</div>
+ </article>
 
  <div class="relex">
   <article class="ig"><h5>Surrogate key: a meaningless integer that the warehouse owns</h5>
@@ -442,32 +472,6 @@ footer{color:var(--mute);font-size:13px}
    <div class="say"><b>Say it in the interview</b>“With full credit each owner sees the whole account, so owner rows add up to more than the total. That’s correct and I label it. If finance needs rows to add up, I add a Share column to the bridge and use a weighted measure.”</div></article>
  </div>
 
- <article class="ig" style="margin-top:14px"><h5>Fact constellation (galaxy schema): several facts sharing conformed dimensions</h5>
-  <div class="ctrl"><span class="count">Highlight:</span><div class="chips" id="gxPick"></div></div>
-  <div class="scroll"><svg class="gx" id="gxSvg" viewBox="0 0 660 330" role="img" aria-label="Galaxy schema: Sales, Purchase Orders and Budget facts sharing Date and Product dimensions"></svg></div>
-  <p id="gxNote" style="margin:0"></p>
-  <div class="scroll"><table class="t gxm"><thead><tr><th>Bus matrix: fact \ dimension</th><th>Date</th><th>Product</th><th>Customer</th><th>Supplier</th><th>Grain</th></tr></thead><tbody>
-   <tr><td>Sales</td><td class="ok2">day</td><td class="ok2">product</td><td class="ok2">✓</td><td></td><td>order line</td></tr>
-   <tr><td>Purchase Orders</td><td class="ok2">day</td><td class="ok2">product</td><td></td><td class="ok2">✓</td><td>PO line</td></tr>
-   <tr><td>Budget</td><td class="ok2">month</td><td class="ok2">category</td><td></td><td></td><td>month × category</td></tr>
-  </tbody></table></div>
-  <h5 style="margin-top:4px">How to build one, step by step</h5>
-  <ol class="terms">
-   <li><b>List the business processes and their grain</b> (sales order line, PO line, monthly budget) in a bus matrix like the one above.</li>
-   <li><b>Build each conformed dimension once</b>, with a surrogate key, and share it: one Date table and one Product table for every fact. Never a “Sales Date” and a “PO Date” copy.</li>
-   <li><b>Load each fact at its own grain</b> with only keys and numbers; point missing keys to the -1 unknown member.</li>
-   <li><b>Relate every fact to its dimensions</b>: one-to-many, single direction, dimension to fact. <b>Never relate a fact to another fact</b>; they meet only through shared dimensions.</li>
-   <li><b>Handle coarser grains</b>: Budget at month × category relates to Date on a month-start date (or a Month table) and to Product on Category (many-to-many, single direction, or a Category dimension). Blank values below the grain with ISINSCOPE.</li>
-   <li><b>Write cross-fact measures in _Measures</b>: Sales vs Budget, PO quantity vs invoiced quantity, margin after purchase cost. Shared slicers (Date, Product) filter every fact; a non-shared slicer (Customer) filters only Sales, so say so on the page or hide it.</li>
-   <li><b>Validate each fact on its own</b> against its source total, then the cross-fact measures.</li>
-  </ol>
-  <pre data-code="Sales vs Budget % =&#10;DIVIDE ( [Sales] - [Budget], [Budget] )&#10;&#10;Budget =&#10;IF ( ISINSCOPE ( Product[Product] ), BLANK (), SUM ( Budget[Amount] ) )">Sales vs Budget % =
-<span class="kw">DIVIDE</span> ( [Sales] - [Budget], [Budget] )
-
-Budget =
-<span class="kw">IF</span> ( <span class="kw">ISINSCOPE</span> ( Product[Product] ), <span class="kw">BLANK</span> (), <span class="kw">SUM</span> ( Budget[Amount] ) )<button class="copy" type="button">Copy</button></pre>
-  <div class="say"><b>Say it in the interview</b>“A galaxy schema is several stars sharing conformed dimensions. I don’t join invoice and PO facts directly; both relate to Date, Supplier and Material, and I compare them in measures. That keeps every filter path single and unambiguous.”</div>
- </article>
 </div></section>
 
 <section class="band" id="lod" style="background:var(--mist)"><div class="wrap">
@@ -1284,7 +1288,7 @@ document.addEventListener('click', e => {
 });
 $('#bdi').onchange = bdShow;
 $('#qq').oninput = renderQ; $('#fq').oninput = renderFx;
-const secs = ['start','labs','info','rel','lod','scen','bank','dax','plan'].map(id => document.getElementById(id));
+const secs = ['start','labs','info','rel','keys','lod','scen','bank','dax','plan'].map(id => document.getElementById(id));
 const navIO = new IntersectionObserver(es => es.forEach(en => { if (en.isIntersecting) $$('#nav a').forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + en.target.id)); }), {rootMargin:'-40% 0px -55% 0px'});
 secs.forEach(s => navIO.observe(s));
 }
