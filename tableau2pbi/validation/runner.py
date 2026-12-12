@@ -52,6 +52,7 @@ class DataBinding:
         self.csv_dir = csv_dir
         self.frames = frames or {}
         self.packaged = packaged or {}
+        self._cache = {}          # parsed packaged files: each is read once, every caller gets a copy
 
     def describe(self):
         parts = []
@@ -65,8 +66,20 @@ class DataBinding:
             parts.append(f"Uploaded tables: {', '.join(sorted(self.frames))}")
         return "; ".join(parts) or "none"
 
-    def _read_csv_bytes(self, data: bytes):
-        return pd.read_csv(io.BytesIO(data), dtype=str, keep_default_na=False)
+    def _read_csv_bytes(self, data: bytes, name: str = ""):
+        key = ("csv", name, len(data))
+        if key not in self._cache:
+            self._cache[key] = pd.read_csv(io.BytesIO(data), dtype=str, keep_default_na=False)
+        return self._cache[key].copy()
+
+    def _read_excel_sheet(self, data: bytes, name: str, sheet: str):
+        key = ("xlsx", name, len(data))
+        if key not in self._cache:      # one parse of the workbook for all of its sheets
+            self._cache[key] = pd.read_excel(io.BytesIO(data), sheet_name=None, dtype=str)
+        sheets = self._cache[key]
+        if sheet not in sheets:
+            raise ValueError(f"Worksheet '{sheet}' not found in {os.path.basename(name)}")
+        return sheets[sheet].copy()
 
     def physical(self, rel, conn, params: dict) -> pd.DataFrame:
         """Raw physical rows (remote column names) for a Tableau relation."""
@@ -87,12 +100,12 @@ class DataBinding:
             fn = (conn.filename or "").replace("\\", "/")
             for name, data in self.packaged.items():
                 if name.replace("\\", "/").endswith(fn) or os.path.basename(name) == os.path.basename(fn):
-                    return self._read_csv_bytes(data)
+                    return self._read_csv_bytes(data, name)
         if conn is not None and conn.cls == "excel-direct":
             fn = os.path.basename(conn.filename or "")
             for name, data in self.packaged.items():
                 if os.path.basename(name) == fn:
-                    return pd.read_excel(io.BytesIO(data), sheet_name=table.rstrip("$"), dtype=str)
+                    return self._read_excel_sheet(data, name, table.rstrip("$"))
         if self.csv_dir:
             for cand in (table, table.replace("#", "."), rel.name):
                 for c in (cand, cand + ".csv"):
@@ -115,14 +128,40 @@ def _substitute(sql: str, params: dict) -> str:
     return SQL_PARAM_RE.sub(repl, sql)
 
 
-def _coerce(series: pd.Series, datatype: str) -> pd.Series:
+# decimal separator by language for text files written with grouped numbers ("74,814" in en_US)
+_COMMA_DECIMAL = {"de", "es", "it", "pt", "nl", "da", "fr", "id", "tr", "ru", "pl", "sv", "nb", "fi", "cs"}
+
+
+def _locale_numbers(s: pd.Series, locale: str) -> pd.Series:
+    lang = locale.replace("-", "_").split("_")[0].lower()
+    def clean(x):
+        if x is None or (isinstance(x, float) and x != x):
+            return None
+        if not isinstance(x, str):
+            return x                                   # already a number
+        x = x.strip()
+        if lang in _COMMA_DECIMAL:
+            return x.replace("\u00a0", "").replace("\u202f", "").replace(" ", "").replace(".", "").replace(",", ".")
+        return x.replace(",", "")
+    return pd.to_numeric(s.map(clean), errors="coerce")
+
+
+def _coerce(series: pd.Series, datatype: str, locale: str | None = None) -> pd.Series:
     s = series.replace({"": None})
     if datatype in ("date", "datetime", "dateTime"):
-        return pd.to_datetime(s, errors="coerce")
+        fast = pd.to_datetime(s, errors="coerce", format="ISO8601")
+        if fast.isna().sum() == s.isna().sum():
+            return fast
+        return pd.to_datetime(s, errors="coerce")       # mixed / local formats: parse value by value
     if datatype in ("real", "double"):
-        return pd.to_numeric(s, errors="coerce").astype(float)
+        v = pd.to_numeric(s, errors="coerce")
+        if locale and v.isna().sum() > s.isna().sum():
+            v = _locale_numbers(s, locale)
+        return v.astype(float)
     if datatype in ("integer", "int64"):
         v = pd.to_numeric(s, errors="coerce")
+        if locale and v.isna().sum() > s.isna().sum():
+            v = _locale_numbers(s, locale)
         return v.astype(object).where(v.notna(), None).map(lambda x: int(x) if x is not None else None)
     if datatype == "boolean":
         return s.map(lambda x: None if x is None else str(x).lower() in ("true", "1"))
@@ -149,7 +188,7 @@ def _table_frames(wb: Workbook, ds: Datasource, binding: DataBinding) -> dict:
                 continue
             src = col.remote_name or cname
             if src in raw.columns:
-                cols[cname] = _coerce(raw[src], col.datatype)
+                cols[cname] = _coerce(raw[src], col.datatype, lt.relation.locale)
             else:
                 cols[cname] = pd.Series([None] * len(raw), dtype=object)
         frame = pd.DataFrame(cols)
@@ -220,7 +259,7 @@ def model_tables(res: ConversionResult, binding: DataBinding) -> dict:
                 parts = []
                 for leaf in t.join_plan["leaves"]:
                     raw = binding.physical(leaf["relation"], leaf["conn"], params)
-                    parts.append(_shape(raw, leaf["columns"]))
+                    parts.append(_shape(raw, leaf["columns"], getattr(leaf["relation"], "locale", None)))
                 df = parts[0]
                 names = [l["name"] for l in t.join_plan["leaves"]]
                 for j in t.join_plan["joins"]:
@@ -229,7 +268,7 @@ def model_tables(res: ConversionResult, binding: DataBinding) -> dict:
                     df = df.merge(right, how=how, left_on=j["left_column"], right_on=j["right_column"])
             else:
                 raw = binding.physical(t.source_relation, t.source_conn, params)
-                df = _shape(raw, t.source_spec or [])
+                df = _shape(raw, t.source_spec or [], getattr(t.source_relation, "locale", None))
             for c in t.columns:
                 if c.expression is None and c.datatype == "dateTime" and c.name in df.columns:
                     date_values += [v for v in df[c.name].dropna().tolist()]
@@ -248,11 +287,11 @@ def model_tables(res: ConversionResult, binding: DataBinding) -> dict:
     return out
 
 
-def _shape(raw: pd.DataFrame, spec) -> pd.DataFrame:
+def _shape(raw: pd.DataFrame, spec, locale=None) -> pd.DataFrame:
     cols = {}
     for src, target, dt in spec:
         if src in raw.columns:
-            cols[target] = _coerce(raw[src], dt)
+            cols[target] = _coerce(raw[src], dt, locale)
         else:
             cols[target] = pd.Series([None] * len(raw), dtype=object)
     return pd.DataFrame(cols)
@@ -384,7 +423,7 @@ class Validator(GateChecks):
     def metadata_parity(self):
         res, wb = self.res, self.wb
         calcs = sum(len(d.calculations) for d in wb.datasources)
-        mapped = [m for m in res.calc_mappings if m.kind not in ("base-measure", "date-part", "parameter")
+        mapped = [m for m in res.calc_mappings if m.kind not in ("base-measure", "date-part", "parameter", "blend")
                   and "(compute using " not in m.tableau_name]          # per-addressing variants
         ok = [m for m in mapped if m.status in ("Converted", "Converted with notes")]
         self.add("L1 Metadata", "Calculated fields converted", "PASS" if len(ok) == calcs else
@@ -591,9 +630,14 @@ class Validator(GateChecks):
     def visual_check(self, ws, label=None, tab_ws=None, extra_pbi=(), param_override=None, layer="L3 Visual",
                      param_filters=()):
         eng = None
-        for dsn in ws.datasources:
+        prim = self.res.blends.get(ws.name)
+        for dsn in ([prim] if prim else []) + list(ws.datasources):
             if dsn in self.tab_engines:
                 eng = self.tab_engines[dsn]
+                break
+        if eng is not None:     # data blend: the other sources of the sheet are secondaries
+            eng.blend_engines = {d: self.tab_engines[d] for d in ws.datasources
+                                 if d in self.tab_engines and self.tab_engines[d] is not eng}
         name = label or f"Worksheet '{ws.name}'"
         if eng is None:
             self.add(layer, name, "SKIP", "Data source not loaded")
@@ -663,6 +707,12 @@ class Validator(GateChecks):
             if not users:
                 continue
             ptab = self.res.model.table(p.caption)
+            if ptab is not None and ptab.param_values is not None and \
+                    _norm(alt) not in {_norm(x) for x in ptab.param_values}:
+                self.add("L4 Scenario", f"Parameter '{p.caption}' = {alt}", "SKIP",
+                         f"Power BI parameter '{p.caption}' only offers {len(ptab.param_values)} value(s): the Tableau "
+                         f"range is open-ended, so {alt} cannot be selected. Set the bounds and re-run.")
+                continue
             pf = [ColF(f"{ptab.name}[{ptab.columns[0].name}]", frozenset([_norm(alt)]))] if ptab else []
             static_cols = [m.tableau_name for m in self.res.calc_mappings
                            if m.kind == "column" and any("uses parameter" in w and p.caption in w for w in m.warnings)]

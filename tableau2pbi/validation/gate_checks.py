@@ -26,9 +26,13 @@ WINDOW_DAX = re.compile(r"\b(WINDOW|OFFSET|ROWNUMBER|RANKX|ALLSELECTED)\s*\(")
 class GateChecks:
     # ------------------------------------------------------------ helpers --
     def _engine_for(self, ws):
-        for dsn in ws.datasources:
+        prim = self.res.blends.get(ws.name)
+        for dsn in ([prim] if prim else []) + list(ws.datasources):
             if dsn in self.tab_engines:
-                return self.tab_engines[dsn], self.wb.datasource(dsn)
+                eng = self.tab_engines[dsn]
+                eng.blend_engines = {d: self.tab_engines[d] for d in ws.datasources
+                                     if d in self.tab_engines and d != dsn}
+                return eng, self.wb.datasource(dsn)
         return None, None
 
     def _fact(self, ds):
@@ -47,7 +51,7 @@ class GateChecks:
             if eng is None:
                 continue
             for r in ws.rows + ws.cols + [x for v in ws.encodings.values() for x in v]:
-                if not eng.is_measure(r):
+                if not eng.is_measure(r) or r.datasource != ds.name:     # blended fields: see the sheet check
                     continue
                 m = self.res.field_map.get((ws.name, r.key))
                 if not isinstance(m, str) or m in seen:
@@ -124,8 +128,10 @@ class GateChecks:
             self.add("KPI register", "KPI regression register", "SKIP", "No aggregate KPIs found")
             return
         from .runner import pill_label
-        ds0 = self._engine_for(kpis[0][0])[1]
-        eng0 = self._engine_for(kpis[0][0])[0]
+        from collections import Counter
+        main = Counter(self._engine_for(ws)[1].name for ws, _, _ in kpis).most_common(1)[0][0]
+        ws0 = next(ws for ws, _, _ in kpis if self._engine_for(ws)[1].name == main)
+        eng0, ds0 = self._engine_for(ws0)
         scenarios = [("All data", [], [], {}, [])]
         targets = self._col_targets(ds0)
         for cname, vals in self.canonical_dimensions(ds0, eng0):
@@ -146,6 +152,9 @@ class GateChecks:
             if alt is None:
                 continue
             ptab = self.res.model.table(p.caption)
+            if ptab is not None and ptab.param_values is not None and \
+                    _norm(alt) not in {_norm(x) for x in ptab.param_values}:
+                continue        # Power BI cannot select this value (open-ended Tableau range)
             static = [m.tableau_name for m in self.res.calc_mappings
                       if m.kind == "column" and any("uses parameter" in w and p.caption in w for w in m.warnings)]
             scenarios.append((f"Parameter {p.caption} = {alt}", [],
@@ -154,7 +163,11 @@ class GateChecks:
         for name, tf, pf, params, static in scenarios:
             rows, worst = [], "PASS"
             for ws, ref, m in kpis:
-                eng, _ = self._engine_for(ws)
+                eng, kds = self._engine_for(ws)
+                if tf and (kds is not ds0 or ws.name in self.res.blends):
+                    # dimension scenarios filter the main data source only; a blended KPI is compared
+                    # unfiltered and on its own sheet (blend links depend on the fields in the view)
+                    continue
                 try:
                     tv = self._kpi_value(eng, ws, ref, tf, params)
                     pv = self._pbi_value(self.dax, m, pf)
@@ -214,14 +227,22 @@ class GateChecks:
             page = pages.get(db.name)
             slicers = [v for v in (page.visuals if page else []) if v.visual_type == "slicer"]
             want = [z for z in db.zones if z.type in ("filter", "paramctrl")]
-            ok = len(slicers) >= len(want)
+            mf = [m for m in getattr(page, "measure_filters", []) if m.get("measure")]
+            # a measure quick filter counts when every sheet that has it carries a visual-level filter
+            done = sum(1 for m in mf if all(any(f.kind == "measure-range" for f in res.worksheet_visuals[s].filters)
+                                             for s in m["sheets"] if s in res.worksheet_visuals))
+            ok = len(slicers) + done >= len(want)
             bad += 0 if ok else 1
             rows.append({"dashboard": db.name, "quick_filters_and_parameter_controls": len(want),
-                         "slicers": len(slicers), "status": "PASS" if ok else "FAIL"})
+                         "slicers": len(slicers), "measure_filters_as_visual_filters": done,
+                         "status": "PASS" if ok else "FAIL"})
         if rows:
             self.add("Interactions", "Quick filters and parameter controls -> slicers", "FAIL" if bad else "PASS",
-                     f"{sum(r['slicers'] for r in rows)} slicers for {sum(r['quick_filters_and_parameter_controls'] for r in rows)} "
-                     f"dashboard controls", {"columns": rows})
+                     f"{sum(r['slicers'] for r in rows)} slicers"
+                     + (f" + {sum(r['measure_filters_as_visual_filters'] for r in rows)} measure filters (visual level)"
+                        if any(r['measure_filters_as_visual_filters'] for r in rows) else "")
+                     + f" for {sum(r['quick_filters_and_parameter_controls'] for r in rows)} dashboard controls",
+                     {"columns": rows})
         acts = []
         for a in self.wb.actions:
             auto = a.type in ("filter", "highlight")

@@ -58,6 +58,8 @@ ENTRIES = [
     ("Aggregation", "PERCENTILE([Sales], 0.9)", ""),
     ("Aggregation", "SUM([Sales] * (1 - [Discount]))", "Aggregate of an expression -> iterator (SUMX) with row context."),
     ("Aggregation", "SUM([Profit]) / SUM([Sales])", "Division -> DIVIDE (Tableau returns NULL on divide by zero)."),
+    ("Aggregation", "TABLEROWS('Orders')", "Record count of a logical table (pill [Orders (Count)], i.e. "
+     "[__tableau_internal_object_id__].[cnt:Orders_<id>]) -> COUNTROWS of its Power BI table."),
     ("Logical", "IF [Profit] > 0 THEN 'Profit' ELSEIF [Profit] = 0 THEN 'Even' ELSE 'Loss' END", "ELSEIF chains -> SWITCH(TRUE(), ...)."),
     ("Logical", "IIF([Sales] > 1000, 'Large', 'Small')", ""),
     ("Logical", "CASE [Region] WHEN 'East' THEN 1 WHEN 'West' THEN 2 ELSE 0 END", ""),
@@ -120,6 +122,9 @@ ENTRIES = [
     ("Table calc", "SIZE()", ""),
     ("Table calc", "RANK_PERCENTILE(SUM([Sales]))", ""),
     ("Parameter", "SUM([Sales]) * [Parameters].[Growth Rate]", "Parameter -> disconnected table + slicer + SELECTEDVALUE measure."),
+    ("Parameter", "SUM([Sales] * [Parameters].[Growth Rate])", "A row-level calculation that reads a parameter is a "
+     "calculated column (computed at refresh) but is inlined in an iterator (SUMX) wherever it is aggregated, so the "
+     "measure follows the parameter slicer."),
     ("Security", "USERNAME()", "Use in row-level security roles (USERPRINCIPALNAME)."),
 ]
 
@@ -132,12 +137,26 @@ STRUCTURAL = [
     ("Data model", "Hierarchy (drill path)", "TMDL hierarchy on the table."),
     ("Data model", "Folders / descriptions / default formats", "displayFolder / description / formatString."),
     ("Data model", "Date fields", "Date-part columns per pill (Year, Quarter, Month start ...) + a marked Date table (CALENDARAUTO)."),
+    ("Data model", "Data blending (secondary source)", "Aggregates of the secondary source become CALCULATE(measure, "
+     "TREATAS(VALUES(primary linking column), secondary column), ...): a virtual relationship on the linking fields "
+     "(same-named fields in the blended sheets' views; date parts get matching columns on the secondary table). "
+     "Flagged for review: Tableau links a field only while it is in the view."),
+    ("Data model", "Same field name in two sources", "Each source gets its own base measure ('Sum of Sales (Targets)')."),
+    ("Data model", "Text file locale", "CSV numbers and dates read with the file's locale (\"1,234.50\" in en_US); "
+     "Table.TransformColumnTypes gets the culture."),
+    ("Calculations", "Quick table calculation (pill)", "Percent of total, rank, running total, difference, percent "
+     "difference and percentile pills are rewritten as the Tableau formula they stand for, then translated."),
+    ("Calculations", "Table calc with a single-cell partition", "Table (across) with no column dimension, or (down) "
+     "with no row dimension: TOTAL(x) = x, RANK = 1, LOOKUP(x, -1) = BLANK."),
     ("Calculations", "Group", "SWITCH(TRUE(), col IN {...}, label, ...) calculated column."),
     ("Calculations", "Bin", "FLOOR(col, size) calculated column."),
     ("Calculations", "Set (members)", "col IN {...} boolean calculated column."),
     ("Calculations", "Set (Top N)", "RANKX(ALL(dim), CALCULATE(measure)) <= N calculated column."),
     ("Parameters", "Range parameter", "GENERATESERIES table (what-if parameter) + value measure."),
     ("Parameters", "List parameter", "Table constructor + single-select slicer."),
+    ("Parameters", "Range parameter without a minimum or maximum", "Single-value table (Power BI needs bounds); flagged."),
+    ("Parameters", "Parameter on a shelf (e.g. Detail for a reference line)", "Not part of the grain; its value measure "
+     "is added to the tooltips."),
     ("Filters", "Categorical (include / exclude)", "Visual-level Basic filter (In / Not In)."),
     ("Filters", "Quantitative on dimension", "Advanced filter (>=, <=)."),
     ("Filters", "Quantitative on measure", "Visual-level measure filter (applied after aggregation, like Tableau)."),
@@ -147,6 +166,10 @@ STRUCTURAL = [
     ("Dashboards", "Dashboard", "Report page (zones scaled to 1280x720)."),
     ("Dashboards", "Worksheet zone", "Visual mapped from the mark type and shelves."),
     ("Dashboards", "Quick filter / parameter control", "Slicer."),
+    ("Dashboards", "Quick filter on a measure", "Visual-level measure filter on the sheets that have it (slicers filter "
+     "columns only)."),
+    ("Dashboards", "Filter action helper group (Action (...))", "Not a set: an unclicked filter action filters nothing; "
+     "converted as a cross-filter interaction."),
     ("Dashboards", "Text / title", "Text box."),
     ("Dashboards", "Filter / highlight action", "Cross-filter / cross-highlight interactions."),
     ("Dashboards", "URL / go-to-sheet / parameter action", "Button, drillthrough or slicer (manual step)."),
@@ -156,7 +179,12 @@ STRUCTURAL = [
     ("Visuals", "Text table / crosstab", "tableEx / pivotTable (matrix)."),
     ("Visuals", "Pie", "pieChart."),
     ("Visuals", "Scatter (measure x measure)", "scatterChart."),
-    ("Visuals", "Map / filled map", "map / filledMap."),
+    ("Visuals", "Map / filled map", "map / filledMap. Latitude / Longitude (generated) are geocoded by Tableau and are "
+     "not part of the grain."),
+    ("Visuals", "Dot plot (circle per detail value on a categorical axis)", "Matrix at the same grain (no native "
+     "visual); flagged for redesign."),
+    ("Visuals", "Dimensions on both shelves (panes)", "Small multiples (one field; more are flagged)."),
+    ("Visuals", "Forecast", "Actual values converted; Power BI forecast in the Analytics pane (its own model)."),
     ("Visuals", "Highlight table / heat map", "Matrix with conditional formatting."),
     ("Visuals", "KPI (measures only)", "card / multiRowCard."),
 ]

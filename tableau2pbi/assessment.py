@@ -179,9 +179,13 @@ def assess_items(res: ConversionResult) -> list:
         if nm not in roles:
             add("Security (RLS)", nm, "Partial", f"user function used as a {f.get('applied_as', 'calculation')}",
                 "Confirm the RLS design (converted as a measure, not a role)")
-    for u in wb.unknown_nodes:
-        add("Unknown XML nodes", str(u.get("path") or u.get("tag")), "Partial",
-            "XML node the parser does not model (preserved)", "Check whether it affects the report")
+    by_tag: dict = {}
+    for u in wb.unknown_nodes:                  # one review item per kind of node, not per occurrence
+        by_tag.setdefault(u.get("tag") or "?", []).append(u.get("path") or "")
+    for tag, paths in sorted(by_tag.items()):
+        add("Unknown XML nodes", f"<{tag}> x{len(paths)}", "Partial",
+            f"XML node the parser does not model (preserved), e.g. {paths[0]}",
+            "Check whether it affects the report")
     return items
 
 

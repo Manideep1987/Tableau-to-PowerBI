@@ -95,6 +95,7 @@ class TableauEngine:
         self.root = hub_table(ds)
         self.row_ids = {c[len("__row__"):]: self.cols[c] for c in self.cols if c.startswith("__row__")}
         self.col_table = {name: col.table for name, col in ds.columns.items()}
+        self.blend_engines: dict = {}     # secondary data source name -> its engine (data blending)
 
     # ---------------------------------------------------------- lookup --
     def _calc_ast(self, name):
@@ -112,6 +113,8 @@ class TableauEngine:
             if col.caption == name and cname in self.cols:
                 return self.cols[cname]
         cf = self.calcs.get(name)
+        if cf is None and name in self.params:      # a parameter pill: one constant value per row
+            return [self.params[name]] * self.n
         if cf is None:
             raise TableauEvalError(f"Unknown field [{name}]")
         key = ("calc", cf.internal_name, self._ctx_key())
@@ -505,8 +508,18 @@ class TableauEngine:
     # ------------------------------------------------------ aggregates --
     def agg(self, node: Node, idx: np.ndarray, view=None):
         """Evaluate an aggregate expression over the records ``idx``."""
+        if isinstance(node, Func) and node.name == "TABLEROWS":
+            # record count of one logical table: each of its rows once, however the records are joined
+            ids = self.row_ids.get(node.args[0].value if isinstance(node.args[0], Str) else None)
+            if ids is None:
+                return len(idx)
+            return len({ids[i] for i in idx if ids[i] is not None and ids[i] == ids[i]})
         if isinstance(node, Func) and node.name in AGGREGATES and not is_scalar_minmax(node):
             arg = node.args[0]
+            if isinstance(arg, Field) and arg.datasource and not arg.is_parameter and \
+                    arg.datasource != self.ds.name:
+                sec, sidx = self._blend_rows(arg.datasource, view)
+                return sec.agg(Func(node.name, [Field(arg.name)] + list(node.args[1:])), sidx, None)
             lod = arg if isinstance(arg, LOD) else (
                 self._calc_ast(arg.name) if isinstance(arg, Field) and not arg.is_parameter else None)
             if (isinstance(lod, LOD) and lod.kind in ("INCLUDE", "EXCLUDE") and view is not None
@@ -655,7 +668,40 @@ class TableauEngine:
     def visible_records(self) -> int:
         return int(self.datasource_mask().sum())
 
+    def _blend_rows(self, ds_name, view):
+        """Data blending: the records of a secondary source that match the current mark on the
+        linking fields (primary dimensions in the view that the secondary also has, by name)."""
+        sec = self.blend_engines.get(ds_name)
+        if sec is None:
+            raise TableauEvalError(f"Blended data source {ds_name} is not loaded")
+        if view is None or view.current is None:
+            raise TableauEvalError("A blended field needs a view")
+        key = ("blend", ds_name)
+        if key not in view._cache:
+            links = []
+            for i, d in enumerate(view.dims):
+                if d.datasource not in (None, "", self.ds.name):
+                    continue
+                col = self.ds.columns.get(d.field)
+                cap = col.caption if col is not None and col.caption else d.field
+                sf = next((n for n, c in sec.ds.columns.items() if n == d.field or (c.caption or n) == cap), None)
+                if sf is not None:
+                    links.append((i, FieldRef(sec.ds.name, sf, d.derivation, d.pill_type)))
+            vecs = [sec.dim_vector(r) for _, r in links]
+            mask = sec.datasource_mask()
+            groups = {}
+            for j in range(sec.n):
+                if mask[j]:
+                    groups.setdefault(tuple(_mnorm(v[j]) for v in vecs), []).append(j)
+            view._cache[key] = ([i for i, _ in links], {k: np.array(v, dtype=int) for k, v in groups.items()})
+        pos, groups = view._cache[key]
+        k = tuple(_mnorm(view.current[i]) for i in pos)
+        return sec, groups.get(k, np.array([], dtype=int))
+
     def measure_value(self, ref: FieldRef, idx, view):
+        if ref.datasource and ref.datasource != self.ds.name and ref.datasource in self.blend_engines:
+            sec, sidx = self._blend_rows(ref.datasource, view)
+            return sec.measure_value(ref, sidx, None)
         if ref.derivation in ("usr", "none") or (ref.derivation not in AGG_OF and self.is_agg_calc(ref.field)):
             ast = self._calc_ast(ref.field)
             if ast is None:

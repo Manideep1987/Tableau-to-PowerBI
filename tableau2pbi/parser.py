@@ -21,6 +21,7 @@ from .model import (Action, Column, CalculatedField, Connection, Dashboard, Dash
                     Datasource, FieldRef, Filter, Hierarchy, LogicalTable, Parameter,
                     Relation, Relationship, Workbook, Worksheet)
 
+
 class UnsafeWorkbookError(ValueError):
     """Raised for packages or XML that violate the safety limits."""
 
@@ -49,7 +50,39 @@ min max _.fcp.ObjectModelEncapsulateLegacy.false...relation""".split())
 PRESENTATION = {"style", "formatted-text", "thumbnails", "windows", "preferences", "devicelayouts", "layout-options",
                 "zone-style", "document-format-change-manifest", "map-options", "mapsources", "annotations"}
 
-FIELD_REF_RE = re.compile(r"\[((?:[^\]]|\]\])+)\]\.\[((?:[^\]]|\]\])+)\]")
+# [ds].[field], or [ds].[__tableau_internal_object_id__].[cnt:Table_<id>:qk] for a table's record count
+FIELD_REF_RE = re.compile(r"\[((?:[^\]]|\]\])+)\]\.(?:\[__tableau_internal_object_id__\]\.)?\[((?:[^\]]|\]\])+)\]")
+TABLE_OBJECT_RE = re.compile(r"^(.*)_[0-9A-F]{32}$")
+# Tableau quick table calculations, rewritten as the formula Tableau itself shows when the
+# calculation is edited ("X" is the aggregate the quick calculation is applied to)
+QUICK_CALC_LABEL = {"PctTotal": "% of Total", "Rank": "Rank of", "CumTotal": "Running Total of",
+                    "RunningTotal": "Running Total of", "Difference": "Difference in",
+                    "PctDiff": "% Difference in", "PctRank": "Percentile of"}
+FORECAST_DERIVATIONS = {"fVal", "fLow", "fHigh", "fQual", "fEst"}
+INNER_AGG = {"sum": "SUM", "avg": "AVG", "cnt": "COUNT", "count": "COUNT", "ctd": "COUNTD", "cntd": "COUNTD",
+             "min": "MIN", "max": "MAX", "med": "MEDIAN", "attr": "ATTR", "stdev": "STDEV", "var": "VAR"}
+
+
+def quick_calc_formula(qtype: str, x: str, tc: dict) -> Optional[str]:
+    if qtype == "PctTotal":
+        return f"{x} / TOTAL({x})"
+    if qtype == "Rank":
+        opts = [o.strip() for o in (tc.get("rank_options") or "Competition,Descending").split(",")]
+        fn = {"Competition": "RANK", "Modified": "RANK_MODIFIED", "Dense": "RANK_DENSE",
+              "Unique": "RANK_UNIQUE"}.get(opts[0], "RANK")
+        return f"{fn}({x}, '{'asc' if 'Ascending' in opts else 'desc'}')"
+    if qtype in ("CumTotal", "RunningTotal"):
+        agg = (tc.get("aggregation") or "Sum").upper()
+        fn = {"SUM": "RUNNING_SUM", "AVG": "RUNNING_AVG", "AVERAGE": "RUNNING_AVG", "MIN": "RUNNING_MIN",
+              "MAX": "RUNNING_MAX"}.get(agg)
+        return f"{fn}({x})" if fn else None
+    if qtype == "Difference":
+        return f"ZN({x}) - LOOKUP(ZN({x}), -1)"
+    if qtype == "PctDiff":
+        return f"(ZN({x}) - LOOKUP(ZN({x}), -1)) / ABS(LOOKUP(ZN({x}), -1))"
+    if qtype == "PctRank":
+        return f"RANK_PERCENTILE({x})"
+    return None
 
 
 # ---------------------------------------------------------------- helpers --
@@ -354,6 +387,7 @@ class TableauReader:
                     self._read_legacy_relation(rel_el, ds)
 
             # metadata records -> physical columns
+            obj_ids = {}
             for rec in _iter(conn_el, "metadata-record"):
                 if rec.get("class") != "column":
                     continue
@@ -370,7 +404,18 @@ class TableauReader:
                 col.role = "measure" if dt in ("integer", "real") and agg not in (None, "Count", "Year") \
                     and not local.lower().endswith("id") else "dimension"
                 col.type = "quantitative" if col.role == "measure" else "nominal"
+                obj_ids[local] = strip_brackets(_text(rec, "object-id") or "")
                 ds.columns[local] = col
+            # parent-name names the physical relation; the logical table is the object caption
+            names = {t.name for t in ds.tables if t.relation is not None and t.relation.type == "table"}
+            by_rel = {t.relation.name: t.name for t in ds.tables if t.relation is not None}
+            for local, oid in obj_ids.items():
+                col = ds.columns[local]
+                if col.table in names:
+                    continue
+                target = ds.object_tables.get(oid) or by_rel.get(col.table)
+                if target in names:
+                    col.table = target
             if any(True for _ in _iter(ds_el, "extract")):
                 ex = next(_iter(ds_el, "extract"))
                 ds.is_extract = ex.get("enabled", "true") == "true"
@@ -433,6 +478,9 @@ class TableauReader:
                        table=el.get("table"))
         if rtype == "text":
             rel.sql = html.unescape("".join(el.itertext())).strip()
+        cols = _child(el, "columns")
+        if cols is not None and cols.get("locale"):
+            rel.locale = cols.get("locale")
         return rel
 
     def _read_object_graph(self, graph, ds: Datasource):
@@ -451,6 +499,7 @@ class TableauReader:
                 # a logical table built from a physical join: keep join tree
                 rel = self._legacy_tree(rel_el)
             ds.tables.append(LogicalTable(caption, rel))
+        ds.object_tables = dict(id_to_name)
         rels = next(_iter(graph, "relationships"), None)
         for r in (_children(rels, "relationship") if rels is not None else []):
             first = _child(r, "first-end-point")
@@ -503,6 +552,8 @@ class TableauReader:
         name = strip_brackets(col_el.get("name"))
         if not name or col_el.get("datatype") == "table" or name.startswith("__tableau_internal_object_id__"):
             return
+        if name in (":Measure Names", ":Measure Values") and _child(col_el, "calculation") is None:
+            return          # Tableau pseudo-fields, not data
         calc = _child(col_el, "calculation")
         desc = None
         d = _child(col_el, "desc")
@@ -558,6 +609,12 @@ class TableauReader:
         name = strip_brackets(grp.get("name"))
         caption = grp.get("caption") or name
         gf = _child(grp, "groupfilter")
+        if _attr(grp, "auto-column") == "sheet_link":
+            # created by Tableau for a dashboard filter action ("selected fields"), not by the author;
+            # Power BI cross-filtering does the same job, so it is not converted as a set
+            ds.action_groups[name] = [strip_brackets(g.get("level")) for g in (gf.iter() if gf is not None else [])
+                                      if _local(g.tag) == "groupfilter" and g.get("level")]
+            return
         cf = CalculatedField(internal_name=name, caption=caption, formula="", datatype="boolean",
                              role="dimension", type="nominal", kind="set", xml_path=self._path(grp))
         if gf is None:
@@ -612,20 +669,26 @@ class TableauReader:
                         cf = dsx.calculations.get(nm)
                         if cf is not None:
                             cf.extra["adhoc"] = ws.name
-                            n_adhoc = sum(1 for c in dsx.calculations.values() if c.extra.get("adhoc"))
+                            n_adhoc = sum(1 for c in dsx.calculations.values()
+                                          if c.extra.get("adhoc") and not c.extra.get("generated"))
                             cf.caption = f"Ad-hoc {n_adhoc} ({ws.name})"
                 for ci in _children(dep, "column-instance"):
                     tc = _child(ci, "table-calc")
                     if tc is not None:
                         order_fields = [strip_brackets(o.get("field")) for o in _children(tc, "order")]
+                        if tc.get("ordering-field"):            # Compute using a specific dimension
+                            order_fields.append(strip_brackets(tc.get("ordering-field")))
                         inst = strip_brackets(ci.get("name"))
                         if re.search(r":\d+$", inst) and inst.count(":") >= 3:
                             inst = inst.rsplit(":", 1)[0]          # [usr:Calc:qk:1] -> usr:Calc:qk
                         tc_by_instance[(dep.get("datasource"), inst)] = {
                             "ordering_type": tc.get("ordering-type", "Rows"),
-                            "ordering_fields": order_fields, "type": tc.get("type")}
+                            "ordering_fields": order_fields, "type": tc.get("type"),
+                            "rank_options": tc.get("rank-options"), "aggregation": tc.get("aggregation")}
             for f in _children(view, "filter"):
                 flt = self._read_filter(f, None)
+                if flt and self._unset_action_filter(f, flt, wb):
+                    continue
                 if flt:
                     ws.filters.append(flt)
             sort_tags = ("sort", "computed-sort", "natural-sort", "manual-sort", "shelf-sort-v2")
@@ -663,12 +726,127 @@ class TableauReader:
             tc = tc_by_instance.get((ref.datasource, f"{ref.derivation}:{ref.field}:{ref.pill_type}"))
             if tc and not ref.table_calc:
                 ref.table_calc = tc
+        self._rewrite_special_refs(ws, wb)
         title = None
         for t in _iter(ws_el, "title"):
             title = " ".join(x.strip() for x in t.itertext() if x.strip())
             break
         ws.title = title
         return ws
+
+    # ------------------------------------------- table counts / quick calcs --
+    @staticmethod
+    def _table_of_object(ds, oid: str) -> Optional[str]:
+        if oid in ds.object_tables:
+            return ds.object_tables[oid]
+        m = TABLE_OBJECT_RE.match(oid or "")
+        if not m:
+            return None
+        if any(t.name == m.group(1) for t in ds.tables):
+            return m.group(1)
+        return ds.tables[0].name if len(ds.tables) == 1 else None
+
+    def _synth_calc(self, ds, internal, caption, formula, ws_name, **extra):
+        if internal not in ds.calculations:
+            taken = {c.caption for c in ds.calculations.values()} | {c.caption for c in ds.columns.values() if c.caption}
+            cap, n = caption, 2
+            while cap in taken:
+                cap, n = f"{caption} ({n})", n + 1
+            ds.calculations[internal] = CalculatedField(internal_name=internal, caption=cap, formula=formula,
+                                                        datatype="real", role="measure", type="quantitative",
+                                                        extra={"adhoc": ws_name, "generated": True, **extra})
+        return ds.calculations[internal]
+
+    def _inner_aggregate(self, ds, der, field, ws_name):
+        """Aggregate a quick table calculation is applied to, as Tableau formula text + caption."""
+        if der in ("cnt", "count"):
+            t = self._table_of_object(ds, field)
+            if t is not None:
+                return self._table_count(ds, field, t, ws_name)
+        fname = field.replace("]", "]]")
+        cap = (ds.columns[field].caption if field in ds.columns and ds.columns[field].caption else
+               ds.calculations[field].caption if field in ds.calculations else field)
+        if der == "usr":
+            return f"[{fname}]", cap
+        fn = INNER_AGG.get(der)
+        if fn is None:
+            return None, None
+        return f"{fn}([{fname}])", f"{dict(SUM='Sum', AVG='Avg', COUNT='Count', COUNTD='Count Distinct', MIN='Min', MAX='Max', MEDIAN='Median', ATTR='Attr', STDEV='Std dev', VAR='Variance')[fn]} of {cap}"
+
+    def _table_count(self, ds, oid, table, ws_name):
+        cf = self._synth_calc(ds, f"{table} (Count)", f"{table} (Count)", f"TABLEROWS('{table}')", ws_name,
+                              table_count=table)
+        cf.datatype = "integer"
+        return f"[{cf.internal_name}]", cf.caption
+
+    def _rewrite_special_refs(self, ws: Worksheet, wb: Workbook):
+        """'Orders (Count)' pills and quick table calculations ([pcto:sum:Sales:qk], [rank:cnt:...]) become
+        generated calculations, so both validation engines and the DAX rules see ordinary formulas."""
+        refs = list(ws.rows) + list(ws.cols) + [r for v in ws.encodings.values() for r in v] + list(ws.measure_values)
+        refs += [f.field for f in ws.filters]
+        refs += [s[k] for s in ws.sorts for k in ("field", "using") if s.get(k) is not None]
+        for ref in refs:
+            ds = wb.datasource(ref.datasource)
+            if ds is None or ref.derivation in ("special", "none", "usr"):
+                continue
+            if ref.derivation in INNER_AGG and ref.derivation in ("cnt", "count"):
+                t = self._table_of_object(ds, ref.field)
+                if t is not None:
+                    _, _ = self._table_count(ds, ref.field, t, ws.name)
+                    ref.derivation, ref.field = "usr", f"{t} (Count)"
+                continue
+            if ref.derivation in INNER_AGG or ":" not in ref.field:
+                continue
+            inner_der, inner_field = ref.field.split(":", 1)
+            if ref.derivation in FORECAST_DERIVATIONS:
+                # Tableau forecast: keep the actual measure; the forecast model is Power BI's own
+                ws.forecast = True
+                ref.derivation, ref.field = inner_der, inner_field
+                continue
+            tc = ref.table_calc or {}
+            qtype = tc.get("type")
+            x, cap = self._inner_aggregate(ds, inner_der, inner_field, ws.name)
+            formula = quick_calc_formula(qtype, x, tc) if x and qtype else None
+            if formula is None:
+                wb.warnings.append(f"Worksheet '{ws.name}': quick table calculation '{ref.derivation}' "
+                                   f"({qtype or 'unknown type'}) on {ref.field} is not supported")
+                continue
+            opts = (tc.get("rank_options") or tc.get("aggregation") or "").replace(",", " ")
+            internal = " ".join(x for x in ("Quick", qtype, opts, inner_der, inner_field) if x)
+            internal = internal.replace(":", " ").replace("]", "").replace("[", "")
+            self._synth_calc(ds, internal, f"{QUICK_CALC_LABEL.get(qtype, qtype)} {cap}", formula, ws.name,
+                             quick=qtype)
+            ref.derivation, ref.field = "usr", internal
+        pds = {d.name for d in wb.datasources if d.name == "Parameters" or d.caption == "Parameters"}
+        pds.add("Parameters")
+        is_param = lambda r: r.datasource in pds and r.derivation in ("none", "") and any(
+            r.field in (p.internal_name, p.caption) for p in wb.parameters.values())
+        shelf = ws.rows + ws.cols + [x for v in ws.encodings.values() for x in v]
+        for r in shelf:
+            if is_param(r):
+                # a parameter pill is one constant header: it does not split the marks
+                p = next(p for p in wb.parameters.values() if r.field in (p.internal_name, p.caption))
+                if p.caption not in ws.param_pills:
+                    ws.param_pills.append(p.caption)
+        if ws.param_pills:
+            ws.rows = [r for r in ws.rows if not is_param(r)]
+            ws.cols = [r for r in ws.cols if not is_param(r)]
+            ws.encodings = {k: [r for r in v if not is_param(r)] for k, v in ws.encodings.items()}
+        geo = {"Latitude (generated)", "Longitude (generated)", "Geometry (generated)"}
+        if any(r.field in geo for r in ws.rows + ws.cols + [x for v in ws.encodings.values() for x in v]):
+            # Tableau geocodes these from the geographic fields on the sheet: not part of the grain
+            ws.generated_geo = True
+            ws.rows = [r for r in ws.rows if r.field not in geo]
+            ws.cols = [r for r in ws.cols if r.field not in geo]
+            ws.encodings = {k: [r for r in v if r.field not in geo] for k, v in ws.encodings.items()}
+        if ws.forecast:          # generated by Tableau's forecast, not in the data
+            gen = lambda r: r.field == "Forecast Indicator" and r.field not in (wb.datasource(r.datasource) or
+                                                                                 Datasource("")).columns
+            ws.rows = [r for r in ws.rows if not gen(r)]
+            ws.cols = [r for r in ws.cols if not gen(r)]
+            ws.encodings = {k: [r for r in v if not gen(r)] for k, v in ws.encodings.items()}
+            ws.filters = [f for f in ws.filters if not gen(f.field)]
+            ws.sorts = [x for x in ws.sorts if not gen(x["field"])]
 
     def _measure_values(self, ws: Worksheet, table):
         """[:Measure Names] / [:Measure Values]: the Measure Names filter lists the measures shown.
@@ -688,6 +866,16 @@ class TableauReader:
             ws.measure_values = refs
             have = {r.key for r in ws.encodings.get("text", [])}
             ws.encodings.setdefault("text", []).extend(r for r in refs if r.key not in have)
+
+    @staticmethod
+    def _unset_action_filter(f, flt, wb) -> bool:
+        """A filter on a filter-action group that keeps every value (the saved, unclicked state) filters
+        nothing. A filter saved with a selection is kept, so a difference still shows in validation."""
+        ds = wb.datasource(flt.field.datasource)
+        if ds is None or flt.field.field not in ds.action_groups:
+            return False
+        return not any(_local(g.tag) == "groupfilter" and g.get("function") in ("member", "except")
+                       for g in f.iter())
 
     def _read_filter(self, f, ds_name) -> Optional[Filter]:
         cls = f.get("class")

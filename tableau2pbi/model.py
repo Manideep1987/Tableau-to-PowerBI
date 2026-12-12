@@ -76,6 +76,7 @@ class Relation:
     join_type: Optional[str] = None
     clauses: list = field(default_factory=list)   # list of (left_field, op, right_field)
     children: list = field(default_factory=list)
+    locale: Optional[str] = None   # text files: the locale numbers and dates are written in (e.g. en_US)
 
 
 @dataclass
@@ -132,6 +133,8 @@ class Datasource:
     model_style: str = "relationships"   # relationships|joins|single
     aliases: dict = field(default_factory=dict)         # column -> {key: alias}
     datasource_filters: list = field(default_factory=list)
+    action_groups: dict = field(default_factory=dict)   # hidden groups Tableau makes for filter actions
+    object_tables: dict = field(default_factory=dict)   # object-graph id -> logical table caption
     xml_path: Optional[str] = None   # XPath of the source element (lineage)
 
 
@@ -213,6 +216,9 @@ class Worksheet:
     title: Optional[str] = None
     dual_axis: bool = False
     measure_values: list = field(default_factory=list)   # measures listed by the Measure Names filter
+    param_pills: list = field(default_factory=list)   # parameter captions placed on shelves (constant)
+    generated_geo: bool = False    # Latitude/Longitude (generated) on the shelves: a map
+    forecast: bool = False         # Tableau forecast pills (fVal:...): actual values only, Power BI forecast
 
     xml_path: Optional[str] = None   # XPath of the source element (lineage)
     def all_fields(self):

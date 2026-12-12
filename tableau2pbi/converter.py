@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 from typing import Optional
 
 from .formula.ast import LOD, TABLE_CALCS, Field as FField, Func, contains, is_aggregate
-from .formula.dax import (CalcInfo, ColInfo, DaxResult, DaxTranslator, ParamInfo, Resolver,
+from .formula.dax import (CELL, CalcInfo, ColInfo, DaxResult, DaxTranslator, ParamInfo, Resolver,
                           TranslationError, dax_literal, dax_str, q_col, q_measure, q_table)
 from .formula.parser import FormulaError, parse_formula
 from .mcode import lint_sql, table_query
@@ -194,6 +194,7 @@ class PbiPage:
     visuals: list = field(default_factory=list)
     filters: list = field(default_factory=list)
     source: str = "dashboard"          # dashboard|worksheet
+    measure_filters: list = field(default_factory=list)   # measure quick filters -> visual-level filters
 
 
 def _auto_desc(cf) -> Optional[str]:
@@ -262,6 +263,7 @@ class ConversionResult:
     worksheet_visuals: dict             # worksheet name -> PbiVisual
     field_map: dict                     # (ds, tableau field) -> (table, column) or measure
     sql_reviews: list
+    blends: dict = field(default_factory=dict)   # blended worksheet -> primary data source
 
     @property
     def stats(self):
@@ -400,6 +402,21 @@ class _DsResolver(Resolver):
     def is_one_side(self, host, other):
         return self.conv.reachable_one_side(host, other)
 
+    def is_blended(self, datasource):
+        d = self.conv.wb.datasource(datasource) if datasource else None
+        return d is not None and d.name != self.ds.name and d.name in self.conv.fact_of
+
+    def blend_measure(self, datasource, field, agg):
+        if datasource == self.ds.name or self.conv.wb.datasource(datasource) is None:
+            return None
+        return self.conv.blend_measure(self.ds.name, self.conv.wb.datasource(datasource).name, field, agg)
+
+    def table_of(self, tableau_table):
+        for cname, col in self.ds.columns.items():
+            if col.table == tableau_table and (self.ds.name, cname) in self.conv.col_lookup:
+                return self.conv.col_lookup[(self.ds.name, cname)][0]
+        return None
+
 
 # ------------------------------------------------------------ converter --
 class Converter:
@@ -411,6 +428,8 @@ class Converter:
         self.wb = wb
         self.model = PbiModel(wb.name)
         self.measure_table = "_Measures"
+        self.base_owner: dict = {}      # base measure name -> data source it aggregates
+        self._blend_cache: dict = {}    # (primary, secondary) -> [(primary ref, (primary col, secondary col))]
         self.issues: list[dict] = []
         self.calc_mappings: list[CalcMapping] = []
         self.col_lookup: dict = {}       # (ds, tableau col name) -> (table, col)
@@ -455,8 +474,9 @@ class Converter:
                 m.confidence = "low"
         for w in self.wb.warnings:
             self.issue("info", "Workbook", self.wb.name, w)
+        blends = {ws.name: self.blend_primary(ws) for ws in self.wb.worksheets if self.blend_primary(ws)}
         return ConversionResult(self.wb, self.model, pages, self.calc_mappings, self.issues,
-                                visuals, self.field_map, self.sql_reviews)
+                                visuals, self.field_map, self.sql_reviews, blends)
 
     def issue(self, severity, area, obj, message):
         self.issues.append({"severity": severity, "area": area, "object": obj, "message": message})
@@ -812,6 +832,12 @@ class Converter:
             if p.domain_type == "any" and not p.members:
                 self.issue("info", "Parameter", p.caption,
                            "Free-entry parameter converted to a single-value table; add values or use a field parameter.")
+            elif p.domain_type == "range" and (p.min is None or p.max is None):
+                bound = "maximum" if p.max is None else "minimum"
+                self.issue("warning", "Parameter", p.caption,
+                           f"Range parameter has no {bound} in Tableau, so Power BI cannot list its values: converted "
+                           f"to a single-value table ({p.current_value}). Set the bounds (GENERATESERIES) or use a "
+                           f"numeric range parameter so users can change it.")
 
     # ----------------------------------------------------- calculations --
     def _classify_calcs(self, ds: Datasource):
@@ -873,6 +899,22 @@ class Converter:
                 info.nullable = tr.may_be_null(info.ast)
             except Exception:
                 info.nullable = False
+        # row-level calcs that read a parameter (directly or through another calc)
+        mine = {k[1]: i for k, i in self.calc_info.items() if k[0] == ds.name}
+
+        def reads_param(info, seen=()):
+            for nd in (info.ast.walk() if info.ast is not None else ()):
+                if isinstance(nd, FField):
+                    if nd.is_parameter:
+                        return True
+                    sub = mine.get(nd.name)
+                    if sub is not None and sub.kind == "column" and nd.name not in seen and \
+                            reads_param(sub, seen + (nd.name,)):
+                        return True
+            return False
+        for name, info in mine.items():
+            if info.kind == "column" and info.ast is not None and not isinstance(info.ast, LOD):
+                info.param_driven = reads_param(info)
 
     def _host_for(self, ds, ast, lookup, _seen=None):
         _seen = _seen or set()
@@ -1119,6 +1161,9 @@ class Converter:
                     continue
                 addr_refs = self._addressing_refs(ws, ref)
                 addr = [x for x in (self.dim_target(r) for r in addr_refs) if x]
+                ot = ((ref.table_calc or {}).get("ordering_type") or "").lower()
+                if not addr_refs and ot in ("rows", "columns"):
+                    addr = [CELL]      # Table across/down with no dimension that way: one cell per partition
                 if (ds.name, ref.field) in self.addressing:
                     if addr != self.addressing[(ds.name, ref.field)]:
                         # same table calculation computed along other dimensions on this sheet
@@ -1135,7 +1180,9 @@ class Converter:
         if ot == "field" and tc.get("ordering_fields"):
             out = []
             for f in tc["ordering_fields"]:
-                for r in ws.rows + ws.cols:
+                for r in ws.all_fields():
+                    if self.is_measure_ref(r) or r in out:
+                        continue
                     if f"{r.derivation}:{r.field}:{r.pill_type}" == f.split("].[")[-1] or r.field in f:
                         out.append(r)
             if out:
@@ -1185,7 +1232,8 @@ class Converter:
 
     def _date_table(self):
         """Best practice: a marked date table related to the main fact date column."""
-        for ds in self.wb.datasources:
+        use = Counter(d for ws in self.wb.worksheets for d in ws.datasources)
+        for ds in sorted(self.wb.datasources, key=lambda d: -use.get(d.name, 0)):   # most used source first
             fact = self.model.table(self.fact_of.get(ds.name) or "")
             if fact is None:
                 continue
@@ -1217,6 +1265,82 @@ class Converter:
             self.issue("info", "Model", "Date",
                        f"Added a Date table (CALENDARAUTO) related to {fact.name}[{dc.name}] for time intelligence.")
             return
+
+    # ------------------------------------------------------ data blending --
+    def blend_primary(self, ws: Worksheet) -> Optional[str]:
+        """Primary data source of a blended worksheet (None when the sheet uses one source)."""
+        dss = [d for d in ws.datasources if self.wb.datasource(d) is not None and d in self.fact_of]
+        if len(dss) < 2:
+            return None
+        shelf = ws.rows + ws.cols + [r for v in ws.encodings.values() for r in v]
+        dims = {d: sum(1 for r in shelf if r.datasource == d and not self.is_measure_ref(r)) for d in dss}
+        return max(dss, key=lambda d: (dims[d], -dss.index(d)))
+
+    @staticmethod
+    def _same_field(p: Datasource, s: Datasource, field_name: str) -> Optional[str]:
+        col = p.columns.get(field_name)
+        cap = (col.caption if col is not None and col.caption else field_name)
+        for name, c in s.columns.items():
+            if name == field_name or (c.caption or name) == cap:
+                return name
+        return None
+
+    def blend_links(self, primary: str, secondary: str) -> list:
+        """Linking fields of a blend. Tableau links fields with the same name by default, and a link is
+        active when the field is in the view: the primary dimensions of the blended sheets that the
+        secondary source also has."""
+        key = (primary, secondary)
+        if key in self._blend_cache:
+            return self._blend_cache[key]
+        p, s = self.wb.datasource(primary), self.wb.datasource(secondary)
+        links, seen = [], set()
+        for ws in self.wb.worksheets:
+            if secondary not in ws.datasources or self.blend_primary(ws) != primary:
+                continue
+            for r in ws.rows + ws.cols + [x for v in ws.encodings.values() for x in v]:
+                if r.datasource != primary or self.is_measure_ref(r) or (r.field, r.derivation) in seen:
+                    continue
+                sf = self._same_field(p, s, r.field)
+                if sf is None:
+                    continue
+                pt = self.dim_target(r)
+                st = self.dim_target(FieldRef(secondary, sf, r.derivation, r.pill_type))
+                if pt and st:
+                    seen.add((r.field, r.derivation))
+                    links.append((r, (tuple(pt), tuple(st))))
+        self._blend_cache[key] = links
+        return links
+
+    def blend_measure(self, primary: str, secondary: str, field_name: str, agg: str) -> Optional[str]:
+        """Aggregate of a secondary-source field, filtered by the primary's linking fields through
+        TREATAS (a virtual relationship): the Power BI form of a Tableau data blend."""
+        inv = {v: k for k, v in AGG_FUNC.items()}
+        deriv = inv.get(agg.upper())
+        if deriv is None or deriv == "attr":
+            return None
+        base = self.measure_target(FieldRef(secondary, field_name, deriv, "qk"))
+        if base is None:
+            return None
+        links = self.blend_links(primary, secondary)
+        p, s = self.wb.datasource(primary), self.wb.datasource(secondary)
+        name = f"{base} (blended)"
+        if not self.model.measure(name):
+            treat = [f"TREATAS(VALUES({q_col(*pt)}), {q_col(*st)})" for _, (pt, st) in links]
+            expr = f"CALCULATE({q_measure(base)}, {', '.join(treat)})" if treat else q_measure(base)
+            on = ", ".join(r.key.split(":")[0] + ":" + r.field if r.derivation not in ("none", "") else r.field
+                           for r, _ in links) or "no linking field"
+            src = self.model.measure(base)
+            self.model.table(self.measure_table).measures.append(
+                PbiMeasure(name, expr, src.format_string if src else None,
+                           f"Tableau data blend: {agg}([{field_name}]) from '{s.caption}' linked to "
+                           f"'{p.caption}' on {on}", "Blends", f"blend:{secondary}:{deriv}:{field_name}"))
+            warn = [f"Data blend from '{s.caption}' converted with TREATAS on {on}. Tableau links a field only "
+                    f"while it is in the view; check sheets that show other fields."]
+            self.calc_mappings.append(CalcMapping(p.caption, name, f"{agg}([{s.caption}].[{field_name}])", "blend",
+                                                  name, self.measure_table, expr, "Converted with notes", warn,
+                                                  ["CALCULATE", "TREATAS", "VALUES"], strategy="blend-treatas",
+                                                  confidence="medium"))
+        return name
 
     # --------------------------------------------------- field mapping --
     def is_measure_ref(self, ref: FieldRef) -> bool:
@@ -1263,8 +1387,12 @@ class Converter:
             col = ds.columns.get(ref.field)
             label = (col.caption if col and col.caption else ref.field)
         name = f"{AGG_LABEL.get(deriv, deriv.title())} of {tidy(label)}"
+        if self.model.measure(name) and self.base_owner.get(name, ds.name) != ds.name:
+            # same field name in another data source (e.g. [Sales] in two sources): its own measure
+            name = f"{name} ({tidy(ds.caption or ds.name)})"
         if self.model.measure(name):
             return name
+        self.base_owner[name] = ds.name
         resolver = _DsResolver(self, ds)
         tr = DaxTranslator(resolver)
         formula = f"{AGG_FUNC[deriv]}([{ref.field}])"
@@ -1340,10 +1468,15 @@ class Converter:
                     self.issue("warning", "Visual", ws.name, f"Field [{r.field}] could not be mapped.")
             return out
 
+        prim = self.blend_primary(ws)
+
         def meas(refs):
             out = []
             for r in refs:
-                m = self.variant_names.get((ws.name, r.datasource, r.field)) or self.measure_target(r)
+                m = self.variant_names.get((ws.name, r.datasource, r.field))
+                if m is None and prim and r.datasource != prim and r.derivation in AGG_FUNC:
+                    m = self.blend_measure(prim, r.datasource, r.field, AGG_FUNC[r.derivation])
+                m = m or self.measure_target(r)
                 if m:
                     out.append(("measure", self.measure_table if not self._param_measure(m) else self._param_measure(m), m))
                     self.field_map[(ws.name, r.key)] = m
@@ -1360,7 +1493,8 @@ class Converter:
         v = PbiVisual(name=_vid(ws.name), visual_type="tableEx", worksheet=ws.name,
                       title=ws.title or ws.name)
         all_meas = row_meas + col_meas
-        if mark in ("map", "multipolygon") or (geo and mark in ("automatic", "circle", "shape")) :
+        if mark in ("map", "multipolygon") or (geo and mark in ("automatic", "circle", "shape")) or \
+                (ws.generated_geo and not row_meas and not col_meas):
             v.visual_type = "filledMap" if mark in ("multipolygon", "map") and color_meas else "map"
             loc = [r for r in row_dims + col_dims + detail if self._column_obj(r) and self._column_obj(r).semantic_role]
             v.roles["Category"] = cols(loc or detail)
@@ -1417,6 +1551,19 @@ class Converter:
             v.visual_type = "treemap"
             v.roles["Group"] = cols(color_dims + detail + text_dims)
             v.roles["Values"] = meas(size or color_meas or text_meas)
+        elif mark in ("circle", "shape") and all_meas and (row_dims or col_dims) and \
+                [r for r in detail if not self.is_measure_ref(r)]:
+            # dot plot: one mark per detail value along a categorical axis. Power BI has no native
+            # equivalent, so keep the grain (and the numbers) in a matrix.
+            detail_dims = [r for r in detail if not self.is_measure_ref(r)]
+            v.visual_type = "pivotTable"
+            v.roles["Rows"] = cols(_dedupe(row_dims + detail_dims + color_dims))
+            if col_dims:
+                v.roles["Columns"] = cols(col_dims)
+            v.roles["Values"] = meas(_dedupe(all_meas + color_meas))
+            v.notes.append("Tableau dot plot (one mark per " + ", ".join(r.field for r in detail_dims) +
+                           ") has no native Power BI visual: converted to a matrix at the same grain. "
+                           "Redesign as a scatter chart or a custom visual if the picture matters.")
         elif all_meas and (row_dims or col_dims or color_dims):
             horizontal = bool(row_dims) and bool(col_meas) and not row_meas
             stacked = bool(color_dims)
@@ -1430,6 +1577,12 @@ class Converter:
                 v.roles["Y"] = meas(row_meas or col_meas)
             if color_dims:
                 v.roles["Series"] = cols(color_dims)
+            other = col_dims if horizontal else (row_dims if col_dims else [])
+            if other:       # dimensions on both shelves: Tableau panes -> Power BI small multiples
+                v.roles["SmallMultiples"] = cols(other[:1])
+                if len(other) > 1:
+                    v.notes.append("Power BI small multiples take one field; nested panes by " +
+                                   ", ".join(r.field for r in other[1:]) + " need a redesign.")
             if mark == "gantt bar" or mark == "ganttbar":
                 v.notes.append("Gantt marks have no native visual; converted to a bar chart.")
         elif all_meas or text_meas:
@@ -1441,8 +1594,12 @@ class Converter:
         # measures used on label / tooltip / size marks are kept as tooltips so that the
         # numbers shown in Tableau remain available (and are validated) in Power BI
         placed = set(v.measures)
-        extra = [r for r in tooltip + text + size + color if self.is_measure_ref(r)]
+        extra = [r for r in tooltip + text + size + color + detail if self.is_measure_ref(r)]
         tm = [x for x in meas(_dedupe(extra)) if x[2] not in placed]
+        for cap in ws.param_pills:      # parameter shown on a shelf in Tableau: its value measure
+            pm = f"{cap} Value"
+            if self.model.measure(pm) and pm not in placed and all(x[2] != pm for x in tm):
+                tm.append(("measure", self._param_measure(pm) or self.measure_table, pm))
         if tm:
             v.roles["Tooltips"] = v.roles.get("Tooltips", []) + tm
         v.filters = [f for f in (self._filter(ws, fl) for fl in ws.filters) if f is not None]
@@ -1455,6 +1612,9 @@ class Converter:
                 tgt = self.dim_target(s["field"])
                 if tgt:
                     v.sort = {"column": tgt, "direction": s.get("direction", "ASC")}
+        if ws.forecast:
+            v.notes.append("Tableau forecast: actual values converted; turn on Forecast in the Analytics pane "
+                           "(Power BI uses its own model, so forecast values differ from Tableau's).")
         if ws.dual_axis and v.visual_type not in ("lineClusteredColumnComboChart",):
             v.notes.append("Dual axis chart: review secondary axis in Power BI.")
         return v
@@ -1574,6 +1734,15 @@ class Converter:
                         page.visuals.append(PbiVisual(_vid(db.name + z.id + "slicer"), "slicer",
                                                       title=tgt[1], roles={"Values": [("column", tgt[0], tgt[1])]},
                                                       x=x, y=y, w=w, h=h))
+                    elif ref and self.is_measure_ref(ref):
+                        # a quick filter on a measure: Power BI slicers filter columns only. The worksheet
+                        # filter is already a visual-level filter on each sheet that has it.
+                        m = self.measure_target(ref)
+                        sheets = [w.name for w in self.wb.worksheets if any(f.field.key == ref.key for f in w.filters)]
+                        page.measure_filters.append({"measure": m, "sheets": sheets})
+                        self.issue("info", "Dashboard", db.name,
+                                   f"Quick filter on measure '{m}' -> visual-level filter (Filters pane) on "
+                                   f"{', '.join(sheets) or 'its sheets'}; Power BI slicers cannot filter measures.")
                 elif z.type == "paramctrl" and z.param:
                     pname = z.param.split("].[")[-1].strip("[]")
                     p = self.wb.parameters.get(pname)

@@ -42,6 +42,9 @@ class ColInfo:
     nullable: bool = False
 
 
+CELL = ("", "")      # addressing marker: each cell is its own partition (no addressing dimension)
+
+
 @dataclass
 class CalcInfo:
     kind: str                 # measure | column
@@ -50,6 +53,7 @@ class CalcInfo:
     datatype: str = "real"
     ast: Optional[Node] = None
     nullable: bool = False
+    param_driven: bool = False   # row-level calc that reads a parameter: inlined when aggregated
 
 
 @dataclass
@@ -74,6 +78,18 @@ class Resolver:
 
     def parameter(self, name: str) -> Optional[ParamInfo]:
         raise NotImplementedError
+
+    def table_of(self, tableau_table: str) -> Optional[str]:
+        """Power BI table that holds the rows of a Tableau logical table."""
+        return None
+
+    def blend_measure(self, datasource: str, field: str, agg: str) -> Optional[str]:
+        """Measure for an aggregate of a field of a blended (secondary) data source."""
+        return None
+
+    def is_blended(self, datasource: Optional[str]) -> bool:
+        """True when ``datasource`` is another (secondary) data source blended into this one."""
+        return False
 
     def is_one_side(self, host: str, other: str) -> bool:
         """True when ``other`` is on the one-side of a relationship chain from ``host``."""
@@ -232,6 +248,11 @@ class DaxTranslator:
                     raise TranslationError(
                         f"Row-level expression references aggregate calculation [{n.name}]")
                 return q_measure(c.name), c.datatype
+            if c.param_driven and c.ast is not None and ctx.in_iter == c.table:
+                # a calculated column is computed at refresh with the default parameter value; inside an
+                # iterator the expression is inlined so the measure follows the parameter slicer
+                inner, typ = self.tr(c.ast, ctx)
+                return f"({inner})", typ
             return self._column_ref(c.table, c.name, c.datatype, ctx), c.datatype
         col = self.r.column(n.name)
         if col is None:
@@ -258,6 +279,8 @@ class DaxTranslator:
         if isinstance(n, Field):
             if n.is_parameter:
                 return False
+            if n.datasource and self.r.is_blended(n.datasource):
+                return True                          # no linked secondary row for the mark -> NULL
             c = self.r.calc(n.name)
             if c is not None:
                 return c.nullable
@@ -534,7 +557,7 @@ class DaxTranslator:
         """If ``arg`` is a plain column (or row-level calc column) return its DAX ref."""
         if isinstance(arg, Field) and not arg.is_parameter:
             c = self.r.calc(arg.name)
-            if c is not None and c.kind == "column":
+            if c is not None and c.kind == "column" and not c.param_driven:
                 return q_col(c.table, c.name), c.datatype, c.table
             if c is None:
                 col = self.r.column(arg.name)
@@ -586,6 +609,14 @@ class DaxTranslator:
         arg = n.args[0]
         if ctx.mode == "row" and ctx.in_iter is None:
             raise TranslationError(f"Aggregate {name}() inside a row-level calculation")
+        if name == "TABLEROWS":                    # Tableau 'Orders (Count)': records of a logical table
+            t = self.r.table_of(arg.value if isinstance(arg, Str) else str(arg)) or self.r.fact_table
+            self.functions.add("COUNTROWS")
+            return f"COUNTROWS({q_table(t)})", "integer"
+        if isinstance(arg, Field) and arg.datasource and not arg.is_parameter:
+            bm = self.r.blend_measure(arg.datasource, arg.name, name)
+            if bm is not None:                     # data blend: the secondary source's linked aggregate
+                return q_measure(bm), "real"
         lod = arg if isinstance(arg, LOD) else None
         if lod is None and isinstance(arg, Field) and not arg.is_parameter:
             c = self.r.calc(arg.name)
@@ -656,8 +687,32 @@ class DaxTranslator:
     def _addressing(self):
         return None
 
+    def _cell_calc(self, n: Func, ctx: _Ctx):
+        """Table calculation whose partition is a single cell (Compute using Table across/down with no
+        dimension in that direction): every window holds the cell alone."""
+        name = n.name
+        arg = self.tr(n.args[0], ctx)[0] if n.args else None
+        if name in ("TOTAL", "WINDOW_SUM", "WINDOW_AVG", "WINDOW_MIN", "WINDOW_MAX", "WINDOW_MEDIAN",
+                    "RUNNING_SUM", "RUNNING_AVG", "RUNNING_MIN", "RUNNING_MAX"):
+            return arg, "real"
+        if name == "LOOKUP" and (len(n.args) < 2 or (isinstance(n.args[1], Num) and n.args[1].value == 0)):
+            return arg, "real"
+        if name in ("LOOKUP", "PREVIOUS_VALUE"):
+            return "BLANK()", "real"                 # no other cell in the partition
+        self.functions.add("ISBLANK")
+        if name in ("RANK", "RANK_DENSE", "RANK_UNIQUE", "RANK_MODIFIED", "RANK_PERCENTILE",
+                    "RUNNING_COUNT", "WINDOW_COUNT"):
+            return f"IF(ISBLANK({arg}), BLANK(), 1)", "integer"
+        if name in ("INDEX", "SIZE"):
+            return "1", "integer"
+        if name in ("FIRST", "LAST"):
+            return "0", "integer"
+        raise TranslationError(f"{name}() over a single-cell partition is not supported")
+
     def _table_calc(self, n: Func, ctx: _Ctx):
         name = n.name
+        if list(ctx.addressing) == [CELL]:
+            return self._cell_calc(n, ctx)
         if not ctx.addressing:
             self.warn(f"{name}() is a table calculation; no worksheet addressing found, "
                       f"computed along the first view dimension in Power BI.", "medium")

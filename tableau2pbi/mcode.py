@@ -134,7 +134,9 @@ def table_query(conn: Connection, rel: Relation, columns: list, param_lookup=Non
              "date": "type date", "datetime": "type datetime", "boolean": "type logical"}
     if columns:
         pairs = ", ".join(f"{{{m_str(t)}, {types.get(dt, 'type any')}}}" for _, t, dt in columns)
-        steps.append(f"Typed = Table.TransformColumnTypes({last}, {{{pairs}}})")
+        culture = f", {m_str(rel.locale.replace('_', '-'))}" if conn is not None and conn.cls == "textscan" \
+            and rel.locale else ""
+        steps.append(f"Typed = Table.TransformColumnTypes({last}, {{{pairs}}}{culture})")
         last = "Typed"
     body = ",\n    ".join(steps)
     return f"let\n    {body}\nin\n    {last}", notes

@@ -53,7 +53,7 @@ local. Nothing is published.
 
 ```bash
 pip install -r requirements.txt
-python samples/generate_samples.py          # sample data + 4 sample workbooks (already committed)
+python samples/generate_samples.py          # sample data + 5 sample workbooks (already committed)
 python -m tableau2pbi serve --port 8000     # open http://127.0.0.1:8000
 ```
 
@@ -64,7 +64,9 @@ in Options > Preview features). Then set the data source credentials and refresh
 ### Command line
 
 Samples: **Invoice_Health.twb** is the guide's finance showcase (procure-to-pay, on-time %, vendor FIXED LOD,
-USERNAME() row-level security). There are also Superstore_Sales.twb, Finance_CustomSQL.twb and HR_Analytics.twbx.
+USERNAME() row-level security). There are also Superstore_Sales.twb, Finance_CustomSQL.twb, HR_Analytics.twbx and
+Sales_Targets.twbx (two CSV sources: data blending converted to TREATAS measures, quick table calcs, table record
+counts, forecast and generated map fields, parameter-driven calculations that follow the slicer, a dot plot).
 
 Optional AI suggestions: set `ANTHROPIC_API_KEY` on the server. The UI then shows *Suggest with AI* for each
 calculation. Only the formula and the model's table and column names are sent, with e-mails and hosts redacted. The

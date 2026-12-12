@@ -131,7 +131,7 @@ def test_cli_assess_and_convert_outputs(tmp_path):
     out = tmp_path / "a"
     assert main(["assess", SAMPLES, "-o", str(out), "--rate", "50", "--capacity", "40"]) == 0
     pf = json.loads((out / "portfolio.json").read_text())
-    assert pf["workbooks"] == 4 and pf["settings"]["capacity_per_sprint"] == 40 and "cost" in pf
+    assert pf["workbooks"] == 5 and pf["settings"]["capacity_per_sprint"] == 40 and "cost" in pf
     assert (out / "PORTFOLIO.html").exists() and (out / "Invoice_Health.assessment.html").exists()
     conv = tmp_path / "c"
     assert main(["convert", os.path.join(SAMPLES, "Invoice_Health.twb"), "-o", str(conv), "--sqlite", DB,
@@ -157,7 +157,52 @@ def test_api_assessment_and_portfolio():
         r = c.post("/api/assess", files=[("files", ("HR_Analytics.twbx", f.read())),
                                          ("files", ("broken.twb", b"<not xml"))], data={"all_samples": "true"})
     pf = r.json()
-    assert r.status_code == 200 and pf["workbooks"] == 5 and pf["failed"][0]["file"] == "broken.twb"
+    assert r.status_code == 200 and pf["workbooks"] == 6 and pf["failed"][0]["file"] == "broken.twb"
     for name in ("PORTFOLIO.html", "portfolio.csv", "assessment_detail.csv"):
         assert c.get(f"/api/portfolio/{pf['portfolio_id']}/{name}").status_code == 200
     assert c.post("/api/assess", files=[("files", ("x.pdf", b"x"))]).status_code == 400
+
+
+def _with_action_group(selection: bool) -> bytes:
+    """Superstore sample plus the hidden group Tableau creates for a dashboard filter action."""
+    with open(os.path.join(SAMPLES, "Superstore_Sales.twb"), encoding="utf-8") as f:
+        xml = f.read()
+    ds = "federated.1x2k9wq0ab3k7l1e8cm4h0qz5lzt"
+    group = ("<group caption='Action (Region)' hidden='true' name='[Action (Region)]' name-style='unqualified' "
+             "user:auto-column='sheet_link'><groupfilter function='crossjoin'>"
+             "<groupfilter function='level-members' level='[Region]' /></groupfilter></group>\n      ")
+    xml = xml.replace("<group caption='Key States'", group + "<group caption='Key States'", 1)
+    inner = ("<groupfilter function='union'><groupfilter function='member' level='[Region]' member='&quot;East&quot;' />"
+             "</groupfilter>" if selection else
+             "<groupfilter function='level-members' level='[Region]' user:ui-action-filter='[Action1]' "
+             "user:ui-enumeration='all' />")
+    flt = f"<filter class='categorical' column='[{ds}].[Action (Region)]'>{inner}</filter>"
+    head, rest = xml.split("<worksheet name='Sales by Region'>", 1)
+    rest = rest.replace("</view>", flt + "</view>", 1)
+    return (head + "<worksheet name='Sales by Region'>" + rest).encode("utf-8")
+
+
+def test_filter_action_groups_are_not_sets():
+    base = read_workbook(os.path.join(SAMPLES, "Superstore_Sales.twb"))
+    wb = read_workbook(data=_with_action_group(False), filename="x.twb")
+    ds = wb.datasources[-1]
+    assert "Action (Region)" in ds.action_groups and "Action (Region)" not in ds.calculations
+    ws, ws0 = wb.worksheet("Sales by Region"), base.worksheet("Sales by Region")
+    assert len(ws.filters) == len(ws0.filters)                    # unclicked action: filters nothing
+    a = assess(convert(wb))
+    assert a["counts"] == assess(convert(base))["counts"]
+    # a filter saved with a selection is kept, so a difference stays visible
+    wb2 = read_workbook(data=_with_action_group(True), filename="x.twb")
+    assert len(wb2.worksheet("Sales by Region").filters) == len(ws0.filters) + 1
+
+
+def test_unknown_nodes_grouped_by_tag(superstore):
+    wb = superstore.workbook
+    saved = wb.unknown_nodes
+    wb.unknown_nodes = [{"tag": "layout-cache", "path": f"/a/{i}"} for i in range(5)] + [{"tag": "map", "path": "/m"}]
+    try:
+        a = assess(superstore)
+    finally:
+        wb.unknown_nodes = saved
+    names = [d["name"] for d in a["detail"] if d["category"] == "Unknown XML nodes"]
+    assert names == ["<layout-cache> x5", "<map> x1"]

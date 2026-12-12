@@ -26,7 +26,7 @@ def _profile(wb, args):
     """With source data available, correct 'contains-null' metadata before converting."""
     from .validation.runner import DataBinding, apply_keys, apply_nullability, key_findings, nullability_findings
     if not (getattr(args, "sqlite", None) or getattr(args, "csv_dir", None) or wb.packaged_files):
-        return
+        return None
     binding = DataBinding(args.sqlite, args.csv_dir, packaged=wb.packaged_files)
     found = nullability_findings(wb, binding)
     if apply_nullability(wb, found):
@@ -35,6 +35,7 @@ def _profile(wb, args):
     mm = apply_keys(wb, key_findings(wb, binding))
     if mm:
         print("Data profiling: many-to-many relationships (key not unique on either side): " + ", ".join(mm))
+    return binding                      # reused, so the source files are read once
 
 
 def _convert(args):
@@ -44,13 +45,13 @@ def _convert(args):
     from .report import conversion_json, dax_mapping_csv, migration_report_html, validation_report_html
     from .validation.runner import DataBinding, validate
     wb = read_workbook(args.workbook)
-    _profile(wb, args)
+    binding = _profile(wb, args)
     res = convert(wb, args.joins)
     os.makedirs(args.out, exist_ok=True)
     write_pbip(res, args.out)
     rep = None
     if args.sqlite or args.csv_dir or args.validate:
-        rep = validate(res, DataBinding(args.sqlite, args.csv_dir, packaged=wb.packaged_files),
+        rep = validate(res, binding or DataBinding(args.sqlite, args.csv_dir, packaged=wb.packaged_files),
                        today=_today(args)).to_dict()
     from .ir import build_ir, lineage_csv
     from .validation.gates import results_csv, verdict
@@ -164,9 +165,10 @@ def _validate(args):
     from .report import validation_report_html
     from .validation.runner import DataBinding, validate
     wb = read_workbook(args.workbook)
-    _profile(wb, args)
+    binding = _profile(wb, args)
     res = convert(wb, args.joins)
-    rep = validate(res, DataBinding(args.sqlite, args.csv_dir, packaged=wb.packaged_files), today=_today(args),
+    rep = validate(res, binding or DataBinding(args.sqlite, args.csv_dir, packaged=wb.packaged_files),
+                   today=_today(args),
                    abs_tol=args.abs_tol, rel_tol=args.rel_tol).to_dict()
     for c in rep["checks"]:
         print(f"{c['status']:5} {c['layer']:12} {c['name']} | {c['detail']}")

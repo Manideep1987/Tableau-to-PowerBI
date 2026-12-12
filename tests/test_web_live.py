@@ -25,7 +25,8 @@ def job():
 def test_health_and_samples():
     assert client.get("/api/health").json()["status"] == "ok"
     names = [s["name"] for s in client.get("/api/samples").json()]
-    assert names == ["Invoice_Health.twb", "Finance_CustomSQL.twb", "HR_Analytics.twbx", "Superstore_Sales.twb"]
+    assert names == ["Invoice_Health.twb", "Finance_CustomSQL.twb", "HR_Analytics.twbx", "Sales_Targets.twbx",
+                     "Superstore_Sales.twb"]
     assert "Tableau" in client.get("/").text
 
 

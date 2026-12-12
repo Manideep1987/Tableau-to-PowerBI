@@ -7,6 +7,8 @@ Outputs (deterministic, seed 42):
                                            groups/sets/bins, 4 params, 12 sheets, 2 dashboards
   samples/workbooks/Finance_CustomSQL.twb  custom SQL with SQL parameter + legacy inner join
   samples/workbooks/HR_Analytics.twbx      packaged workbook with CSV (textscan) source
+  samples/workbooks/Sales_Targets.twbx     two CSV sources: data blend, quick table calcs, forecast,
+                                           parameter-driven calcs, dot plot (samples/sales_targets.py)
 """
 from __future__ import annotations
 
@@ -722,6 +724,9 @@ def main():
     con.close()
     with open(os.path.join(WB, "Invoice_Health.twb"), "w", encoding="utf-8") as f:
         f.write(invoice_health.twb(sys.modules[__name__]))
+    import sales_targets            # blending, quick table calcs, forecast, parameter-driven calcs
+    with open(os.path.join(WB, "Sales_Targets.twbx"), "wb") as f:
+        f.write(sales_targets.build())
     print("Samples written to", WB)
 
 

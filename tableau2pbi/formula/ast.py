@@ -129,7 +129,8 @@ class In(Node):
 
 
 AGGREGATES = {"SUM", "AVG", "COUNT", "COUNTD", "MIN", "MAX", "MEDIAN", "ATTR",
-              "STDEV", "STDEVP", "VAR", "VARP", "PERCENTILE", "COLLECT"}
+              "STDEV", "STDEVP", "VAR", "VARP", "PERCENTILE", "COLLECT",
+              "TABLEROWS"}    # internal: record count of a logical table ('Orders (Count)' in Tableau 2020.2+)
 
 TABLE_CALCS = {"RUNNING_SUM", "RUNNING_AVG", "RUNNING_MIN", "RUNNING_MAX", "RUNNING_COUNT",
                "WINDOW_SUM", "WINDOW_AVG", "WINDOW_MIN", "WINDOW_MAX", "WINDOW_COUNT",

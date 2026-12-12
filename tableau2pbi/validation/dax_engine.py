@@ -403,6 +403,72 @@ def _to_dt(v):
 
 
 # ============================================================ engine ==
+def _memo_key(v):
+    return ("nan",) if isinstance(v, float) and v != v else v
+
+
+_AGG_FUNCS = {"SUM", "AVERAGE", "MIN", "MAX", "COUNT", "COUNTA", "COUNTBLANK", "COUNTROWS", "DISTINCTCOUNT",
+              "DISTINCTCOUNTNOBLANK", "MEDIAN", "STDEV.S", "STDEV.P", "VAR.S", "VAR.P", "PERCENTILE.INC"}
+_ITERATORS = {"SUMX", "AVERAGEX", "MINX", "MAXX", "COUNTX", "COUNTAX", "MEDIANX", "FILTER", "ADDCOLUMNS",
+              "SELECTCOLUMNS", "CONCATENATEX", "GENERATE", "STDEVX.S", "STDEVX.P", "VARX.S", "VARX.P",
+              "TOPN", "SUMMARIZE", "VALUES", "DISTINCT", "ALL", "ALLSELECTED", "ALLEXCEPT", "REMOVEFILTERS"}
+_ROW_UNSAFE = {"EARLIER", "EARLIEST", "RAND", "RANDBETWEEN", "NOW", "UTCNOW", "RELATEDTABLE", "PATH",
+               "LOOKUPVALUE", "OFFSET", "WINDOW", "INDEX", "ROWNUMBER", "RANK", "RANKX"}
+
+
+def _row_dependencies(ast, safe_measures=frozenset()):
+    """Columns of the current row a calculated column's value depends on, when that set is knowable.
+    Safe when there is no context transition (no measure reference outside a CALCULATE that clears all
+    filters with REMOVEFILTERS() / ALL(), and every CALCULATE clears them) and no row-order function.
+    Columns read inside aggregations, iterators or CALCULATE filter arguments are not row values.
+    Rows with equal values for the returned columns then have equal results.
+    None = depends on the whole row (evaluate every row)."""
+    cols, ok = set(), [True]
+
+    def walk(n, row, cleared):
+        if not ok[0] or not isinstance(n, tuple) or not n:
+            return
+        kind = n[0]
+        if kind == "meas":
+            if not cleared and n[1] not in safe_measures:
+                ok[0] = False
+            return
+        if kind == "col":
+            if row:
+                cols.add((n[1], n[2]))
+            return
+        if kind == "func":
+            name, args = n[1], n[2]
+            if name in _ROW_UNSAFE:
+                ok[0] = False
+                return
+            if name in ("CALCULATE", "CALCULATETABLE"):
+                if not any(isinstance(a, tuple) and a[:2] in (("func", "REMOVEFILTERS"), ("func", "ALL"))
+                           and not a[2] for a in args[1:]):
+                    ok[0] = False
+                    return
+                if args:
+                    walk(args[0], row, True)
+                for a in args[1:]:
+                    walk(a, False, True)
+                return
+            inner_row = row and name not in _AGG_FUNCS and name not in _ITERATORS
+            for a in args:
+                walk(a, inner_row, cleared)
+            return
+        for part in n[1:]:
+            if isinstance(part, tuple):
+                walk(part, row, cleared)
+            elif isinstance(part, list):
+                for x in part:
+                    if isinstance(x, tuple) and x and isinstance(x[0], str) and len(x) == 2 and isinstance(x[1], tuple) and not x[0] in ("col", "meas", "func", "bin"):
+                        walk(x[1], row, cleared)          # VAR name = expression
+                    elif isinstance(x, tuple):
+                        walk(x, row, cleared)
+    walk(ast, True, False)
+    return sorted(cols) if ok[0] else None
+
+
 class DaxEngine:
     def __init__(self, tables: dict, relationships: list, measures: dict,
                  calc_columns: dict | None = None, today: date | None = None):
@@ -422,6 +488,7 @@ class DaxEngine:
         self.rels = [r for r in relationships if r[0] in self.base and r[2] in self.base]
         self.measures = {k: v for k, v in measures.items()}
         self._expanded = {}
+        self._eq_cache = {}
         self._mask_cache = {}
         self._eval_cache = {}
         self.shadow: tuple = ()
@@ -464,6 +531,7 @@ class DaxEngine:
         return key.split("[", 1)[0]
 
     def _invalidate(self):
+        self._eq_cache.clear()
         self._expanded.clear()
         self._mask_cache.clear()
         self._eval_cache.clear()
@@ -493,6 +561,61 @@ class DaxEngine:
                     break
                 pending = nxt
 
+    def _fold_measures(self, node, safe, in_calc=False):
+        """Replace row-independent measures outside CALCULATE by their value (computed once)."""
+        if not isinstance(node, tuple) or not node:
+            return node
+        if node[0] == "meas" and node[1] in safe and not in_calc:
+            return ("const", _py(self.eval(node, Ctx((), (), {}))))
+        inner = in_calc or (node[0] == "func" and node[1] in ("CALCULATE", "CALCULATETABLE"))
+
+        def f(x):
+            if isinstance(x, tuple):
+                return self._fold_measures(x, safe, inner)
+            if isinstance(x, list):
+                return [f(y) for y in x]
+            return x
+        return tuple(f(x) for x in node)
+
+    def _transition_free(self, name, ctx: Ctx) -> bool:
+        tables = {k.split("[", 1)[0] for rc in ctx.rows for k in rc.own}
+        cache = self.__dict__.setdefault("_unrel_cache", {})
+        for t in tables:
+            if t not in cache:
+                cache[t] = self._unrelated_measures(t)
+            if name not in cache[t]:
+                return False
+        return bool(tables)
+
+    def _unrelated_measures(self, table):
+        """Measures that only read tables with no relationship path to ``table`` (e.g. parameter value
+        measures over disconnected tables): a row's context transition cannot change them."""
+        comp, todo = {table}, [table]
+        while todo:
+            t = todo.pop()
+            for ft, _, tt, _ in self.rels:
+                for a, b in ((ft, tt), (tt, ft)):
+                    if a == t and b not in comp:
+                        comp.add(b)
+                        todo.append(b)
+        safe, state = set(), {}
+
+        def ok(m, seen=()):
+            if m in state:
+                return state[m]
+            if m in seen or m not in self.measures:
+                return False
+            expr = self.measures[m]
+            tables = set(re.findall(r"'([^']+)'\s*\[", expr)) | set(re.findall(r"\b(\w+)\[", expr))
+            sub = set(re.findall(r"(?<!['\w\]])\[([^\]]+)\]", expr))
+            res = not (tables & comp) and bool(tables) and all(ok(x, seen + (m,)) for x in sub if x in self.measures)
+            state[m] = res
+            return res
+        for m in self.measures:
+            if ok(m):
+                safe.add(m)
+        return frozenset(safe)
+
     def _calc_column(self, table, name, expr):
         key = _key(table, name)
         try:
@@ -507,9 +630,20 @@ class DaxEngine:
         own = self.own_keys(table)
         values = []
         recs = exp.to_dict("records")
+        safe = self._unrelated_measures(table)
+        deps = _row_dependencies(ast, safe)
+        if deps is not None and safe:
+            ast = self._fold_measures(ast, safe)
+        if deps is not None:
+            deps = [_key(t, c) for t, c in deps if _key(t, c) in exp.columns]
+        memo = {}
         for i, rec in enumerate(recs):
             rec = {k: _py(v) for k, v in rec.items()}
             rec["__idx"] = i
+            mkey = None if deps is None else tuple(_memo_key(rec.get(k)) for k in deps)
+            if mkey is not None and mkey in memo:
+                values.append(memo[mkey])
+                continue
             ctx = Ctx((), (RowCtx(table, rec, own),), {})
             try:
                 values.append(self.eval(ast, ctx))
@@ -517,6 +651,8 @@ class DaxEngine:
                 values.append(None)
                 if len(self.errors) < 50:
                     self.errors.append(f"{key}: {e}")
+            if mkey is not None:
+                memo[mkey] = values[-1]
         # expanded frame rows align 1:1 with the base table (left joins on unique keys)
         self.base[table][key] = pd.Series(values, dtype=object).values
         self._invalidate()
@@ -618,9 +754,7 @@ class DaxEngine:
     # ========================================================= evaluate ==
     def eval(self, node, ctx: Ctx):
         kind = node[0]
-        if kind == "num":
-            return node[1]
-        if kind == "str":
+        if kind in ("num", "str", "const"):
             return node[1]
         if kind == "missing":
             return MISSING
@@ -677,6 +811,10 @@ class DaxEngine:
 
     def _measure(self, name, ctx: Ctx):
         ast = parse_dax(self.measures[name])
+        if ctx.rows and self._transition_free(name, ctx):
+            # the row filters added by the transition sit on tables with no relationship to the
+            # measure's tables, so they cannot change its value (e.g. a parameter value measure)
+            ctx = Ctx(ctx.filters, (), ctx.env)
         c2 = self._transition(ctx)
         ck = (name, c2.filters)
         if ck in self._eval_cache:
@@ -817,6 +955,16 @@ class DaxEngine:
             tv = self.table(args[0], ctx)
             return TableVal(tv.df.drop_duplicates(subset=[c for c in tv.df.columns if c != "__idx"]),
                             tv.lineage, ident="DISTINCT")
+        if name == "TREATAS":
+            # the rows of a table expression applied as a filter on other columns (virtual relationship)
+            tv = self.table(args[0], ctx)
+            targets = self._cols_of(args[1:])
+            data = [c for c in tv.df.columns if c != "__idx"]
+            if len(data) != len(targets):
+                raise DaxError("TREATAS: the table and the target columns differ in number")
+            df = tv.df[data].copy()
+            df.columns = targets
+            return TableVal(df.drop_duplicates(), targets, None, "TREATAS:" + ",".join(targets))
         if name == "ALLSELECTED":
             keys = self._cols_of(args)
             if not keys:
@@ -1070,12 +1218,71 @@ class DaxEngine:
         if len(cols) > 1:
             raise DaxError("Boolean filter over several columns is not supported")
         key = cols[0]
+        fast = self._eq_fast(node, key, ctx)
+        if fast is not None:
+            return ColF(key, fast)
         allowed = []
         for v in self.domain(key):
             rc = RowCtx("bool", {key: v}, (key,))
             if _truthy(self.eval(node, Ctx(ctx.filters, ctx.rows + (rc,), ctx.env))):
                 allowed.append(_norm(v))
         return ColF(key, frozenset(allowed))
+
+    def _eq_fast(self, node, key, ctx):
+        """'T'[c] = <value>: the matching column values from an index instead of evaluating the
+        predicate for every distinct value. Mirrors _cmp_pair exactly; None = use the general path."""
+        if not (node[0] == "bin" and node[1] == "="):
+            return None
+        a, b = node[2], node[3]
+        col, other = (a, b) if a[0] == "col" else (b, a) if b[0] == "col" else (None, None)
+        if col is None or _key(col[1], col[2]) != key or any(n[0] == "col" for n in _walk(other)):
+            return None
+        v = _py(self.eval(other, ctx))
+        if v is None or isinstance(v, bool):
+            return None
+        kind = "str" if isinstance(v, str) else "dt" if isinstance(v, datetime) else \
+            "num" if isinstance(v, (int, float)) else None
+        if kind is None:
+            return None
+        cache = self._eq_cache
+        idx = cache.get((key, kind))
+        if idx is None:
+            idx = cache[(key, kind)] = self._eq_index(key, kind)
+        if idx is False:
+            return None
+        if kind == "str":
+            hits = idx[0].get(v.lower(), []) + idx[1].get(v, [])
+        else:
+            hits = idx.get(_norm(v) if kind == "num" else v, [])
+        return frozenset(_norm(x) for x in hits)
+
+    def _eq_index(self, key, kind):
+        if kind == "str":
+            low, exact = {}, {}
+            for d in self.domain(key):
+                if isinstance(d, str):
+                    low.setdefault(d.lower(), []).append(d)
+                else:
+                    k = "" if d is None else str(int(d)) if isinstance(d, bool) else str(d)
+                    exact.setdefault(k, []).append(d)
+            return low, exact
+        out = {}
+        for d in self.domain(key):
+            if isinstance(d, str):
+                return False                  # compared as text: general path
+            if kind == "num":
+                if isinstance(d, datetime):
+                    continue                  # never equal to a number
+                k = 0 if d is None else int(d) if isinstance(d, bool) else _norm(d)
+            else:
+                if d is None:
+                    k = datetime.min
+                elif isinstance(d, datetime):
+                    k = d
+                else:
+                    return False
+            out.setdefault(k, []).append(d)
+        return out
 
     # ------------------------------------------------------- functions --
     def _func(self, name, args, ctx: Ctx):
