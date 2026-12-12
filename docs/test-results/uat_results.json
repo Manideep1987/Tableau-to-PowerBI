@@ -146,7 +146,7 @@
       "requirement": "Output must be a Power BI report",
       "steps": "Download PBIP zip; inspect structure",
       "expected": "PBIP with TMDL semantic model and PBIR report; all JSON valid; every visual field exists in the model",
-      "actual": "files: Superstore_Sales.twb: 50, Finance_CustomSQL.twb: 24, HR_Analytics.twbx: 23, Invoice_Health.twb: 37",
+      "actual": "files: Superstore_Sales.twb: 50, Finance_CustomSQL.twb: 24, HR_Analytics.twbx: 24, Invoice_Health.twb: 37",
       "status": "PASS",
       "evidence": ""
     },
@@ -196,7 +196,7 @@
       "requirement": "UI must be very simple",
       "steps": "Playwright walkthrough: 4-step flow, responsive, dark mode, no JS errors",
       "expected": "All UI checks pass",
-      "actual": "22/22 UI checks passed",
+      "actual": "24/24 UI checks passed",
       "status": "PASS",
       "evidence": "screenshots/"
     },
@@ -206,7 +206,7 @@
       "requirement": "Interactive response times",
       "steps": "Measure conversion and validation time",
       "expected": "Conversion < 5 s, validation < 60 s per sample workbook",
-      "actual": "Superstore_Sales.twb: convert 0.01s, validate 9.8s; Finance_CustomSQL.twb: convert 0.0s, validate 0.6s; HR_Analytics.twbx: convert 0.0s, validate 0.4s; Invoice_Health.twb: convert 0.0s, validate 3.0s",
+      "actual": "Superstore_Sales.twb: convert 0.01s, validate 10.4s; Finance_CustomSQL.twb: convert 0.0s, validate 0.7s; HR_Analytics.twbx: convert 0.0s, validate 0.5s; Invoice_Health.twb: convert 0.01s, validate 3.3s",
       "status": "PASS",
       "evidence": ""
     },
@@ -246,7 +246,7 @@
       "requirement": "Numbers of both reports must match",
       "steps": "Run full validation on the 4 samples",
       "expected": "No FAIL / ERROR",
-      "actual": "Superstore_Sales.twb: {'PASS': 48, 'WARN': 2, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'PENDING': 3, 'N/A': 1, 'total': 54, 'pass_rate': 96.0, 'overall': 'WARN'}; Finance_CustomSQL.twb: {'PASS': 26, 'WARN': 0, 'FAIL': 0, 'ERROR': 0, 'SKIP': 1, 'PENDING': 3, 'N/A': 1, 'total': 31, 'pass_rate': 100.0, 'overall': 'PASS'}; HR_Analytics.twbx: {'PASS': 28, 'WARN': 0, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'PENDING': 3, 'N/A': 1, 'total': 32, 'pass_rate': 100.0, 'overall': 'PASS'}; Invoice_Health.twb: {'PASS': 43, 'WARN': 0, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'PENDING': 3, 'N/A': 0, 'total': 46, 'pass_rate': 100.0, 'overall': 'PASS'}",
+      "actual": "Superstore_Sales.twb: {'PASS': 49, 'WARN': 2, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'PENDING': 3, 'N/A': 1, 'total': 55, 'pass_rate': 96.1, 'overall': 'WARN'}; Finance_CustomSQL.twb: {'PASS': 27, 'WARN': 0, 'FAIL': 0, 'ERROR': 0, 'SKIP': 1, 'PENDING': 3, 'N/A': 1, 'total': 32, 'pass_rate': 100.0, 'overall': 'PASS'}; HR_Analytics.twbx: {'PASS': 29, 'WARN': 0, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'PENDING': 3, 'N/A': 1, 'total': 33, 'pass_rate': 100.0, 'overall': 'PASS'}; Invoice_Health.twb: {'PASS': 44, 'WARN': 0, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'PENDING': 3, 'N/A': 0, 'total': 47, 'pass_rate': 100.0, 'overall': 'PASS'}",
       "status": "PASS",
       "evidence": ""
     },
@@ -649,6 +649,18 @@
       "detail": ""
     },
     {
+      "id": "UI-23",
+      "name": "Assessment tab: Direct / Partial / Redesign by artefact, hours, sprints and cost",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
+      "id": "UI-24",
+      "name": "Portfolio assessment of the 4 samples with a sprint plan",
+      "status": "PASS",
+      "detail": ""
+    },
+    {
       "id": "UI-20",
       "name": "Responsive at phone width (no horizontal scroll)",
       "status": "PASS",
@@ -668,7 +680,7 @@
     }
   ],
   "pytest": {
-    "passed": 163,
+    "passed": 188,
     "failed": 0,
     "skipped": 0
   },
@@ -676,22 +688,22 @@
     "Superstore_Sales.twb": {
       "workbook": "Superstore_Sales",
       "binding": "SQLite: superstore.db",
-      "started": "2026-11-07T09:22:37",
-      "duration_s": 9.76,
+      "started": "2026-12-12T04:39:49",
+      "duration_s": 10.36,
       "tolerance": {
         "absolute": 0.01,
         "relative": 1e-06
       },
       "summary": {
-        "PASS": 48,
+        "PASS": 49,
         "WARN": 2,
         "FAIL": 0,
         "ERROR": 0,
         "SKIP": 0,
         "PENDING": 3,
         "N/A": 1,
-        "total": 54,
-        "pass_rate": 96.0,
+        "total": 55,
+        "pass_rate": 96.1,
         "overall": "WARN"
       },
       "checks": [
@@ -749,6 +761,16 @@
           "status": "PASS",
           "detail": "21/21 source columns in the semantic model",
           "data": {},
+          "gate": 1
+        },
+        {
+          "layer": "L1 Metadata",
+          "name": "Power BI Desktop load rules",
+          "status": "PASS",
+          "detail": "No calculated column uses a user function, no duplicate names, no RELATED() across a many-to-many relationship",
+          "data": {
+            "findings": []
+          },
           "gate": 1
         },
         {
@@ -10740,8 +10762,8 @@
           "gate": 1,
           "name": "Data contract",
           "status": "PASS",
-          "automated_checks": 11,
-          "passed": 11,
+          "automated_checks": 12,
+          "passed": 12,
           "failed": 0,
           "warnings": 0,
           "pending_human_checks": []
@@ -10890,21 +10912,21 @@
     "Finance_CustomSQL.twb": {
       "workbook": "Finance_CustomSQL",
       "binding": "SQLite: superstore.db",
-      "started": "2026-11-07T09:22:47",
-      "duration_s": 0.61,
+      "started": "2026-12-12T04:39:59",
+      "duration_s": 0.66,
       "tolerance": {
         "absolute": 0.01,
         "relative": 1e-06
       },
       "summary": {
-        "PASS": 26,
+        "PASS": 27,
         "WARN": 0,
         "FAIL": 0,
         "ERROR": 0,
         "SKIP": 1,
         "PENDING": 3,
         "N/A": 1,
-        "total": 31,
+        "total": 32,
         "pass_rate": 100.0,
         "overall": "PASS"
       },
@@ -10963,6 +10985,16 @@
           "status": "PASS",
           "detail": "9/9 source columns in the semantic model",
           "data": {},
+          "gate": 1
+        },
+        {
+          "layer": "L1 Metadata",
+          "name": "Power BI Desktop load rules",
+          "status": "PASS",
+          "detail": "No calculated column uses a user function, no duplicate names, no RELATED() across a many-to-many relationship",
+          "data": {
+            "findings": []
+          },
           "gate": 1
         },
         {
@@ -13374,8 +13406,8 @@
           "gate": 1,
           "name": "Data contract",
           "status": "PASS",
-          "automated_checks": 10,
-          "passed": 10,
+          "automated_checks": 11,
+          "passed": 11,
           "failed": 0,
           "warnings": 0,
           "pending_human_checks": []
@@ -13493,21 +13525,21 @@
     "HR_Analytics.twbx": {
       "workbook": "HR_Analytics",
       "binding": "SQLite: superstore.db; Packaged files: Data/hr/employees.csv",
-      "started": "2026-11-07T09:22:48",
-      "duration_s": 0.37,
+      "started": "2026-12-12T04:40:00",
+      "duration_s": 0.46,
       "tolerance": {
         "absolute": 0.01,
         "relative": 1e-06
       },
       "summary": {
-        "PASS": 28,
+        "PASS": 29,
         "WARN": 0,
         "FAIL": 0,
         "ERROR": 0,
         "SKIP": 0,
         "PENDING": 3,
         "N/A": 1,
-        "total": 32,
+        "total": 33,
         "pass_rate": 100.0,
         "overall": "PASS"
       },
@@ -13566,6 +13598,16 @@
           "status": "PASS",
           "detail": "10/10 source columns in the semantic model",
           "data": {},
+          "gate": 1
+        },
+        {
+          "layer": "L1 Metadata",
+          "name": "Power BI Desktop load rules",
+          "status": "PASS",
+          "detail": "No calculated column uses a user function, no duplicate names, no RELATED() across a many-to-many relationship",
+          "data": {
+            "findings": []
+          },
           "gate": 1
         },
         {
@@ -18102,8 +18144,8 @@
           "gate": 1,
           "name": "Data contract",
           "status": "PASS",
-          "automated_checks": 10,
-          "passed": 10,
+          "automated_checks": 11,
+          "passed": 11,
           "failed": 0,
           "warnings": 0,
           "pending_human_checks": []
@@ -18184,7 +18226,7 @@
           },
           {
             "metric": "Manual effort (estimate)",
-            "value": 0,
+            "value": 5,
             "unit": "minutes",
             "detail": "45/unsupported calc, 10/review item, 5/warning, 20/manual action, 30/failed and 15/warned check"
           }
@@ -18219,21 +18261,21 @@
     "Invoice_Health.twb": {
       "workbook": "Invoice_Health",
       "binding": "SQLite: superstore.db",
-      "started": "2026-11-07T09:22:48",
-      "duration_s": 3.02,
+      "started": "2026-12-12T04:40:00",
+      "duration_s": 3.34,
       "tolerance": {
         "absolute": 0.01,
         "relative": 1e-06
       },
       "summary": {
-        "PASS": 43,
+        "PASS": 44,
         "WARN": 0,
         "FAIL": 0,
         "ERROR": 0,
         "SKIP": 0,
         "PENDING": 3,
         "N/A": 0,
-        "total": 46,
+        "total": 47,
         "pass_rate": 100.0,
         "overall": "PASS"
       },
@@ -18292,6 +18334,16 @@
           "status": "PASS",
           "detail": "23/23 source columns in the semantic model",
           "data": {},
+          "gate": 1
+        },
+        {
+          "layer": "L1 Metadata",
+          "name": "Power BI Desktop load rules",
+          "status": "PASS",
+          "detail": "No calculated column uses a user function, no duplicate names, no RELATED() across a many-to-many relationship",
+          "data": {
+            "findings": []
+          },
           "gate": 1
         },
         {
@@ -23343,8 +23395,8 @@
           "gate": 1,
           "name": "Data contract",
           "status": "PASS",
-          "automated_checks": 11,
-          "passed": 11,
+          "automated_checks": 12,
+          "passed": 12,
           "failed": 0,
           "warnings": 0,
           "pending_human_checks": []

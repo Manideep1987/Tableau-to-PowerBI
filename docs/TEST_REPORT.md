@@ -4,19 +4,19 @@
 |---|---|
 | Product | Tableau to Power BI Migrator v1.0.0 |
 | Document | Test strategy, execution evidence and UAT sign-off |
-| Executed | 2026-11-07 09:24 |
+| Executed | 2026-12-12 04:41 |
 | Prepared by | Claude Code (automated test campaign) |
 | Environment | Python 3.13.18 · Linux · Chromium (Playwright) |
 
 ## 1. Executive summary
 
-* **Automated tests:** 163 passed, 0 failed, 0 skipped (257.6 s).
-* **UI walkthrough (real browser):** 27/27 checks passed.
+* **Automated tests:** 188 passed, 0 failed, 0 skipped (270.0 s).
+* **UI walkthrough (real browser):** 29/29 checks passed.
 * **UAT:** 39/39 cases passed.
-* **Superstore_Sales.twb:** 48 PASS · 2 WARN · 0 FAIL · 0 ERROR · 0 SKIP. Overall **WARN**.
-* **Finance_CustomSQL.twb:** 26 PASS · 0 WARN · 0 FAIL · 0 ERROR · 1 SKIP. Overall **PASS**.
-* **HR_Analytics.twbx:** 28 PASS · 0 WARN · 0 FAIL · 0 ERROR · 0 SKIP. Overall **PASS**.
-* **Invoice_Health.twb:** 43 PASS · 0 WARN · 0 FAIL · 0 ERROR · 0 SKIP. Overall **PASS**.
+* **Superstore_Sales.twb:** 49 PASS · 2 WARN · 0 FAIL · 0 ERROR · 0 SKIP. Overall **WARN**.
+* **Finance_CustomSQL.twb:** 27 PASS · 0 WARN · 0 FAIL · 0 ERROR · 1 SKIP. Overall **PASS**.
+* **HR_Analytics.twbx:** 29 PASS · 0 WARN · 0 FAIL · 0 ERROR · 0 SKIP. Overall **PASS**.
+* **Invoice_Health.twb:** 44 PASS · 0 WARN · 0 FAIL · 0 ERROR · 0 SKIP. Overall **PASS**.
 * **Defect injection:** 11/11 injected conversion defects were detected by the validator.
 * **Differential fuzzing:** 2000/2000 random calculations and worksheets reconcile cell by cell (Tableau engine vs DAX engine) after fixing the defects it found (D-11 to D-20).
 * **Verdict:** every number in the four sample reports matches Tableau. The exception is one documented Power BI limitation (a parameter-driven calculated column, reported as WARN). Gates 1-2 pass on all samples. Gates 3-5 wait on human checks (click paths, live identity tests, business sign-off), which this campaign records as PENDING instead of simulating.
@@ -52,17 +52,19 @@ Data: deterministic generator (`samples/generate_samples.py`, seed 42): 3,000 or
 
 | Test module | Passed | Failed | Skipped |
 |---|---|---|---|
+| test_assessment | 11 | 0 | 0 |
 | test_converter_pbip | 24 | 0 | 0 |
 | test_engines | 12 | 0 | 0 |
 | test_guide_features | 23 | 0 | 0 |
 | test_parser | 18 | 0 | 0 |
+| test_relationship_patterns | 14 | 0 | 0 |
 | test_robustness | 8 | 0 | 0 |
 | test_translation | 46 | 0 | 0 |
 | test_validation | 23 | 0 | 0 |
 | test_web_live | 9 | 0 | 0 |
-| **Total** | 163 | 0 | 0 |
+| **Total** | 188 | 0 | 0 |
 
-`163 passed in 256.93s (0:04:16)`. Full log: `docs/test-results/pytest.log`; JUnit: `docs/test-results/pytest.xml`.
+`188 passed in 269.20s (0:04:29)`. Full log: `docs/test-results/pytest.log`; JUnit: `docs/test-results/pytest.xml`.
 
 ## 5. UAT test cases
 
@@ -82,17 +84,17 @@ Data: deterministic generator (`samples/generate_samples.py`, seed 42): 3,000 or
 | UAT-11 | Dashboards to report pages | Dashboards must be converted | Review Report layout tab | 2 dashboard pages keep zone positions; quick filter and parameter control become slicers; text becomes a text box | {"Executive Overview": ["textbox", "multiRowCard", "stackedBarChart", "lineChart", "clusteredBarChart", "pieChart", "slicer", "slicer"], "Customer Insights": ["stackedBarChart", "tableEx", "scatterChart", "filledMap"]} | **PASS** |
 | UAT-12 | Worksheets to visuals | Each worksheet must become the equivalent visual | Compare marks/shelves with visual types | Bar->bar/column, Line->line, Text->table/matrix/card, Pie->pie, Circle(measure x measure)->scatter, Multipolygon->filled map | {"Sales by Region": "stackedBarChart", "Monthly Trend": "lineChart", "Category Profitability": "clusteredBarChart", "Segment Matrix": "pivotTable", "Top Customers": "stackedBarChart", "Sales Share": "pieChart", "Profit vs Sales": "scatterChart", "KPI Summary": "multiRowCard", "Running Sales by Quarter": "lineChart", "State Map": "filledMap", "Sub-Category Rank": "tableEx", "Customer Tiers": "table | **PASS** |
 | UAT-13 | NULL handling | NULL semantics must give identical numbers | Validate worksheets: Performance Mix, Tenure Distribution, Salary Benchmark | NULL performance score stays NULL (not FALSE); all cells match | Performance Mix: PASS (3/3 cells match); Tenure Distribution: PASS (12/12 cells match); Salary Benchmark: PASS (90/90 cells match) | **PASS** |
-| UAT-14 | Power BI project output | Output must be a Power BI report | Download PBIP zip; inspect structure | PBIP with TMDL semantic model and PBIR report; all JSON valid; every visual field exists in the model | files: Superstore_Sales.twb: 50, Finance_CustomSQL.twb: 24, HR_Analytics.twbx: 23, Invoice_Health.twb: 37 | **PASS** |
+| UAT-14 | Power BI project output | Output must be a Power BI report | Download PBIP zip; inspect structure | PBIP with TMDL semantic model and PBIR report; all JSON valid; every visual field exists in the model | files: Superstore_Sales.twb: 50, Finance_CustomSQL.twb: 24, HR_Analytics.twbx: 24, Invoice_Health.twb: 37 | **PASS** |
 | UAT-15 | Validator detects wrong conversions | Validation must catch number differences | Inject 9 realistic defects (see section 7) and re-validate | Every injected defect is detected (FAIL) | 11/11 detected | **PASS** |
 | UAT-16 | Tableau to DAX equivalents | Tool must tell the DAX equivalent of Tableau calculations | Open DAX reference; search | Reference of functions and structural mappings generated by the converter | 76 functions ({'Aggregation': 13, 'Logical': 9, 'String': 12, 'Number': 8, 'Date': 14, 'LOD': 5, 'Table calc': 13, 'Parameter': 1, 'Security': 1}); 35 structural mappings | **PASS** |
 | UAT-17 | Formula translator | Users can translate any formula | Translate an LOD and an invalid formula in the UI | DAX returned; syntax error explained | UI-16, UI-17 PASS | **PASS** |
 | UAT-18 | Compare exported reports | Validate numbers of both reports from exports | Upload a Tableau crosstab CSV and a Power BI export with one seeded difference | Formatted numbers parsed; the single different row is reported | UI-19 PASS | **PASS** |
-| UAT-19 | Simple UI following design principles | UI must be very simple | Playwright walkthrough: 4-step flow, responsive, dark mode, no JS errors | All UI checks pass | 22/22 UI checks passed | **PASS** |
-| UAT-20 | Performance | Interactive response times | Measure conversion and validation time | Conversion < 5 s, validation < 60 s per sample workbook | Superstore_Sales.twb: convert 0.01s, validate 9.8s; Finance_CustomSQL.twb: convert 0.0s, validate 0.6s; HR_Analytics.twbx: convert 0.0s, validate 0.4s; Invoice_Health.twb: convert 0.0s, validate 3.0s | **PASS** |
+| UAT-19 | Simple UI following design principles | UI must be very simple | Playwright walkthrough: 4-step flow, responsive, dark mode, no JS errors | All UI checks pass | 24/24 UI checks passed | **PASS** |
+| UAT-20 | Performance | Interactive response times | Measure conversion and validation time | Conversion < 5 s, validation < 60 s per sample workbook | Superstore_Sales.twb: convert 0.01s, validate 10.4s; Finance_CustomSQL.twb: convert 0.0s, validate 0.7s; HR_Analytics.twbx: convert 0.0s, validate 0.5s; Invoice_Health.twb: convert 0.01s, validate 3.3s | **PASS** |
 | UAT-21 | Live validation (Tableau Server + Power BI service) | Validate published reports | Run live_validate against Tableau REST and Power BI executeQueries stubs | PAT sign-in, view data download, DAX executeQueries, comparison PASS | test_live_validation_against_stub: passed | **PASS** |
 | UAT-22 | Error handling | Bad input must be handled gracefully | Upload a PDF, a corrupt .twbx, nothing, a path-traversal sample name | 400/404 with a clear message; no crash | test_upload_and_errors: passed | **PASS** |
 | UAT-23 | Known limitations reported | The tool must be transparent about what it cannot do | Review WARN/SKIP checks and issues | Parameter-driven calculated column -> WARN with fix; custom SQL parameter scenario -> SKIP with instruction | Parameter is used in custom SQL: Power BI applies it at refresh (Power Query parameter); re-run validation after changin | **PASS** |
-| UAT-24 | Overall number parity | Numbers of both reports must match | Run full validation on the 4 samples | No FAIL / ERROR | Superstore_Sales.twb: {'PASS': 48, 'WARN': 2, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'PENDING': 3, 'N/A': 1, 'total': 54, 'pass_rate': 96.0, 'overall': 'WARN'}; Finance_CustomSQL.twb: {'PASS': 26, 'WARN': 0, 'FAIL': 0, 'ERROR': 0, 'SKIP': 1, 'PENDING': 3, 'N/A': 1, 'total': 31, 'pass_rate': 100.0, 'overall': 'PASS'}; HR_Analytics.twbx: {'PASS': 28, 'WARN': 0, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'PENDING' | **PASS** |
+| UAT-24 | Overall number parity | Numbers of both reports must match | Run full validation on the 4 samples | No FAIL / ERROR | Superstore_Sales.twb: {'PASS': 49, 'WARN': 2, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'PENDING': 3, 'N/A': 1, 'total': 55, 'pass_rate': 96.1, 'overall': 'WARN'}; Finance_CustomSQL.twb: {'PASS': 27, 'WARN': 0, 'FAIL': 0, 'ERROR': 0, 'SKIP': 1, 'PENDING': 3, 'N/A': 1, 'total': 32, 'pass_rate': 100.0, 'overall': 'PASS'}; HR_Analytics.twbx: {'PASS': 29, 'WARN': 0, 'FAIL': 0, 'ERROR': 0, 'SKIP': 0, 'PENDING' | **PASS** |
 | UAT-25 | Canonical IR v0.1.0 | Guide 6: versioned JSON IR with stable IDs, deps, confidence | Build ir.json for the 4 samples; validate against schemas/ir-0.1.0.schema.json; build twice | Schema-valid and deterministic | Superstore_Sales.twb: 0 schema errors; Finance_CustomSQL.twb: 0 schema errors; HR_Analytics.twbx: 0 schema errors; Invoice_Health.twb: 0 schema errors | **PASS** |
 | UAT-26 | Secure ingestion | Guide 15: XML entity / ZIP path attacks | Upload a .twbx with ../ paths, a 30 MB zero-filled member, and a TWB with an external entity | All three rejected with a clear error; no file written to disk | path traversal / zip bomb / XXE tests: passed | **PASS** |
 | UAT-27 | Unknown nodes preserved | Guide 6: preserve unknown node + review flag | Parse a workbook with an unrecognised element | Listed with XPath; parse completeness < 100% | test_unknown_nodes_preserved_with_xpath: passed; Superstore completeness 100.0% | **PASS** |
@@ -112,11 +114,11 @@ Data: deterministic generator (`samples/generate_samples.py`, seed 42): 3,000 or
 
 ### 6.1 Superstore_Sales.twb: **WARN**
 
-Conversion: 3 tables, 3 relationships, 25 measures, 18 calculated columns, 9 pages, 19 visuals in 0.01 s; validation 9.8 s.
+Conversion: 3 tables, 3 relationships, 25 measures, 18 calculated columns, 9 pages, 19 visuals in 0.01 s; validation 10.4 s.
 
 | Gate | Status | Automated (pass / fail / warn) | Pending human checks |
 |---|---|---|---|
-| 1 Data contract | **PASS** | 11 (11 / 0 / 0) |  |
+| 1 Data contract | **PASS** | 12 (12 / 0 / 0) |  |
 | 2 Numeric / KPI parity | **WARN** | 28 (27 / 0 / 1) |  |
 | 3 Interactions | **WARN** | 11 (10 / 0 / 1) | Click paths, slicer defaults, tooltips, drillthrough |
 | 4 Security (RLS) | **PENDING** | 1 (0 / 0 / 0) | Confirm no row-level security requirement |
@@ -132,6 +134,7 @@ Verdict: **Automated gates passed with warnings; human checks pending**. Readine
 | 1 | L1 Metadata | Dashboards converted to pages | **PASS** | 2/2 dashboards -> report pages |
 | 1 | L1 Metadata | Worksheet filters converted | **PASS** | 7/7 worksheet filters -> visual-level filters |
 | 1 | L1 Metadata | Columns mapped | **PASS** | 21/21 source columns in the semantic model |
+| 1 | L1 Metadata | Power BI Desktop load rules | **PASS** | No calculated column uses a user function, no duplicate names, no RELATED() across a many-to-many relationship |
 | 1 | L1 Metadata | Relationships converted | **PASS** | 2/2 Tableau relationships -> model relationships (joins flattened: 0) |
 | 1 | L2 Data | Nullability contract - Superstore | **PASS** | Every column with NULLs in the data is treated as nullable by the conversion |
 | 1 | L2 Data | Row count - Superstore | **PASS** | Tableau data source rows 3,000 vs Power BI 'Orders' rows 3,000 |
@@ -183,11 +186,11 @@ Verdict: **Automated gates passed with warnings; human checks pending**. Readine
 
 ### 6.2 Finance_CustomSQL.twb: **PASS**
 
-Conversion: 1 tables, 1 relationships, 13 measures, 3 calculated columns, 2 pages, 4 visuals in 0.00 s; validation 0.6 s.
+Conversion: 1 tables, 1 relationships, 13 measures, 3 calculated columns, 2 pages, 4 visuals in 0.00 s; validation 0.7 s.
 
 | Gate | Status | Automated (pass / fail / warn) | Pending human checks |
 |---|---|---|---|
-| 1 Data contract | **PASS** | 10 (10 / 0 / 0) |  |
+| 1 Data contract | **PASS** | 11 (11 / 0 / 0) |  |
 | 2 Numeric / KPI parity | **PASS** | 10 (9 / 0 / 0) |  |
 | 3 Interactions | **PENDING** | 7 (7 / 0 / 0) | Click paths, slicer defaults, tooltips, drillthrough |
 | 4 Security (RLS) | **PENDING** | 1 (0 / 0 / 0) | Confirm no row-level security requirement |
@@ -203,6 +206,7 @@ Verdict: **Automated gates passed; human checks pending**. Readiness: Parse comp
 | 1 | L1 Metadata | Dashboards converted to pages | **PASS** | 1/1 dashboards -> report pages |
 | 1 | L1 Metadata | Worksheet filters converted | **PASS** | 1/1 worksheet filters -> visual-level filters |
 | 1 | L1 Metadata | Columns mapped | **PASS** | 9/9 source columns in the semantic model |
+| 1 | L1 Metadata | Power BI Desktop load rules | **PASS** | No calculated column uses a user function, no duplicate names, no RELATED() across a many-to-many relationship |
 | 1 | L1 Metadata | Relationships converted | **PASS** | 0/0 Tableau relationships -> model relationships (joins flattened: 1) |
 | 1 | L2 Data | Nullability contract - Finance Orders | **PASS** | Every column with NULLs in the data is treated as nullable by the conversion |
 | 1 | L2 Data | Row count - Finance Orders | **PASS** | Tableau data source rows 2,672 vs Power BI 'Finance Orders' rows 2,672 |
@@ -231,17 +235,17 @@ Verdict: **Automated gates passed; human checks pending**. Readiness: Parse comp
 
 ### 6.3 HR_Analytics.twbx: **PASS**
 
-Conversion: 1 tables, 1 relationships, 9 measures, 6 calculated columns, 2 pages, 6 visuals in 0.00 s; validation 0.4 s.
+Conversion: 1 tables, 1 relationships, 9 measures, 6 calculated columns, 2 pages, 6 visuals in 0.00 s; validation 0.5 s.
 
 | Gate | Status | Automated (pass / fail / warn) | Pending human checks |
 |---|---|---|---|
-| 1 Data contract | **PASS** | 10 (10 / 0 / 0) |  |
+| 1 Data contract | **PASS** | 11 (11 / 0 / 0) |  |
 | 2 Numeric / KPI parity | **PASS** | 10 (10 / 0 / 0) |  |
 | 3 Interactions | **PENDING** | 8 (8 / 0 / 0) | Click paths, slicer defaults, tooltips, drillthrough |
 | 4 Security (RLS) | **PENDING** | 1 (0 / 0 / 0) | Confirm no row-level security requirement |
 | 5 Business UAT | **PENDING** | 0 (0 / 0 / 0) | Business owner sign-off |
 
-Verdict: **Automated gates passed; human checks pending**. Readiness: Parse completeness 100.0; Calculation pass rate 100.0; Visual openability n/a; Numeric parity 100.0; Security acceptance n/a; Manual effort (estimate) 0
+Verdict: **Automated gates passed; human checks pending**. Readiness: Parse completeness 100.0; Calculation pass rate 100.0; Visual openability n/a; Numeric parity 100.0; Security acceptance n/a; Manual effort (estimate) 5
 
 | Gate | Layer | Check | Status | Result |
 |---|---|---|---|---|
@@ -251,6 +255,7 @@ Verdict: **Automated gates passed; human checks pending**. Readiness: Parse comp
 | 1 | L1 Metadata | Dashboards converted to pages | **PASS** | 1/1 dashboards -> report pages |
 | 1 | L1 Metadata | Worksheet filters converted | **PASS** | 2/2 worksheet filters -> visual-level filters |
 | 1 | L1 Metadata | Columns mapped | **PASS** | 10/10 source columns in the semantic model |
+| 1 | L1 Metadata | Power BI Desktop load rules | **PASS** | No calculated column uses a user function, no duplicate names, no RELATED() across a many-to-many relationship |
 | 1 | L1 Metadata | Relationships converted | **PASS** | 0/0 Tableau relationships -> model relationships (joins flattened: 0) |
 | 1 | L2 Data | Nullability contract - Employees | **PASS** | Every column with NULLs in the data is treated as nullable by the conversion |
 | 1 | L2 Data | Row count - Employees | **PASS** | Tableau data source rows 400 vs Power BI 'employees.csv' rows 400 |
@@ -280,11 +285,11 @@ Verdict: **Automated gates passed; human checks pending**. Readiness: Parse comp
 
 ### 6.4 Invoice_Health.twb: **PASS**
 
-Conversion: 4 tables, 3 relationships, 13 measures, 5 calculated columns, 5 pages, 12 visuals in 0.00 s; validation 3.0 s.
+Conversion: 4 tables, 3 relationships, 13 measures, 5 calculated columns, 5 pages, 12 visuals in 0.01 s; validation 3.3 s.
 
 | Gate | Status | Automated (pass / fail / warn) | Pending human checks |
 |---|---|---|---|
-| 1 Data contract | **PASS** | 11 (11 / 0 / 0) |  |
+| 1 Data contract | **PASS** | 12 (12 / 0 / 0) |  |
 | 2 Numeric / KPI parity | **PASS** | 16 (16 / 0 / 0) |  |
 | 3 Interactions | **PENDING** | 11 (11 / 0 / 0) | Click paths, slicer defaults, tooltips, drillthrough |
 | 4 Security (RLS) | **PENDING** | 5 (5 / 0 / 0) | Live identity test (real users, groups, SSO) |
@@ -300,6 +305,7 @@ Verdict: **Automated gates passed; human checks pending**. Readiness: Parse comp
 | 1 | L1 Metadata | Dashboards converted to pages | **PASS** | 1/1 dashboards -> report pages |
 | 1 | L1 Metadata | Worksheet filters converted | **PASS** | 3/3 worksheet filters -> visual-level filters |
 | 1 | L1 Metadata | Columns mapped | **PASS** | 23/23 source columns in the semantic model |
+| 1 | L1 Metadata | Power BI Desktop load rules | **PASS** | No calculated column uses a user function, no duplicate names, no RELATED() across a many-to-many relationship |
 | 1 | L1 Metadata | Relationships converted | **PASS** | 3/3 Tableau relationships -> model relationships (joins flattened: 0) |
 | 1 | L2 Data | Nullability contract - Invoice Health | **PASS** | Every column with NULLs in the data is treated as nullable by the conversion |
 | 1 | L2 Data | Row count - Invoice Health | **PASS** | Tableau data source rows 1,500 vs Power BI 'FactInvoices' rows 1,500 |
@@ -538,7 +544,7 @@ ORDER BY 'Orders'[Order Date Quarter Start]
 | Projected Sales | SUM([sales]) * (1 + [Parameters].[Growth Rate]) | _Measures[Projected Sales] (measure) | (SUM('Finance Orders'[sales]) * (1 + [Growth Rate Value])) | rule:aggregate-measure | PASS |
 | Margin % | IF SUM([sales]) = 0 THEN NULL ELSE SUM([profit]) / SUM([sales]) END | _Measures[Margin %] (measure) | IF((SUM('Finance Orders'[sales]) = 0), BLANK(), DIVIDE(SUM('Finance Orders'[profit]), SUM('Finance Orders'[sales]))) | rule:aggregate-measure | PASS |
 | Fiscal Year | IF DATEPART('month', [order_date]) >= 7 THEN YEAR([order_date]) + 1 ELSE YEAR([order_date]) END | Finance Orders[Fiscal Year] (column) | IF((MONTH('Finance Orders'[order_date]) >= 7), (YEAR('Finance Orders'[order_date]) + 1), YEAR('Finance Orders'[order_date])) | rule:row-level-calculated-column | PASS |
-| Sales YoY Prior | LOOKUP(SUM([sales]), -1) | _Measures[Sales YoY Prior] (measure) | CALCULATE(SUM('Finance Orders'[sales]), OFFSET(-1, CALCULATETABLE(SUMMARIZE('Finance Orders', 'Finance Orders'[Fiscal Year]), ALLSELECTED('Finance Orders'[Fiscal Year])), ORDERBY('Finance Orders'[Fiscal Year]))) | rule:table-calc-window | PASS |
+| Sales YoY Prior | LOOKUP(SUM([sales]), -1) | _Measures[Sales YoY Prior] (measure) | IF(ISEMPTY(OFFSET(-1, CALCULATETABLE(SUMMARIZE('Finance Orders', 'Finance Orders'[Fiscal Year]), ALLSELECTED('Finance Orders'[Fiscal Year])), ORDERBY('Finance Orders'[Fiscal Year]))), BLANK(), CALCULATE(SUM('Finance Orders'[sales]), OFFSET(-1, CALCULATETABLE(SUMMARIZE('Finance Orders', 'Finance Orders'[Fiscal Year]), ALLSELECTED('Finance Orders'[Fiscal Year])), ORDERBY('Finance Orders'[Fiscal Year])))) | rule:table-calc-window | PASS |
 | Order Size | CASE [quantity] WHEN 1 THEN 'Single' WHEN 2 THEN 'Pair' ELSE 'Bulk' END | Finance Orders[Order Size] (column) | SWITCH('Finance Orders'[quantity], 1, "Single", 2, "Pair", "Bulk") | rule:row-level-calculated-column | PASS |
 | Loss Orders | SUM(IF [profit] < 0 THEN 1 ELSE 0 END) | _Measures[Loss Orders] (measure) | SUMX('Finance Orders', IF(('Finance Orders'[profit] < 0), 1, 0)) | rule:aggregate-measure | PASS |
 | Region Code | UPPER(LEFT([region], 1)) + STR(LEN([region])) | Finance Orders[Region Code] (column) | UPPER(LEFT('Finance Orders'[region], 1)) & CONVERT(LEN('Finance Orders'[region]), STRING) | rule:row-level-calculated-column | PASS |
@@ -680,6 +686,8 @@ Hand-written tests only cover the cases someone thought of. The fuzzer (`tests/f
 | UI-17 | Translator reports syntax errors | PASS |  |
 | UI-18 | DAX reference lists and searches functions | PASS | 76 entries |
 | UI-19 | Export comparison detects the seeded mismatch | PASS |  |
+| UI-23 | Assessment tab: Direct / Partial / Redesign by artefact, hours, sprints and cost | PASS |  |
+| UI-24 | Portfolio assessment of the 4 samples with a sprint plan | PASS |  |
 | UI-20 | Responsive at phone width (no horizontal scroll) | PASS | scrollWidth=390 |
 | UI-21 | Dark mode theme applies | PASS | rgb(17, 20, 26) |
 | UI-22 | No JavaScript errors | PASS |  |

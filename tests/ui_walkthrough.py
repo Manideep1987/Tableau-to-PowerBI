@@ -156,6 +156,24 @@ with sync_playwright() as p:
     page.screenshot(path=f"{OUT}/20_compare_exports.png", full_page=False)
     step("UI-19 Export comparison detects the seeded mismatch", page.inner_text("#compare-out .banner .big") == "FAIL")
 
+    page.click("nav button[data-view='convert']")
+    page.click("#result-tabs [data-tab='assessment']")
+    page.fill("#as-rate", "85")
+    page.click("#btn-reest")
+    page.wait_for_function("document.querySelector('#tab-body').innerText.includes('USD')")
+    page.screenshot(path=f"{OUT}/22_assessment.png", full_page=True)
+    body = page.text_content("#tab-body")
+    step("UI-23 Assessment tab: Direct / Partial / Redesign by artefact, hours, sprints and cost",
+         all(x in body for x in ("Direct", "Partial", "Redesign", "Timeline", "Cost", "Items needing work")))
+    page.click("nav button[data-view='portfolio']")
+    page.check("#pf-samples")
+    page.click("#btn-assess")
+    page.wait_for_selector("#portfolio-out .stats")
+    page.screenshot(path=f"{OUT}/23_portfolio.png", full_page=True)
+    out = page.inner_text("#portfolio-out")
+    step("UI-24 Portfolio assessment of the 4 samples with a sprint plan",
+         page.locator("#portfolio-out table").first.locator("tbody tr").count() == 4 and "Sprint plan" in out)
+
     mob = b.new_page(viewport={"width": 390, "height": 844}, device_scale_factor=SCALE)
     mob.goto(BASE + "/#convert")
     mob.wait_for_selector("[data-sample]")
