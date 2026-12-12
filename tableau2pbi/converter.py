@@ -196,6 +196,16 @@ class PbiPage:
     source: str = "dashboard"          # dashboard|worksheet
 
 
+def _auto_desc(cf) -> Optional[str]:
+    """Description for Copilot / Q&A: the Tableau description, else the Tableau formula it came from."""
+    if cf.description:
+        return cf.description
+    if not cf.formula or cf.kind != "formula":
+        return None
+    flat = " ".join(cf.formula.split())
+    return f"From Tableau calculation '{cf.caption}': " + (flat if len(flat) <= 300 else flat[:297] + "...")
+
+
 @dataclass
 class CalcMapping:
     datasource: str
@@ -938,13 +948,13 @@ class Converter:
                 continue
             if info.kind == "measure":
                 tbl = self.model.table(self.measure_table)
-                tbl.measures.append(PbiMeasure(info.name, res.expression, fmt, cf.description,
+                tbl.measures.append(PbiMeasure(info.name, res.expression, fmt, _auto_desc(cf),
                                                cf.folder, cf.internal_name, info.datatype))
             else:
                 tbl = self.model.table(info.table)
                 tbl.columns.append(PbiColumn(info.name, PBI_TYPES.get(info.datatype, "string"),
                                              expression=res.expression, format_string=fmt,
-                                             description=cf.description, folder=cf.folder,
+                                             description=_auto_desc(cf), folder=cf.folder,
                                              tableau_ref=cf.internal_name, nullable=info.nullable,
                                              hidden=cf.hidden))
             formula = cf.formula or self._describe_special(cf)
@@ -981,7 +991,7 @@ class Converter:
                     self.issue("error", "Calculation", cf.caption, f"Addressing variant not converted: {e}")
                     continue
                 self.model.table(self.measure_table).measures.append(
-                    PbiMeasure(name, res.expression, tableau_format_to_pbi(cf.default_format), cf.description,
+                    PbiMeasure(name, res.expression, tableau_format_to_pbi(cf.default_format), _auto_desc(cf),
                                cf.folder, cf.internal_name, info.datatype))
                 self.calc_mappings.append(CalcMapping(
                     ds.caption, f"{cf.caption} (compute using {along})", cf.formula, "measure", name,

@@ -1,0 +1,6 @@
+id,workbook,severity,category,object,finding,action,estimated_hours,source,owner,status
+R001,HR_Analytics,medium,Data sources,Employees,"extract, file path or connection settings to confirm",Point the Power Query parameters at the live source and set credentials,3.0,assessment,,OPEN
+R002,HR_Analytics,medium,Data source,Employees,File source 'Data/hr/employees.csv': set the Power Query parameter 'Employees File' to the file's full path (Transform data > Edit parameters) before refreshing.,Resolve before sign-off,,conversion,,OPEN
+R003,HR_Analytics,low,Validation: Interactions,"Click paths, slicer defaults, tooltips, drillthrough",Human check in Power BI Desktop: click each visual and slicer and compare with the Tableau dashboard.,Human check,,validation,,OPEN
+R004,HR_Analytics,low,Validation: Security,Confirm no row-level security requirement,Business owner confirms the published Tableau content had no server-side permissions or user filters that must be reproduced.,Human check,,validation,,OPEN
+R005,HR_Analytics,low,Validation: Business UAT,Business owner sign-off,Record the decision (approve / approve with redesign / reject) after reviewing gates 1-4.,Human check,,validation,,OPEN

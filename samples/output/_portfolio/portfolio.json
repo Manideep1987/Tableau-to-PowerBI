@@ -1,0 +1,179 @@
+{
+  "workbooks": 4,
+  "counts": {
+    "Direct": 128,
+    "Partial": 15,
+    "Redesign": 0
+  },
+  "hours": 60.0,
+  "complexity": {
+    "Low": 3,
+    "Medium": 1,
+    "High": 0,
+    "Very high": 0
+  },
+  "plan": [
+    {
+      "sprint": 1,
+      "hours": 60.0,
+      "work": [
+        {
+          "workbook": "HR_Analytics",
+          "hours": 8.6,
+          "part": "complete"
+        },
+        {
+          "workbook": "Finance_CustomSQL",
+          "hours": 10.0,
+          "part": "complete"
+        },
+        {
+          "workbook": "Invoice_Health",
+          "hours": 15.1,
+          "part": "complete"
+        },
+        {
+          "workbook": "Superstore_Sales",
+          "hours": 26.3,
+          "part": "complete"
+        }
+      ],
+      "weeks": "1-2"
+    }
+  ],
+  "settings": {
+    "validation_overhead": 0.2,
+    "pm_overhead": 0.1,
+    "sprint_weeks": 2,
+    "capacity_per_sprint": 60.0,
+    "hourly_rate": 85.0,
+    "currency": "USD",
+    "effort": {
+      "Data sources": [
+        1.0,
+        3.0,
+        8.0
+      ],
+      "Tables": [
+        0.25,
+        1.0,
+        3.0
+      ],
+      "Relationships": [
+        0.25,
+        1.0,
+        3.0
+      ],
+      "Row-level calculations": [
+        0.1,
+        0.75,
+        2.0
+      ],
+      "Aggregate calculations": [
+        0.1,
+        0.75,
+        2.0
+      ],
+      "LOD expressions": [
+        0.25,
+        1.5,
+        4.0
+      ],
+      "Table calculations": [
+        0.25,
+        1.5,
+        4.0
+      ],
+      "Groups, bins and sets": [
+        0.1,
+        0.5,
+        2.0
+      ],
+      "Parameters": [
+        0.25,
+        1.0,
+        2.0
+      ],
+      "Filters": [
+        0.05,
+        0.5,
+        1.5
+      ],
+      "Visuals": [
+        0.25,
+        1.0,
+        3.0
+      ],
+      "Dashboards": [
+        0.5,
+        2.0,
+        6.0
+      ],
+      "Actions": [
+        0.25,
+        1.0,
+        2.0
+      ],
+      "Security (RLS)": [
+        1.0,
+        2.0,
+        6.0
+      ],
+      "Unknown XML nodes": [
+        0.0,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "rows": [
+    {
+      "workbook": "Finance_CustomSQL",
+      "items": 21,
+      "Direct": 19,
+      "Partial": 2,
+      "Redesign": 0,
+      "portability_pct": 95,
+      "complexity": "Low",
+      "hours": 10.0,
+      "approach": "Lift and shift: convert, validate the numbers, sign off"
+    },
+    {
+      "workbook": "HR_Analytics",
+      "items": 21,
+      "Direct": 20,
+      "Partial": 1,
+      "Redesign": 0,
+      "portability_pct": 98,
+      "complexity": "Low",
+      "hours": 8.6,
+      "approach": "Lift and shift: convert, validate the numbers, sign off"
+    },
+    {
+      "workbook": "Invoice_Health",
+      "items": 37,
+      "Direct": 34,
+      "Partial": 3,
+      "Redesign": 0,
+      "portability_pct": 96,
+      "complexity": "Low",
+      "hours": 15.1,
+      "approach": "Lift and shift: convert, validate the numbers, sign off"
+    },
+    {
+      "workbook": "Superstore_Sales",
+      "items": 64,
+      "Direct": 55,
+      "Partial": 9,
+      "Redesign": 0,
+      "portability_pct": 93,
+      "complexity": "Medium",
+      "hours": 26.3,
+      "approach": "Lift and shift: convert, validate the numbers, sign off"
+    }
+  ],
+  "sprints": 1,
+  "weeks": 2,
+  "cost": 5100.0,
+  "failed": []
+}

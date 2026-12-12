@@ -12,6 +12,7 @@
     <div class="brand"><div class="brand-mark" aria-hidden="true"></div><span>Tableau → Power BI Migrator</span></div>
     <nav aria-label="Main">
       <button data-view="convert" aria-current="page">Workbench</button>
+      <button data-view="portfolio">Portfolio assessment</button>
       <button data-view="validate">Validation center</button>
       <button data-view="export">Export</button>
       <button data-view="translate">Formula translator</button>
@@ -79,6 +80,7 @@
       <div class="stats" id="stats"></div>
       <div class="tabs" role="tablist" id="result-tabs">
         <button role="tab" data-tab="inventory" aria-selected="true">Inventory<span class="count" id="c-inventory"></span></button>
+        <button role="tab" data-tab="assessment">Assessment<span class="count" id="c-assessment"></span></button>
         <button role="tab" data-tab="calcs">Mapping<span class="count" id="c-calcs"></span></button>
         <button role="tab" data-tab="data">Data &amp; SQL<span class="count" id="c-data"></span></button>
         <button role="tab" data-tab="model">Model<span class="count" id="c-model"></span></button>
@@ -89,6 +91,34 @@
       </div>
       <div id="tab-body"></div>
     </div>
+  </section>
+
+  <!-- ================================================================ PORTFOLIO -->
+  <section class="view" id="view-portfolio" hidden>
+    <h1>Portfolio assessment</h1>
+    <p class="lead">Assess many workbooks before migrating them. Each artefact is rated <b>Direct</b> (converted by a
+      tested rule), <b>Partial</b> (converted, needs review) or <b>Redesign</b> (no faithful Power BI equivalent).
+      Hours come from an editable effort model; sprints are filled to your team's capacity, quick wins first.</p>
+    <div class="grid-2">
+      <div class="panel">
+        <h2>Workbooks</h2>
+        <label class="field" for="pf-files" style="margin-top:0">.twb / .twbx files (select several)</label>
+        <input type="file" id="pf-files" accept=".twb,.twbx" multiple>
+        <label class="radio" style="margin-top:12px"><input type="checkbox" id="pf-samples">
+          <span>Include the sample workbooks</span></label>
+      </div>
+      <div class="panel">
+        <h2>Estimate settings</h2>
+        <div class="row">
+          <div><label class="field" for="pf-rate">Hourly rate (optional)</label><input type="number" id="pf-rate" min="0" step="1" placeholder="e.g. 85"></div>
+          <div><label class="field" for="pf-cur">Currency</label><input type="text" id="pf-cur" value="USD" maxlength="8"></div>
+          <div><label class="field" for="pf-cap">Team hours per sprint</label><input type="number" id="pf-cap" value="60" min="1" step="1"></div>
+          <div><label class="field" for="pf-weeks">Weeks per sprint</label><input type="number" id="pf-weeks" value="2" min="1" max="8" step="1"></div>
+        </div>
+        <div class="actions" style="margin-top:12px"><button class="btn primary" id="btn-assess">Assess portfolio</button></div>
+      </div>
+    </div>
+    <div id="portfolio-out" aria-live="polite"></div>
   </section>
 
   <!-- ================================================================ VALIDATE -->

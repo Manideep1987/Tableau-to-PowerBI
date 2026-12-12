@@ -1,51 +1,60 @@
 table _Measures
 	lineageTag: be4325f5-f32a-5868-8446-c527a8a5607a
 
+	/// From Tableau calculation 'Total Invoice Amount': SUM([Invoice Amount])
 	measure 'Total Invoice Amount' = SUM('FactInvoices'[Invoice Amount])
 		formatString: \$#,0;(\$#,0);\$#,0
 		lineageTag: 356b1772-a3f8-5217-a5db-54ccca902354
 
 		annotation TableauSource = Calculation_I01
 
+	/// From Tableau calculation 'On Time Paid Amount': SUM(IF [Paid Flag] = TRUE AND [Payment Date] <= [Due Date] THEN [Invoice Amount] ELSE 0 END)
 	measure 'On Time Paid Amount' = SUMX('FactInvoices', IF(IF((NOT ISBLANK(('FactInvoices'[Paid Flag] = TRUE())) && NOT(('FactInvoices'[Paid Flag] = TRUE()))) || (NOT ISBLANK(IF(ISBLANK('FactInvoices'[Payment Date]), BLANK(), ('FactInvoices'[Payment Date] <= 'FactInvoices'[Due Date]))) && NOT(IF(ISBLANK('FactInvoices'[Payment Date]), BLANK(), ('FactInvoices'[Payment Date] <= 'FactInvoices'[Due Date])))), FALSE(), IF(ISBLANK(('FactInvoices'[Paid Flag] = TRUE())) || ISBLANK(IF(ISBLANK('FactInvoices'[Payment Date]), BLANK(), ('FactInvoices'[Payment Date] <= 'FactInvoices'[Due Date]))), BLANK(), TRUE())), 'FactInvoices'[Invoice Amount], 0))
 		formatString: \$#,0;(\$#,0);\$#,0
 		lineageTag: 78e1ccd2-889b-582b-88ba-455027139844
 
 		annotation TableauSource = Calculation_I02
 
+	/// From Tableau calculation 'Paid Amount': SUM(IF [Paid Flag] THEN [Invoice Amount] END)
 	measure 'Paid Amount' = SUMX('FactInvoices', IF('FactInvoices'[Paid Flag], 'FactInvoices'[Invoice Amount]))
 		formatString: \$#,0;(\$#,0);\$#,0
 		lineageTag: 873a2356-50fe-5ff4-8fab-646ef0b7458f
 
 		annotation TableauSource = Calculation_I03
 
+	/// From Tableau calculation 'On-time %': [On Time Paid Amount] / [Paid Amount]
 	measure 'On-time %' = DIVIDE([On Time Paid Amount], [Paid Amount])
 		formatString: 0.0%
 		lineageTag: a9a8da03-ca94-5919-b4ea-d71d6c1f4679
 
 		annotation TableauSource = Calculation_I04
 
+	/// From Tableau calculation 'Overdue Invoices': SUM(IF ISNULL([Payment Date]) AND [Due Date] < #2025-12-31# THEN 1 ELSE 0 END)
 	measure 'Overdue Invoices' = SUMX('FactInvoices', IF((ISBLANK('FactInvoices'[Payment Date]) && ('FactInvoices'[Due Date] < DATE(2025, 12, 31))), 1, 0))
 		lineageTag: f1d01d10-0b2c-5989-9688-3c217e989a5d
 
 		annotation TableauSource = Calculation_I09
 
+	/// From Tableau calculation 'Invoice Count': COUNTD([Invoice ID])
 	measure 'Invoice Count' = DISTINCTCOUNTNOBLANK('FactInvoices'[Invoice ID])
 		lineageTag: d5772eb0-1866-59dd-bb47-302185e23c31
 
 		annotation TableauSource = Calculation_I10
 
+	/// From Tableau calculation 'Avg Days to Pay': AVG(DATEDIFF('day', [Invoice Date], [Payment Date]))
 	measure 'Avg Days to Pay' = AVERAGEX('FactInvoices', IF(ISBLANK('FactInvoices'[Payment Date]), BLANK(), DATEDIFF('FactInvoices'[Invoice Date], 'FactInvoices'[Payment Date], DAY)))
 		lineageTag: 36255249-d7a7-5db7-a570-f1229f8fa21c
 
 		annotation TableauSource = Calculation_I11
 
+	/// From Tableau calculation 'Selected Metric Amount': CASE [Parameters].[Status Selector] WHEN 'Late invoices' THEN SUM(IF [Payment Status] = 'Late' THEN [Invoice Amount] END) WHEN 'On time' THEN [On Time Paid Amount] ELSE SUM([Invoice Amount]) END
 	measure 'Selected Metric Amount' = SWITCH([Status Selector Value], "Late invoices", SUMX('FactInvoices', IF(('FactInvoices'[Payment Status] = "Late"), 'FactInvoices'[Invoice Amount])), "On time", [On Time Paid Amount], SUM('FactInvoices'[Invoice Amount]))
 		formatString: \$#,0;(\$#,0);\$#,0
 		lineageTag: a9112a5b-2acb-5d0d-bcb9-86d378397b1c
 
 		annotation TableauSource = Calculation_I12
 
+	/// From Tableau calculation 'Vendor Share of Region': SUM([Invoice Amount]) / TOTAL(SUM([Invoice Amount]))
 	measure 'Vendor Share of Region' = DIVIDE(SUM('FactInvoices'[Invoice Amount]), CALCULATE(SUM('FactInvoices'[Invoice Amount]), ALLSELECTED('DimVendor'[Vendor Name])))
 		formatString: 0%
 		lineageTag: 180a6ad1-809b-51c6-a3ba-5f12c77b61d7

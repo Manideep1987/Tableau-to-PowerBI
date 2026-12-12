@@ -1,38 +1,45 @@
 table _Measures
 	lineageTag: d6d6da31-217e-5f5c-abe2-9825ca217ba8
 
+	/// From Tableau calculation 'Target Attainment': SUM([sales]) / SUM([sales_target])
 	measure 'Target Attainment' = DIVIDE(SUM('Finance Orders'[sales]), SUM('Finance Orders'[sales_target]))
 		formatString: 0.0%
 		lineageTag: 6b8d5a72-8d6b-51ed-8ef5-d2d262467e16
 
 		annotation TableauSource = Calculation_F01
 
+	/// From Tableau calculation 'Projected Sales': SUM([sales]) * (1 + [Parameters].[Growth Rate])
 	measure 'Projected Sales' = (SUM('Finance Orders'[sales]) * (1 + [Growth Rate Value]))
 		lineageTag: 80a322a4-0599-5ea9-a95a-0fb3dc6827f8
 
 		annotation TableauSource = Calculation_F02
 
+	/// From Tableau calculation 'Margin %': IF SUM([sales]) = 0 THEN NULL ELSE SUM([profit]) / SUM([sales]) END
 	measure 'Margin %' = IF((SUM('Finance Orders'[sales]) = 0), BLANK(), DIVIDE(SUM('Finance Orders'[profit]), SUM('Finance Orders'[sales])))
 		formatString: 0%
 		lineageTag: 6d273836-ada1-5a02-a287-a964c212b54f
 
 		annotation TableauSource = Calculation_F03
 
+	/// From Tableau calculation 'Sales YoY Prior': LOOKUP(SUM([sales]), -1)
 	measure 'Sales YoY Prior' = IF(ISEMPTY(OFFSET(-1, CALCULATETABLE(SUMMARIZE('Finance Orders', 'Finance Orders'[Fiscal Year]), ALLSELECTED('Finance Orders'[Fiscal Year])), ORDERBY('Finance Orders'[Fiscal Year]))), BLANK(), CALCULATE(SUM('Finance Orders'[sales]), OFFSET(-1, CALCULATETABLE(SUMMARIZE('Finance Orders', 'Finance Orders'[Fiscal Year]), ALLSELECTED('Finance Orders'[Fiscal Year])), ORDERBY('Finance Orders'[Fiscal Year]))))
 		lineageTag: 369827f9-4457-5306-abdb-07f85e6befcb
 
 		annotation TableauSource = Calculation_F05
 
+	/// From Tableau calculation 'Loss Orders': SUM(IF [profit] < 0 THEN 1 ELSE 0 END)
 	measure 'Loss Orders' = SUMX('Finance Orders', IF(('Finance Orders'[profit] < 0), 1, 0))
 		lineageTag: da528fce-5b07-58fe-a6eb-40c6d01f5e1f
 
 		annotation TableauSource = Calculation_F07
 
+	/// From Tableau calculation 'Avg Monthly Sales': WINDOW_AVG(SUM([sales]))
 	measure 'Avg Monthly Sales' = AVERAGEX(CALCULATETABLE(SUMMARIZE('Finance Orders', 'Finance Orders'[Fiscal Year]), ALLSELECTED('Finance Orders'[Fiscal Year])), CALCULATE(SUM('Finance Orders'[sales])))
 		lineageTag: 2f16e6b7-3525-5c10-b2d9-3a02779f39a7
 
 		annotation TableauSource = Calculation_F09
 
+	/// From Tableau calculation 'Max Order Value': MAX([sales])
 	measure 'Max Order Value' = MAX('Finance Orders'[sales])
 		lineageTag: c72226c7-a26b-5df8-b5f7-ee35f249411a
 

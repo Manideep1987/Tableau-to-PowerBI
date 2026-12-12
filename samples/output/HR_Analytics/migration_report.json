@@ -1632,9 +1632,9 @@
   "sql": [],
   "validation": {
     "workbook": "HR_Analytics",
-    "binding": "SQLite: superstore.db; Packaged files: Data/hr/employees.csv",
-    "started": "2026-11-09T14:36:08",
-    "duration_s": 0.52,
+    "binding": "Packaged files: Data/hr/employees.csv",
+    "started": "2026-12-12T04:22:49",
+    "duration_s": 0.44,
     "tolerance": {
       "absolute": 0.01,
       "relative": 1e-06

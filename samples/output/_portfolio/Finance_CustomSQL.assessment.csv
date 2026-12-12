@@ -1,0 +1,22 @@
+workbook,category,name,readiness,reason,action,hours
+Finance_CustomSQL,Data sources,Finance Orders,Partial,"extract, file path or connection settings to confirm",Point the Power Query parameters at the live source and set credentials,3.0
+Finance_CustomSQL,Tables,Custom SQL Query,Partial,custom SQL,Review the native query and its folding,1.0
+Finance_CustomSQL,Tables,Targets,Direct,table import,,0.25
+Finance_CustomSQL,Parameters,Min Quantity,Direct,What-if (range) parameter -> disconnected table + slicer + value measure,,0.25
+Finance_CustomSQL,Parameters,Growth Rate,Direct,Any value parameter -> disconnected table + slicer + value measure,,0.25
+Finance_CustomSQL,Aggregate calculations,Target Attainment,Direct,rule-based DAX,,0.1
+Finance_CustomSQL,Aggregate calculations,Projected Sales,Direct,rule-based DAX,,0.1
+Finance_CustomSQL,Aggregate calculations,Margin %,Direct,rule-based DAX,,0.1
+Finance_CustomSQL,Row-level calculations,Fiscal Year,Direct,rule-based DAX,,0.1
+Finance_CustomSQL,Table calculations,Sales YoY Prior,Direct,rule-based DAX,,0.25
+Finance_CustomSQL,Row-level calculations,Order Size,Direct,rule-based DAX,,0.1
+Finance_CustomSQL,Aggregate calculations,Loss Orders,Direct,rule-based DAX,,0.1
+Finance_CustomSQL,Row-level calculations,Region Code,Direct,rule-based DAX,,0.1
+Finance_CustomSQL,Table calculations,Avg Monthly Sales,Direct,rule-based DAX,,0.25
+Finance_CustomSQL,Aggregate calculations,Max Order Value,Direct,rule-based DAX,,0.1
+Finance_CustomSQL,Visuals,Attainment by Region,Direct,Text -> tableEx,,0.25
+Finance_CustomSQL,Visuals,Fiscal Year Sales,Direct,Text -> tableEx,,0.25
+Finance_CustomSQL,Visuals,Order Size Mix,Direct,Text -> tableEx,,0.25
+Finance_CustomSQL,Filters,Order Size Mix: segment (categorical),Direct,visual filter,,0.05
+Finance_CustomSQL,Visuals,Region Codes,Direct,Bar -> clusteredBarChart,,0.25
+Finance_CustomSQL,Dashboards,Finance Summary,Direct,report page with the same layout,,0.5

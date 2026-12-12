@@ -4632,8 +4632,8 @@
   "validation": {
     "workbook": "Superstore_Sales",
     "binding": "SQLite: superstore.db",
-    "started": "2026-11-09T14:35:55",
-    "duration_s": 11.59,
+    "started": "2026-12-12T04:22:38",
+    "duration_s": 9.9,
     "tolerance": {
       "absolute": 0.01,
       "relative": 1e-06

@@ -1,8 +1,8 @@
 {
   "workbook": "Invoice_Health",
   "binding": "SQLite: superstore.db",
-  "started": "2026-11-09T14:36:09",
-  "duration_s": 3.86,
+  "started": "2026-12-12T04:22:34",
+  "duration_s": 3.15,
   "tolerance": {
     "absolute": 0.01,
     "relative": 1e-06

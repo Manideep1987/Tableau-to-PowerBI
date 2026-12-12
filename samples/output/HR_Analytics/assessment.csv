@@ -1,0 +1,22 @@
+workbook,category,name,readiness,reason,action,hours
+HR_Analytics,Data sources,Employees,Partial,"extract, file path or connection settings to confirm",Point the Power Query parameters at the live source and set credentials,3.0
+HR_Analytics,Tables,employees.csv,Direct,table import,,0.25
+HR_Analytics,Aggregate calculations,Headcount,Direct,rule-based DAX,,0.1
+HR_Analytics,Row-level calculations,Is Active,Direct,rule-based DAX,,0.1
+HR_Analytics,Aggregate calculations,Attrition Rate,Direct,rule-based DAX,,0.1
+HR_Analytics,Row-level calculations,Tenure Years,Direct,rule-based DAX,,0.1
+HR_Analytics,Row-level calculations,Tenure Band,Direct,rule-based DAX,,0.1
+HR_Analytics,LOD expressions,Dept Avg Salary,Direct,rule-based DAX,,0.25
+HR_Analytics,Aggregate calculations,Salary vs Dept,Direct,rule-based DAX,,0.1
+HR_Analytics,Row-level calculations,High Performer,Direct,rule-based DAX,,0.1
+HR_Analytics,Row-level calculations,Hire Year,Direct,rule-based DAX,,0.1
+HR_Analytics,Aggregate calculations,Median Salary,Direct,rule-based DAX,,0.1
+HR_Analytics,Table calculations,Hires Running Total,Direct,rule-based DAX,,0.25
+HR_Analytics,Visuals,Headcount by Department,Direct,Text -> tableEx,,0.25
+HR_Analytics,Visuals,Tenure Distribution,Direct,Text -> tableEx,,0.25
+HR_Analytics,Visuals,Salary Benchmark,Direct,Text -> tableEx,,0.25
+HR_Analytics,Filters,Salary Benchmark: Location (categorical),Direct,visual filter,,0.05
+HR_Analytics,Visuals,Hiring Trend,Direct,Line -> lineChart,,0.25
+HR_Analytics,Visuals,Performance Mix,Direct,Bar -> clusteredBarChart,,0.25
+HR_Analytics,Filters,Performance Mix: Department (categorical),Direct,visual filter,,0.05
+HR_Analytics,Dashboards,HR Overview,Direct,report page with the same layout,,0.5

@@ -1,0 +1,6 @@
+id,workbook,severity,category,object,finding,action,estimated_hours,source,owner,status
+R001,Finance_CustomSQL,medium,Data sources,Finance Orders,"extract, file path or connection settings to confirm",Point the Power Query parameters at the live source and set credentials,3.0,assessment,,OPEN
+R002,Finance_CustomSQL,medium,Tables,Custom SQL Query,custom SQL,Review the native query and its folding,1.0,assessment,,OPEN
+R003,Finance_CustomSQL,low,Validation: Interactions,"Click paths, slicer defaults, tooltips, drillthrough",Human check in Power BI Desktop: click each visual and slicer and compare with the Tableau dashboard.,Human check,,validation,,OPEN
+R004,Finance_CustomSQL,low,Validation: Security,Confirm no row-level security requirement,Business owner confirms the published Tableau content had no server-side permissions or user filters that must be reproduced.,Human check,,validation,,OPEN
+R005,Finance_CustomSQL,low,Validation: Business UAT,Business owner sign-off,Record the decision (approve / approve with redesign / reject) after reviewing gates 1-4.,Human check,,validation,,OPEN

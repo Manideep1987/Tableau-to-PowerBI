@@ -16,6 +16,8 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 from .. import __version__
+from ..assessment import (EstimateSettings, assess, assessment_csv, assessment_html, deployment_checklist, portfolio,
+                          portfolio_csv, portfolio_html, remediation_csv, remediation_rows)
 from ..catalog import catalog
 from ..converter import convert
 from ..formula.ast import LOD, is_aggregate
@@ -36,6 +38,7 @@ MAX_UPLOAD = 200 * 1024 * 1024
 app = FastAPI(title="Tableau to Power BI Migrator", version=__version__)
 app.mount("/static", StaticFiles(directory=STATIC), name="static")
 JOBS: dict = {}
+PORTFOLIOS: dict = {}
 
 
 def _job(job_id):
@@ -89,6 +92,10 @@ def _do_convert(data: bytes, filename: str, join_strategy: str, sample: Optional
     payload["filename"] = filename
     payload["sample"] = sample
     payload["duration_s"] = round(time.time() - t0, 3)
+    try:
+        payload["assessment"] = assess(res)
+    except ValueError:
+        payload["assessment"] = None
     JOBS[job_id] = {"res": res, "conv": conv, "json": payload, "filename": filename, "sample": sample, "validation": None,
                     "join_strategy": join_strategy, "history": [], "signoff": None, "audit": [
                         {"at": time.strftime("%Y-%m-%dT%H:%M:%S"), "event": "converted", "detail": filename}]}
@@ -130,7 +137,8 @@ def api_job(job_id: str):
 def _refresh(j):
     """Re-serialise after an override (the conversion payload changed)."""
     keep = {k: j["json"][k] for k in ("job_id", "filename", "sample", "duration_s")}
-    j["json"] = {**conversion_json(j["res"]), **keep}
+    j["json"] = {**conversion_json(j["res"]), **keep, "assessment": j["json"].get("assessment") and
+                 assess(j["res"], j.get("settings"))}
 
 
 def _artifacts(j) -> dict:
@@ -142,6 +150,12 @@ def _artifacts(j) -> dict:
              "migration_report.json": json.dumps({**j["json"], "validation": v, "signoff": j["signoff"],
                                                   "history": j["history"], "audit": j["audit"]}, indent=2, default=str),
              ".gitignore": "*.pbix\n.pbi/localSettings.json\n.pbi/cache.abf\n"}
+    a = j["json"].get("assessment") and assess(res, j.get("settings"))
+    if a:
+        files.update({"ASSESSMENT.html": assessment_html(a), "assessment.json": json.dumps(a, indent=2, default=str),
+                      "assessment.csv": assessment_csv(a),
+                      "remediation_worklist.csv": remediation_csv(remediation_rows(res, a, v)),
+                      "DEPLOYMENT_CHECKLIST.md": deployment_checklist(res, v)})
     if v:
         files["VALIDATION_REPORT.html"] = validation_report_html(v)
         files["validation_results.csv"] = results_csv(v)
@@ -237,9 +251,97 @@ def api_artifact(job_id: str, name: str):
     files = _artifacts(j)
     if name not in files:
         raise HTTPException(404, "Artifact not available yet (run the validation for validation artifacts)")
-    ctype = {"csv": "text/csv", "json": "application/json", "html": "text/html"}.get(name.rsplit(".", 1)[-1], "text/plain")
+    ctype = {"csv": "text/csv", "json": "application/json", "html": "text/html", "md": "text/markdown"}.get(name.rsplit(".", 1)[-1], "text/plain")
     disp = "inline" if name.endswith(".html") else f'attachment; filename="{name}"'
     return Response(files[name], media_type=ctype, headers={"Content-Disposition": disp})
+
+
+def _estimate_settings(rate=None, currency=None, capacity=None, sprint_weeks=None, validation_overhead=None,
+                       pm_overhead=None) -> EstimateSettings:
+    s = EstimateSettings()
+    checks = (("hourly_rate", rate, 0, 1e6), ("capacity_per_sprint", capacity, 1, 1e5), ("sprint_weeks", sprint_weeks, 1, 8),
+              ("validation_overhead", validation_overhead, 0, 5), ("pm_overhead", pm_overhead, 0, 5))
+    for k, v, lo, hi in checks:
+        if v is None:
+            continue
+        if not lo <= v <= hi:
+            raise HTTPException(400, f"{k} must be between {lo} and {hi}")
+        setattr(s, k, int(v) if k == "sprint_weeks" else v)
+    if currency:
+        s.currency = currency[:8]
+    return s
+
+
+@app.get("/api/jobs/{job_id}/assessment")
+def api_assessment(job_id: str, rate: Optional[float] = None, currency: Optional[str] = None,
+                   capacity: Optional[float] = None, sprint_weeks: Optional[int] = None,
+                   validation_overhead: Optional[float] = None, pm_overhead: Optional[float] = None):
+    """Re-estimate with other numbers; the settings are kept for the exported files."""
+    j = _job(job_id)
+    if not j["json"].get("assessment"):
+        raise HTTPException(400, "This file has no data sources or worksheets to assess")
+    j["settings"] = _estimate_settings(rate, currency, capacity, sprint_weeks, validation_overhead, pm_overhead)
+    a = assess(j["res"], j["settings"])
+    j["json"]["assessment"] = a
+    return a
+
+
+@app.post("/api/assess")
+async def api_assess(files: List[UploadFile] = File(None), all_samples: bool = Form(False),
+                     rate: Optional[float] = Form(None), currency: Optional[str] = Form(None),
+                     capacity: Optional[float] = Form(None), sprint_weeks: Optional[int] = Form(None)):
+    """Portfolio assessment of many workbooks: readiness, hours, sprint plan. Nothing is converted to disk."""
+    st = _estimate_settings(rate, currency, capacity, sprint_weeks)
+    inputs = []
+    for f in files or []:
+        if not f.filename:
+            continue
+        if not f.filename.lower().endswith((".twb", ".twbx")):
+            raise HTTPException(400, f"{f.filename}: upload Tableau workbooks (.twb or .twbx)")
+        data = await f.read()
+        if len(data) > MAX_UPLOAD:
+            raise HTTPException(413, f"{f.filename} is larger than 200 MB")
+        inputs.append((f.filename, data))
+    if all_samples:
+        for n in sorted(os.listdir(SAMPLES)):
+            if n.lower().endswith((".twb", ".twbx")):
+                with open(os.path.join(SAMPLES, n), "rb") as fh:
+                    inputs.append((n, fh.read()))
+    if not inputs:
+        raise HTTPException(400, "Upload one or more workbooks, or choose the samples")
+    if len(inputs) > 200:
+        raise HTTPException(400, "Assess at most 200 workbooks at a time")
+    results, failed = [], []
+    for name, data in inputs:
+        try:
+            results.append(assess(convert(read_workbook(data=data, filename=name)), st))
+        except Exception as e:
+            failed.append({"file": name, "error": str(e)[:300]})
+    if not results:
+        raise HTTPException(400, "No workbook could be read: " + "; ".join(f"{x['file']}: {x['error']}" for x in failed))
+    pf = portfolio(results, st)
+    pf["failed"] = failed
+    pid = uuid.uuid4().hex[:12]
+    PORTFOLIOS[pid] = {"portfolio": pf, "assessments": results}
+    return {**pf, "portfolio_id": pid}
+
+
+@app.get("/api/portfolio/{pid}/{name}")
+def api_portfolio_file(pid: str, name: str):
+    p = PORTFOLIOS.get(pid)
+    if p is None:
+        raise HTTPException(404, "Portfolio not found - run the assessment again")
+    pf = p["portfolio"]
+    files = {"PORTFOLIO.html": ("text/html", portfolio_html(pf)), "portfolio.csv": ("text/csv", portfolio_csv(pf)),
+             "portfolio.json": ("application/json", json.dumps(pf, indent=2, default=str)),
+             "assessment_detail.csv": ("text/csv", "".join(
+                 assessment_csv(a) if i == 0 else assessment_csv(a).split("\n", 1)[1]
+                 for i, a in enumerate(p["assessments"])))}
+    if name not in files:
+        raise HTTPException(404, "Unknown file")
+    ctype, text = files[name]
+    disp = "inline" if name.endswith(".html") else f'attachment; filename="{name}"'
+    return Response(text, media_type=ctype, headers={"Content-Disposition": disp})
 
 
 @app.post("/api/jobs/{job_id}/override")

@@ -1,0 +1,398 @@
+{
+  "workbook": "HR_Analytics",
+  "items": 21,
+  "counts": {
+    "Direct": 20,
+    "Partial": 1,
+    "Redesign": 0
+  },
+  "portability_pct": 98,
+  "complexity": "Low",
+  "approach": "Lift and shift: convert, validate the numbers, sign off",
+  "categories": [
+    {
+      "category": "Data sources",
+      "Direct": 0,
+      "Partial": 1,
+      "Redesign": 0,
+      "hours": 3.0
+    },
+    {
+      "category": "Tables",
+      "Direct": 1,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.25
+    },
+    {
+      "category": "Row-level calculations",
+      "Direct": 5,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.5
+    },
+    {
+      "category": "Aggregate calculations",
+      "Direct": 4,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.4
+    },
+    {
+      "category": "LOD expressions",
+      "Direct": 1,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.25
+    },
+    {
+      "category": "Table calculations",
+      "Direct": 1,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.25
+    },
+    {
+      "category": "Filters",
+      "Direct": 2,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.1
+    },
+    {
+      "category": "Visuals",
+      "Direct": 5,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 1.25
+    },
+    {
+      "category": "Dashboards",
+      "Direct": 1,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.5
+    }
+  ],
+  "hours": {
+    "build": 6.5,
+    "validation_uat": 1.3,
+    "project_management": 0.8,
+    "total": 8.6
+  },
+  "sprints": 1,
+  "weeks": 2,
+  "settings": {
+    "validation_overhead": 0.2,
+    "pm_overhead": 0.1,
+    "sprint_weeks": 2,
+    "capacity_per_sprint": 60.0,
+    "hourly_rate": null,
+    "currency": "USD",
+    "effort": {
+      "Data sources": [
+        1.0,
+        3.0,
+        8.0
+      ],
+      "Tables": [
+        0.25,
+        1.0,
+        3.0
+      ],
+      "Relationships": [
+        0.25,
+        1.0,
+        3.0
+      ],
+      "Row-level calculations": [
+        0.1,
+        0.75,
+        2.0
+      ],
+      "Aggregate calculations": [
+        0.1,
+        0.75,
+        2.0
+      ],
+      "LOD expressions": [
+        0.25,
+        1.5,
+        4.0
+      ],
+      "Table calculations": [
+        0.25,
+        1.5,
+        4.0
+      ],
+      "Groups, bins and sets": [
+        0.1,
+        0.5,
+        2.0
+      ],
+      "Parameters": [
+        0.25,
+        1.0,
+        2.0
+      ],
+      "Filters": [
+        0.05,
+        0.5,
+        1.5
+      ],
+      "Visuals": [
+        0.25,
+        1.0,
+        3.0
+      ],
+      "Dashboards": [
+        0.5,
+        2.0,
+        6.0
+      ],
+      "Actions": [
+        0.25,
+        1.0,
+        2.0
+      ],
+      "Security (RLS)": [
+        1.0,
+        2.0,
+        6.0
+      ],
+      "Unknown XML nodes": [
+        0.0,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "detail": [
+    {
+      "category": "Data sources",
+      "name": "Employees",
+      "readiness": "Partial",
+      "reason": "extract, file path or connection settings to confirm",
+      "action": "Point the Power Query parameters at the live source and set credentials",
+      "hours": 3.0
+    },
+    {
+      "category": "Tables",
+      "name": "employees.csv",
+      "readiness": "Direct",
+      "reason": "table import",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Headcount",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Is Active",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Attrition Rate",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Tenure Years",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Tenure Band",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "LOD expressions",
+      "name": "Dept Avg Salary",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Salary vs Dept",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "High Performer",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Hire Year",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Median Salary",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Table calculations",
+      "name": "Hires Running Total",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Headcount by Department",
+      "readiness": "Direct",
+      "reason": "Text -> tableEx",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Tenure Distribution",
+      "readiness": "Direct",
+      "reason": "Text -> tableEx",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Salary Benchmark",
+      "readiness": "Direct",
+      "reason": "Text -> tableEx",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Filters",
+      "name": "Salary Benchmark: Location (categorical)",
+      "readiness": "Direct",
+      "reason": "visual filter",
+      "action": "",
+      "hours": 0.05
+    },
+    {
+      "category": "Visuals",
+      "name": "Hiring Trend",
+      "readiness": "Direct",
+      "reason": "Line -> lineChart",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Performance Mix",
+      "readiness": "Direct",
+      "reason": "Bar -> clusteredBarChart",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Filters",
+      "name": "Performance Mix: Department (categorical)",
+      "readiness": "Direct",
+      "reason": "visual filter",
+      "action": "",
+      "hours": 0.05
+    },
+    {
+      "category": "Dashboards",
+      "name": "HR Overview",
+      "readiness": "Direct",
+      "reason": "report page with the same layout",
+      "action": "",
+      "hours": 0.5
+    }
+  ],
+  "ai_readiness": {
+    "columns_pct": 38,
+    "measures_pct": 100,
+    "overall_pct": 60,
+    "missing": [
+      {
+        "table": "employees.csv",
+        "object": "Employee ID",
+        "type": "column"
+      },
+      {
+        "table": "employees.csv",
+        "object": "Employee Name",
+        "type": "column"
+      },
+      {
+        "table": "employees.csv",
+        "object": "Department",
+        "type": "column"
+      },
+      {
+        "table": "employees.csv",
+        "object": "Job Level",
+        "type": "column"
+      },
+      {
+        "table": "employees.csv",
+        "object": "Gender",
+        "type": "column"
+      },
+      {
+        "table": "employees.csv",
+        "object": "Location",
+        "type": "column"
+      },
+      {
+        "table": "employees.csv",
+        "object": "Hire Date",
+        "type": "column"
+      },
+      {
+        "table": "employees.csv",
+        "object": "Termination Date",
+        "type": "column"
+      },
+      {
+        "table": "employees.csv",
+        "object": "Salary",
+        "type": "column"
+      },
+      {
+        "table": "employees.csv",
+        "object": "Performance Score",
+        "type": "column"
+      }
+    ],
+    "note": "Measure and calculated-column descriptions are generated from the Tableau formula; add business descriptions for source columns before enabling Copilot."
+  }
+}

@@ -1,0 +1,620 @@
+{
+  "workbook": "Invoice_Health",
+  "items": 37,
+  "counts": {
+    "Direct": 34,
+    "Partial": 3,
+    "Redesign": 0
+  },
+  "portability_pct": 96,
+  "complexity": "Low",
+  "approach": "Lift and shift: convert, validate the numbers, sign off",
+  "categories": [
+    {
+      "category": "Data sources",
+      "Direct": 1,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 1.0
+    },
+    {
+      "category": "Tables",
+      "Direct": 4,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 1.0
+    },
+    {
+      "category": "Relationships",
+      "Direct": 3,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.75
+    },
+    {
+      "category": "Row-level calculations",
+      "Direct": 3,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.3
+    },
+    {
+      "category": "Aggregate calculations",
+      "Direct": 8,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.8
+    },
+    {
+      "category": "LOD expressions",
+      "Direct": 1,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.25
+    },
+    {
+      "category": "Table calculations",
+      "Direct": 0,
+      "Partial": 1,
+      "Redesign": 0,
+      "hours": 1.5
+    },
+    {
+      "category": "Parameters",
+      "Direct": 1,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.25
+    },
+    {
+      "category": "Filters",
+      "Direct": 2,
+      "Partial": 1,
+      "Redesign": 0,
+      "hours": 0.6
+    },
+    {
+      "category": "Visuals",
+      "Direct": 9,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 2.25
+    },
+    {
+      "category": "Dashboards",
+      "Direct": 1,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.5
+    },
+    {
+      "category": "Actions",
+      "Direct": 1,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.25
+    },
+    {
+      "category": "Security (RLS)",
+      "Direct": 0,
+      "Partial": 1,
+      "Redesign": 0,
+      "hours": 2.0
+    }
+  ],
+  "hours": {
+    "build": 11.4,
+    "validation_uat": 2.3,
+    "project_management": 1.4,
+    "total": 15.1
+  },
+  "sprints": 1,
+  "weeks": 2,
+  "settings": {
+    "validation_overhead": 0.2,
+    "pm_overhead": 0.1,
+    "sprint_weeks": 2,
+    "capacity_per_sprint": 60.0,
+    "hourly_rate": 85.0,
+    "currency": "USD",
+    "effort": {
+      "Data sources": [
+        1.0,
+        3.0,
+        8.0
+      ],
+      "Tables": [
+        0.25,
+        1.0,
+        3.0
+      ],
+      "Relationships": [
+        0.25,
+        1.0,
+        3.0
+      ],
+      "Row-level calculations": [
+        0.1,
+        0.75,
+        2.0
+      ],
+      "Aggregate calculations": [
+        0.1,
+        0.75,
+        2.0
+      ],
+      "LOD expressions": [
+        0.25,
+        1.5,
+        4.0
+      ],
+      "Table calculations": [
+        0.25,
+        1.5,
+        4.0
+      ],
+      "Groups, bins and sets": [
+        0.1,
+        0.5,
+        2.0
+      ],
+      "Parameters": [
+        0.25,
+        1.0,
+        2.0
+      ],
+      "Filters": [
+        0.05,
+        0.5,
+        1.5
+      ],
+      "Visuals": [
+        0.25,
+        1.0,
+        3.0
+      ],
+      "Dashboards": [
+        0.5,
+        2.0,
+        6.0
+      ],
+      "Actions": [
+        0.25,
+        1.0,
+        2.0
+      ],
+      "Security (RLS)": [
+        1.0,
+        2.0,
+        6.0
+      ],
+      "Unknown XML nodes": [
+        0.0,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "cost": 1283.5,
+  "detail": [
+    {
+      "category": "Data sources",
+      "name": "Invoice Health",
+      "readiness": "Direct",
+      "reason": "connector mapped to Power Query",
+      "action": "",
+      "hours": 1.0
+    },
+    {
+      "category": "Tables",
+      "name": "FactInvoices",
+      "readiness": "Direct",
+      "reason": "table import",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Tables",
+      "name": "DimVendor",
+      "readiness": "Direct",
+      "reason": "table import",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Tables",
+      "name": "DimEmployeeSecurity",
+      "readiness": "Direct",
+      "reason": "table import",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Tables",
+      "name": "DimDate",
+      "readiness": "Direct",
+      "reason": "table import",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Relationships",
+      "name": "FactInvoices - DimVendor",
+      "readiness": "Direct",
+      "reason": "single-key relationship",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Relationships",
+      "name": "FactInvoices - DimEmployeeSecurity",
+      "readiness": "Direct",
+      "reason": "single-key relationship",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Relationships",
+      "name": "FactInvoices - DimDate",
+      "readiness": "Direct",
+      "reason": "single-key relationship",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Parameters",
+      "name": "Status Selector",
+      "readiness": "Direct",
+      "reason": "List parameter -> disconnected table + slicer + value measure",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Total Invoice Amount",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "On Time Paid Amount",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Paid Amount",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "On-time %",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Days Late",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Payment Status",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Aging Bucket",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "LOD expressions",
+      "name": "Vendor Fixed Amount",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Overdue Invoices",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Invoice Count",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Avg Days to Pay",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Selected Metric Amount",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Security (RLS)",
+      "name": "Manager Security",
+      "readiness": "Partial",
+      "reason": "Tableau USERNAME() data source filter -> Power BI RLS role (USERPRINCIPALNAME). Assign Entra users/groups to the role in the service and test with real identities.",
+      "action": "Assign role members and test with real identities",
+      "hours": 2.0
+    },
+    {
+      "category": "Table calculations",
+      "name": "Vendor Share of Region",
+      "readiness": "Partial",
+      "reason": "TOTAL() uses ALLSELECTED: matches Tableau grand-total for additive measures.",
+      "action": "Review the DAX and prove the numbers",
+      "hours": 1.5
+    },
+    {
+      "category": "Visuals",
+      "name": "KPI Overview",
+      "readiness": "Direct",
+      "reason": "Text -> multiRowCard",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Invoice Amount by Vendor",
+      "readiness": "Direct",
+      "reason": "Bar -> clusteredBarChart",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Filters",
+      "name": "Invoice Amount by Vendor: Vendor Name (top)",
+      "readiness": "Partial",
+      "reason": "context / condition / Top N filter semantics",
+      "action": "Check filter order of operations",
+      "hours": 0.5
+    },
+    {
+      "category": "Visuals",
+      "name": "Monthly Payment Trend",
+      "readiness": "Direct",
+      "reason": "Line -> lineChart",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Aging by Region",
+      "readiness": "Direct",
+      "reason": "Text -> pivotTable",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Vendor Category Performance",
+      "readiness": "Direct",
+      "reason": "Text -> tableEx",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Payment Status Mix",
+      "readiness": "Direct",
+      "reason": "Pie -> pieChart",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Selected Status by Region",
+      "readiness": "Direct",
+      "reason": "Bar -> clusteredBarChart",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Vendor Concentration",
+      "readiness": "Direct",
+      "reason": "Text -> tableEx",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Filters",
+      "name": "Vendor Concentration: Vendor Category (categorical)",
+      "readiness": "Direct",
+      "reason": "visual filter",
+      "action": "",
+      "hours": 0.05
+    },
+    {
+      "category": "Visuals",
+      "name": "Fiscal Period South",
+      "readiness": "Direct",
+      "reason": "Text -> tableEx",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Filters",
+      "name": "Fiscal Period South: Region (categorical)",
+      "readiness": "Direct",
+      "reason": "visual filter",
+      "action": "",
+      "hours": 0.05
+    },
+    {
+      "category": "Dashboards",
+      "name": "Invoice Payment Health",
+      "readiness": "Direct",
+      "reason": "report page with the same layout",
+      "action": "",
+      "hours": 0.5
+    },
+    {
+      "category": "Actions",
+      "name": "Filter by Vendor",
+      "readiness": "Direct",
+      "reason": "filter action -> cross-filter/highlight",
+      "action": "",
+      "hours": 0.25
+    }
+  ],
+  "ai_readiness": {
+    "columns_pct": 18,
+    "measures_pct": 100,
+    "overall_pct": 44,
+    "missing": [
+      {
+        "table": "FactInvoices",
+        "object": "Invoice ID",
+        "type": "column"
+      },
+      {
+        "table": "FactInvoices",
+        "object": "Vendor Key",
+        "type": "column"
+      },
+      {
+        "table": "FactInvoices",
+        "object": "Employee Key",
+        "type": "column"
+      },
+      {
+        "table": "FactInvoices",
+        "object": "Date Key",
+        "type": "column"
+      },
+      {
+        "table": "FactInvoices",
+        "object": "Invoice Date",
+        "type": "column"
+      },
+      {
+        "table": "FactInvoices",
+        "object": "Due Date",
+        "type": "column"
+      },
+      {
+        "table": "FactInvoices",
+        "object": "Payment Date",
+        "type": "column"
+      },
+      {
+        "table": "FactInvoices",
+        "object": "Status",
+        "type": "column"
+      },
+      {
+        "table": "FactInvoices",
+        "object": "Paid Flag",
+        "type": "column"
+      },
+      {
+        "table": "FactInvoices",
+        "object": "Invoice Date Month Start",
+        "type": "column"
+      },
+      {
+        "table": "DimVendor",
+        "object": "Vendor Key",
+        "type": "column"
+      },
+      {
+        "table": "DimVendor",
+        "object": "Vendor Name",
+        "type": "column"
+      },
+      {
+        "table": "DimVendor",
+        "object": "Vendor Category",
+        "type": "column"
+      },
+      {
+        "table": "DimVendor",
+        "object": "Region",
+        "type": "column"
+      },
+      {
+        "table": "DimEmployeeSecurity",
+        "object": "Employee Key",
+        "type": "column"
+      },
+      {
+        "table": "DimEmployeeSecurity",
+        "object": "Employee Name",
+        "type": "column"
+      },
+      {
+        "table": "DimEmployeeSecurity",
+        "object": "Manager UPN",
+        "type": "column"
+      },
+      {
+        "table": "DimEmployeeSecurity",
+        "object": "Role",
+        "type": "column"
+      },
+      {
+        "table": "DimDate",
+        "object": "Date Key",
+        "type": "column"
+      },
+      {
+        "table": "DimDate",
+        "object": "Calendar Date",
+        "type": "column"
+      },
+      {
+        "table": "DimDate",
+        "object": "Month",
+        "type": "column"
+      },
+      {
+        "table": "DimDate",
+        "object": "Fiscal Period",
+        "type": "column"
+      },
+      {
+        "table": "Status Selector",
+        "object": "Status Selector",
+        "type": "column"
+      }
+    ],
+    "note": "Measure and calculated-column descriptions are generated from the Tableau formula; add business descriptions for source columns before enabling Copilot."
+  }
+}

@@ -91,6 +91,7 @@ table FactInvoices
 
 		annotation TableauSource = tmn:Invoice Date
 
+	/// From Tableau calculation 'Days Late': DATEDIFF('day', [Due Date], [Payment Date])
 	column 'Days Late' = IF(ISBLANK('FactInvoices'[Payment Date]), BLANK(), DATEDIFF('FactInvoices'[Due Date], 'FactInvoices'[Payment Date], DAY))
 		dataType: int64
 		lineageTag: 895c3694-8f27-5c96-84ae-86d3699c5743
@@ -98,6 +99,7 @@ table FactInvoices
 
 		annotation TableauSource = Calculation_I05
 
+	/// From Tableau calculation 'Payment Status': IF ISNULL([Payment Date]) THEN 'Unpaid' ELSEIF [Payment Date] <= [Due Date] THEN 'On time' ELSE 'Late' END
 	column 'Payment Status' = ```
 		SWITCH(TRUE(),
 		        ISBLANK('FactInvoices'[Payment Date]), "Unpaid",
@@ -111,6 +113,7 @@ table FactInvoices
 
 		annotation TableauSource = Calculation_I06
 
+	/// From Tableau calculation 'Aging Bucket': IF ISNULL([Payment Date]) THEN 'Unpaid' ELSEIF [Days Late] <= 0 THEN 'Not late' ELSEIF [Days Late] <= 15 THEN '1-15 days' ELSEIF [Days Late] <= 30 THEN '16-30 days' ELSE '30+ days' END
 	column 'Aging Bucket' = ```
 		SWITCH(TRUE(),
 		        ISBLANK('FactInvoices'[Payment Date]), "Unpaid",
@@ -126,6 +129,7 @@ table FactInvoices
 
 		annotation TableauSource = Calculation_I07
 
+	/// From Tableau calculation 'Vendor Fixed Amount': { FIXED [Vendor Name] : SUM([Invoice Amount]) }
 	column 'Vendor Fixed Amount' = (VAR __lod1 = RELATED('DimVendor'[Vendor Name]) RETURN CALCULATE(SUM('FactInvoices'[Invoice Amount]), REMOVEFILTERS(), 'DimVendor'[Vendor Name] = __lod1))
 		dataType: double
 		lineageTag: f85f12e2-50a5-5e38-a4f3-72e8d123573b

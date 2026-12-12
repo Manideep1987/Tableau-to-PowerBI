@@ -64,7 +64,7 @@
       if (view === "validate") active = 5;
       else if (view === "export") active = 6;
       else if ($("#convert-result").hidden) active = 1;
-      else active = state.tab === "inventory" ? 2 : state.tab === "calcs" ? 3 : 4;
+      else active = ["inventory", "assessment"].includes(state.tab) ? 2 : state.tab === "calcs" ? 3 : 4;
     }
     $$("#steps li").forEach((li) => {
       const n = +li.dataset.step;
@@ -159,6 +159,7 @@
     $("#c-filters").textContent = j.worksheets.reduce((a, w) => a + w.filters.length, 0) + j.parameters.length;
     $("#c-issues").textContent = j.issues.length;
     $("#c-inventory").textContent = j.inventory.length;
+    $("#c-assessment").textContent = j.assessment ? `${j.assessment.hours.total}h` : "";
     $("#c-security").textContent = j.roles.length + j.security_findings.length;
     renderTab(state.tab);
     updateSteps();
@@ -187,6 +188,8 @@
           ${j.inventory.filter((r) => r.category === c).map((r) => `<tr><td>${esc(r.item)}</td><td class="num">${esc(r.count)}</td><td>${pill(r.status)}</td><td class="muted">${esc(r.note)}</td></tr>`).join("")}</tbody></table></div>`).join("")}
         ${j.unknown_nodes.length ? `<h3>Unknown nodes (preserved for review)</h3><div class="table-wrap"><table><thead><tr><th>XPath</th><th>Tag</th></tr></thead><tbody>
           ${j.unknown_nodes.slice(0, 100).map((u) => `<tr><td><code>${esc(u.path)}</code></td><td>${esc(u.tag)}</td></tr>`).join("")}</tbody></table></div>` : ""}`;
+    } else if (tab === "assessment") {
+      renderAssessment(body);
     } else if (tab === "calcs") {
       const statuses = ["All", "PASS", "REVIEW", "UNSUPPORTED", "Overridden"];
       body.innerHTML = `<p class="muted" style="margin-top:0">Each calculation is classified by rule. <b>PASS</b>: a tested deterministic pattern.
@@ -432,6 +435,94 @@
     });
   }
 
+  // ------------------------------------------------------------- assessment
+  const LEVELS = ["Direct", "Partial", "Redesign"];
+  const levelPill = (l) => pill({ Direct: "pass", Partial: "warn", Redesign: "fail" }[l], l);
+  const mixBar = (c) => {
+    const n = LEVELS.reduce((a, l) => a + (c[l] || 0), 0) || 1;
+    return `<div class="mix" role="img" aria-label="${LEVELS.map((l) => `${c[l] || 0} ${l}`).join(", ")}">${LEVELS.map((l) => `<span class="mix-${l}" style="width:${(100 * (c[l] || 0)) / n}%"></span>`).join("")}</div>`;
+  };
+  const money = (v, cur) => `${esc(cur)} ${Math.round(v).toLocaleString()}`;
+  function renderAssessment(body) {
+    const j = state.job, a = j.assessment;
+    if (!a) { body.innerHTML = `<div class="panel empty">This file has no data sources or worksheets to assess.</div>`; return; }
+    const st = a.settings;
+    const cards = [
+      ["Portability", `${a.portability_pct}%`, `${a.counts.Direct} direct · ${a.counts.Partial} partial · ${a.counts.Redesign} redesign`],
+      ["Complexity", a.complexity, a.approach],
+      ["Estimate", `${a.hours.total} h`, `build ${a.hours.build} · validation/UAT ${a.hours.validation_uat} · PM ${a.hours.project_management}`],
+      ["Timeline", `${a.sprints} sprint${a.sprints === 1 ? "" : "s"}`, `${a.weeks} weeks at ${st.capacity_per_sprint} h per sprint`],
+    ];
+    if (a.cost != null) cards.push(["Cost", money(a.cost, st.currency), `at ${st.currency} ${st.hourly_rate}/h`]);
+    const ai = a.ai_readiness;
+    body.innerHTML = `<div class="stats">${cards.map(([k, v, s]) => `<div class="stat"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join("")}</div>
+      <div class="grid-2"><div class="panel"><h2>Migration readiness by artefact</h2><div class="table-wrap"><table><thead><tr><th>Artefact</th><th class="num">Direct</th><th class="num">Partial</th><th class="num">Redesign</th><th style="width:22%">Mix</th><th class="num">Hours</th></tr></thead><tbody>
+        ${a.categories.map((c) => `<tr><td>${esc(c.category)}</td><td class="num">${c.Direct}</td><td class="num">${c.Partial}</td><td class="num">${c.Redesign}</td><td>${mixBar(c)}</td><td class="num">${c.hours}</td></tr>`).join("")}
+        </tbody></table></div></div>
+        <div class="panel"><h2>Re-estimate</h2><p class="muted" style="margin-top:-6px">The effort model is in the downloaded ASSESSMENT.html. Change the team inputs here.</p>
+          <div class="row">
+            <div><label class="field" for="as-rate">Hourly rate</label><input type="number" id="as-rate" min="0" step="1" value="${st.hourly_rate ?? ""}" placeholder="optional"></div>
+            <div><label class="field" for="as-cur">Currency</label><input type="text" id="as-cur" maxlength="8" value="${esc(st.currency)}"></div>
+            <div><label class="field" for="as-cap">Team hours per sprint</label><input type="number" id="as-cap" min="1" value="${st.capacity_per_sprint}"></div>
+            <div><label class="field" for="as-weeks">Weeks per sprint</label><input type="number" id="as-weeks" min="1" max="8" value="${st.sprint_weeks}"></div>
+            <div><label class="field" for="as-val">Validation/UAT overhead</label><input type="number" id="as-val" min="0" max="5" step="0.05" value="${st.validation_overhead}"></div>
+            <div><label class="field" for="as-pm">PM overhead</label><input type="number" id="as-pm" min="0" max="5" step="0.05" value="${st.pm_overhead}"></div>
+          </div>
+          <div class="actions" style="margin-top:12px"><button class="btn primary" id="btn-reest">Update estimate</button>
+            <a class="btn" href="/api/jobs/${j.job_id}/artifact/ASSESSMENT.html" target="_blank" rel="noopener">Assessment report</a>
+            <a class="btn" href="/api/jobs/${j.job_id}/artifact/remediation_worklist.csv">Remediation worklist</a></div>
+          <h3>Copilot readiness</h3><p>Description coverage <b>${ai.overall_pct}%</b> (columns ${ai.columns_pct}%, measures ${ai.measures_pct}%).</p><p class="muted">${esc(ai.note)}</p>
+        </div></div>
+      <h2>Items needing work</h2>
+      <div class="table-wrap"><table><thead><tr><th>Artefact</th><th>Name</th><th>Readiness</th><th>Why</th><th>Action</th><th class="num">Hours</th></tr></thead><tbody>
+        ${a.detail.filter((d) => d.readiness !== "Direct").map((d) => `<tr><td>${esc(d.category)}</td><td><b>${esc(d.name)}</b></td><td>${levelPill(d.readiness)}</td><td class="muted">${esc(d.reason)}</td><td>${esc(d.action)}</td><td class="num">${d.hours}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">Every artefact converts directly.</td></tr>`}
+      </tbody></table></div>`;
+    $("#btn-reest").addEventListener("click", async () => {
+      const q = new URLSearchParams();
+      const put = (k, id) => { const v = $(id).value.trim(); if (v !== "") q.set(k, v); };
+      put("rate", "#as-rate"); put("currency", "#as-cur"); put("capacity", "#as-cap"); put("sprint_weeks", "#as-weeks");
+      put("validation_overhead", "#as-val"); put("pm_overhead", "#as-pm");
+      try {
+        state.job.assessment = await api(`/api/jobs/${j.job_id}/assessment?${q}`);
+        $("#c-assessment").textContent = `${state.job.assessment.hours.total}h`;
+        renderAssessment(body);
+        toast("Estimate updated");
+      } catch (e) { toast(e.message, true); }
+    });
+  }
+
+  $("#btn-assess").addEventListener("click", async (e) => {
+    const btn = e.currentTarget, f = new FormData();
+    Array.from($("#pf-files").files).forEach((x) => f.append("files", x));
+    if ($("#pf-samples").checked) f.append("all_samples", "true");
+    if (!f.has("files") && !f.has("all_samples")) { toast("Choose workbooks or include the samples", true); return; }
+    [["rate", "#pf-rate"], ["currency", "#pf-cur"], ["capacity", "#pf-cap"], ["sprint_weeks", "#pf-weeks"]].forEach(([k, id]) => { const v = $(id).value.trim(); if (v) f.append(k, v); });
+    const label = btn.innerHTML;
+    btn.disabled = true;
+    btn.innerHTML = `<span class="spinner"></span> Assessing…`;
+    try {
+      const p = await api("/api/assess", { method: "POST", body: f });
+      const cards = [["Workbooks", p.workbooks, Object.entries(p.complexity).filter(([, n]) => n).map(([t, n]) => `${n} ${t.toLowerCase()}`).join(" · ")],
+        ["Artefacts", p.counts.Direct + p.counts.Partial + p.counts.Redesign, `${p.counts.Direct} direct · ${p.counts.Partial} partial · ${p.counts.Redesign} redesign`],
+        ["Estimate", `${p.hours} h`, "incl. validation, UAT and PM"],
+        ["Timeline", `${p.sprints} sprint${p.sprints === 1 ? "" : "s"}`, `${p.weeks} weeks`]];
+      if (p.cost != null) cards.push(["Cost", money(p.cost, p.settings.currency), `at ${p.settings.currency} ${p.settings.hourly_rate}/h`]);
+      $("#portfolio-out").innerHTML = `<div class="stats" style="margin-top:20px">${cards.map(([k, v, s]) => `<div class="stat"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join("")}</div>
+        ${p.failed.length ? `<div class="panel"><b>Not assessed:</b><ul class="notes">${p.failed.map((x) => `<li>${esc(x.file)}: ${esc(x.error)}</li>`).join("")}</ul></div>` : ""}
+        <h2>Workbooks</h2><div class="table-wrap"><table><thead><tr><th>Workbook</th><th class="num">Direct</th><th class="num">Partial</th><th class="num">Redesign</th><th style="width:16%">Mix</th><th class="num">Portability</th><th>Complexity</th><th class="num">Hours</th><th>Approach</th></tr></thead><tbody>
+        ${p.rows.map((r) => `<tr><td><b>${esc(r.workbook)}</b></td><td class="num">${r.Direct}</td><td class="num">${r.Partial}</td><td class="num">${r.Redesign}</td><td>${mixBar(r)}</td><td class="num">${r.portability_pct}%</td><td>${esc(r.complexity)}</td><td class="num">${r.hours}</td><td class="muted">${esc(r.approach)}</td></tr>`).join("")}
+        </tbody></table></div>
+        <h2>Sprint plan</h2><div class="table-wrap"><table><thead><tr><th>Sprint</th><th>Weeks</th><th>Work</th><th class="num">Hours</th></tr></thead><tbody>
+        ${p.plan.map((sp) => `<tr><td>${sp.sprint}</td><td>${esc(sp.weeks)}</td><td>${sp.work.map((w) => `${esc(w.workbook)} <span class="muted">(${w.hours} h, ${esc(w.part)})</span>`).join("<br>")}</td><td class="num">${sp.hours}</td></tr>`).join("")}
+        </tbody></table></div>
+        <div class="actions" style="margin-top:12px"><a class="btn" href="/api/portfolio/${p.portfolio_id}/PORTFOLIO.html" target="_blank" rel="noopener">Portfolio report</a>
+          <a class="btn" href="/api/portfolio/${p.portfolio_id}/portfolio.csv">portfolio.csv</a>
+          <a class="btn" href="/api/portfolio/${p.portfolio_id}/assessment_detail.csv">Item detail CSV</a></div>`;
+      toast("Assessment complete");
+    } catch (err) { toast(err.message, true); }
+    finally { btn.disabled = false; btn.innerHTML = label; }
+  });
+
   function renderExport() {
     const body = $("#export-body"), j = state.job;
     if (!j) return;
@@ -443,12 +534,15 @@
       ["ir.json", `/api/jobs/${id}/artifact/ir.json`, "Canonical intermediate representation v0.1.0 (JSON Schema validated): sources, fields, calculations with AST and dependencies.", true],
       ["DAX_MAPPING.csv", `/api/jobs/${id}/mapping.csv`, "Tableau formula next to its DAX, with PASS/REVIEW/UNSUPPORTED classification.", true],
       ["MIGRATION_REPORT.html", `/api/jobs/${id}/report`, "Readable migration dossier.", true],
+      ["ASSESSMENT.html", `/api/jobs/${id}/artifact/ASSESSMENT.html`, "Direct / Partial / Redesign per artefact, hours, timeline, sprints, cost and the effort model used.", !!j.assessment],
+      ["remediation_worklist.csv", `/api/jobs/${id}/artifact/remediation_worklist.csv`, "Every item to fix: severity, finding, action, hours, owner and status.", !!j.assessment],
+      ["DEPLOYMENT_CHECKLIST.md", `/api/jobs/${id}/artifact/DEPLOYMENT_CHECKLIST.md`, "What a person must do to publish: parameters, credentials, gateway, RLS members, refresh, sign-off. The tool never publishes.", !!j.assessment],
       ["validation_results.csv", `/api/jobs/${id}/artifact/validation_results.csv`, "Gate, scenario, metric, Tableau value, Power BI value, delta, tolerance, root cause, status, owner and approval notes.", !!v],
       ["VALIDATION_REPORT.html", `/api/jobs/${id}/validation/report`, "Gates, readiness and cell-level evidence.", !!v],
       ["uat_signoff.json", `/api/jobs/${id}/artifact/uat_signoff.json`, "Business owner decision (gate 5).", !!j.signoff],
     ];
     body.innerHTML = `<div class="panel"><h2>${esc(j.workbook.name)}</h2><div class="table-wrap"><table><thead><tr><th>Artifact</th><th>Contents</th><th></th></tr></thead><tbody>
-      ${items.map(([n, href, d, ok]) => `<tr><td><b>${esc(n)}</b></td><td class="muted">${esc(d)}</td><td>${ok ? `<a class="btn small" href="${href}" ${href.endsWith("report") ? 'target="_blank" rel="noopener"' : ""}>Download</a>` : '<span class="muted">Run validation first</span>'}</td></tr>`).join("")}
+      ${items.map(([n, href, d, ok]) => `<tr><td><b>${esc(n)}</b></td><td class="muted">${esc(d)}</td><td>${ok ? `<a class="btn small" href="${href}" ${/(report|\.html)$/.test(href) ? 'target="_blank" rel="noopener"' : ""}>Download</a>` : '<span class="muted">Run validation first</span>'}</td></tr>`).join("")}
       </tbody></table></div>
       <h3>Before go-live</h3><ol class="notes"><li>Open the .pbip in Power BI Desktop and record openability (not testable in this environment).</li>
       <li>Set data source credentials and refresh. Re-run the validation against the same refresh as Tableau.</li>

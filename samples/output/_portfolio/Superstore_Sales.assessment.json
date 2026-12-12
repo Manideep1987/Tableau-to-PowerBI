@@ -1,0 +1,871 @@
+{
+  "workbook": "Superstore_Sales",
+  "items": 64,
+  "counts": {
+    "Direct": 55,
+    "Partial": 9,
+    "Redesign": 0
+  },
+  "portability_pct": 93,
+  "complexity": "Medium",
+  "approach": "Lift and shift: convert, validate the numbers, sign off",
+  "categories": [
+    {
+      "category": "Data sources",
+      "Direct": 1,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 1.0
+    },
+    {
+      "category": "Tables",
+      "Direct": 3,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.75
+    },
+    {
+      "category": "Relationships",
+      "Direct": 2,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.5
+    },
+    {
+      "category": "Row-level calculations",
+      "Direct": 7,
+      "Partial": 2,
+      "Redesign": 0,
+      "hours": 2.2
+    },
+    {
+      "category": "Aggregate calculations",
+      "Direct": 6,
+      "Partial": 1,
+      "Redesign": 0,
+      "hours": 1.35
+    },
+    {
+      "category": "LOD expressions",
+      "Direct": 3,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.75
+    },
+    {
+      "category": "Table calculations",
+      "Direct": 2,
+      "Partial": 1,
+      "Redesign": 0,
+      "hours": 2.0
+    },
+    {
+      "category": "Groups, bins and sets",
+      "Direct": 3,
+      "Partial": 1,
+      "Redesign": 0,
+      "hours": 0.8
+    },
+    {
+      "category": "Parameters",
+      "Direct": 4,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 1.0
+    },
+    {
+      "category": "Filters",
+      "Direct": 6,
+      "Partial": 1,
+      "Redesign": 0,
+      "hours": 0.8
+    },
+    {
+      "category": "Visuals",
+      "Direct": 15,
+      "Partial": 1,
+      "Redesign": 0,
+      "hours": 4.75
+    },
+    {
+      "category": "Dashboards",
+      "Direct": 1,
+      "Partial": 1,
+      "Redesign": 0,
+      "hours": 2.5
+    },
+    {
+      "category": "Actions",
+      "Direct": 2,
+      "Partial": 1,
+      "Redesign": 0,
+      "hours": 1.5
+    }
+  ],
+  "hours": {
+    "build": 19.9,
+    "validation_uat": 4.0,
+    "project_management": 2.4,
+    "total": 26.3
+  },
+  "sprints": 1,
+  "weeks": 2,
+  "settings": {
+    "validation_overhead": 0.2,
+    "pm_overhead": 0.1,
+    "sprint_weeks": 2,
+    "capacity_per_sprint": 60.0,
+    "hourly_rate": 85.0,
+    "currency": "USD",
+    "effort": {
+      "Data sources": [
+        1.0,
+        3.0,
+        8.0
+      ],
+      "Tables": [
+        0.25,
+        1.0,
+        3.0
+      ],
+      "Relationships": [
+        0.25,
+        1.0,
+        3.0
+      ],
+      "Row-level calculations": [
+        0.1,
+        0.75,
+        2.0
+      ],
+      "Aggregate calculations": [
+        0.1,
+        0.75,
+        2.0
+      ],
+      "LOD expressions": [
+        0.25,
+        1.5,
+        4.0
+      ],
+      "Table calculations": [
+        0.25,
+        1.5,
+        4.0
+      ],
+      "Groups, bins and sets": [
+        0.1,
+        0.5,
+        2.0
+      ],
+      "Parameters": [
+        0.25,
+        1.0,
+        2.0
+      ],
+      "Filters": [
+        0.05,
+        0.5,
+        1.5
+      ],
+      "Visuals": [
+        0.25,
+        1.0,
+        3.0
+      ],
+      "Dashboards": [
+        0.5,
+        2.0,
+        6.0
+      ],
+      "Actions": [
+        0.25,
+        1.0,
+        2.0
+      ],
+      "Security (RLS)": [
+        1.0,
+        2.0,
+        6.0
+      ],
+      "Unknown XML nodes": [
+        0.0,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "cost": 2235.5,
+  "detail": [
+    {
+      "category": "Data sources",
+      "name": "Superstore",
+      "readiness": "Direct",
+      "reason": "connector mapped to Power Query",
+      "action": "",
+      "hours": 1.0
+    },
+    {
+      "category": "Tables",
+      "name": "Orders",
+      "readiness": "Direct",
+      "reason": "table import",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Tables",
+      "name": "Customers",
+      "readiness": "Direct",
+      "reason": "table import",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Tables",
+      "name": "Products",
+      "readiness": "Direct",
+      "reason": "table import",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Relationships",
+      "name": "Orders - Customers",
+      "readiness": "Direct",
+      "reason": "single-key relationship",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Relationships",
+      "name": "Orders - Products",
+      "readiness": "Direct",
+      "reason": "single-key relationship",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Parameters",
+      "name": "Sales Target",
+      "readiness": "Direct",
+      "reason": "What-if (range) parameter -> disconnected table + slicer + value measure",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Parameters",
+      "name": "Top N Customers",
+      "readiness": "Direct",
+      "reason": "List parameter -> disconnected table + slicer + value measure",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Parameters",
+      "name": "Discount Threshold",
+      "readiness": "Direct",
+      "reason": "What-if (range) parameter -> disconnected table + slicer + value measure",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Parameters",
+      "name": "Metric Selector",
+      "readiness": "Direct",
+      "reason": "List parameter -> disconnected table + slicer + value measure",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Profit Ratio",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Profit Status",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Discount Band",
+      "readiness": "Partial",
+      "reason": "Calculated column uses parameter 'Discount Threshold': it is evaluated at refresh with the default value. Use a measure for interactive behaviour.",
+      "action": "Review the DAX and prove the numbers",
+      "hours": 0.75
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Days to Ship",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "LOD expressions",
+      "name": "Customer Lifetime Sales",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "LOD expressions",
+      "name": "Region Sales",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Sales vs Target",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Table calculations",
+      "name": "Running Sales",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Table calculations",
+      "name": "Sales Rank",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Order Count",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Avg Sales per Customer",
+      "readiness": "Partial",
+      "reason": "Aggregation over 'Customers' is filtered through 'Orders' so that filters on other dimensions apply (Tableau relationship semantics).",
+      "action": "Review the DAX and prove the numbers",
+      "hours": 0.75
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Selected Metric",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Net Sales",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Customer Tier",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Order Month Name",
+      "readiness": "Partial",
+      "reason": "DATENAME() output depends on the model culture (FORMAT locale).",
+      "action": "Review the DAX and prove the numbers",
+      "hours": 0.75
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Product Code",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "LOD expressions",
+      "name": "Avg Customer Sales (INCLUDE)",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Share of Region",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Large Order",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Table calculations",
+      "name": "Percent of Total Sales",
+      "readiness": "Partial",
+      "reason": "TOTAL() uses ALLSELECTED: matches Tableau grand-total for additive measures.",
+      "action": "Review the DAX and prove the numbers",
+      "hours": 1.5
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Ship Quarter Start",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Profit per Unit",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Groups, bins and sets",
+      "name": "Region Group",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Groups, bins and sets",
+      "name": "Sales (bin)",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Groups, bins and sets",
+      "name": "Key States",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Groups, bins and sets",
+      "name": "Top 20 Customers",
+      "readiness": "Partial",
+      "reason": "Top-N set evaluated at refresh (static); ranks rows of 'Customers' (one row per [Customer Name] assumed).",
+      "action": "Review the DAX and prove the numbers",
+      "hours": 0.5
+    },
+    {
+      "category": "Visuals",
+      "name": "Sales by Region",
+      "readiness": "Direct",
+      "reason": "Bar -> stackedBarChart",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Monthly Trend",
+      "readiness": "Direct",
+      "reason": "Line -> lineChart",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Filters",
+      "name": "Monthly Trend: Order Date (quantitative)",
+      "readiness": "Direct",
+      "reason": "visual filter",
+      "action": "",
+      "hours": 0.05
+    },
+    {
+      "category": "Visuals",
+      "name": "Category Profitability",
+      "readiness": "Direct",
+      "reason": "Bar -> clusteredBarChart",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Segment Matrix",
+      "readiness": "Direct",
+      "reason": "Text -> pivotTable",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Filters",
+      "name": "Segment Matrix: Region (categorical)",
+      "readiness": "Direct",
+      "reason": "visual filter",
+      "action": "",
+      "hours": 0.05
+    },
+    {
+      "category": "Visuals",
+      "name": "Top Customers",
+      "readiness": "Direct",
+      "reason": "Bar -> stackedBarChart",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Filters",
+      "name": "Top Customers: Customer Name (top)",
+      "readiness": "Partial",
+      "reason": "context / condition / Top N filter semantics",
+      "action": "Check filter order of operations",
+      "hours": 0.5
+    },
+    {
+      "category": "Visuals",
+      "name": "Sales Share",
+      "readiness": "Direct",
+      "reason": "Pie -> pieChart",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Profit vs Sales",
+      "readiness": "Direct",
+      "reason": "Circle -> scatterChart",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "KPI Summary",
+      "readiness": "Direct",
+      "reason": "Text -> multiRowCard",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Running Sales by Quarter",
+      "readiness": "Direct",
+      "reason": "Line -> lineChart",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "State Map",
+      "readiness": "Partial",
+      "reason": "Tableau map converted to a Power BI map visual; verify geocoding (data category).",
+      "action": "Adjust formatting / axes in Power BI",
+      "hours": 1.0
+    },
+    {
+      "category": "Visuals",
+      "name": "Sub-Category Rank",
+      "readiness": "Direct",
+      "reason": "Text -> tableEx",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Customer Tiers",
+      "readiness": "Direct",
+      "reason": "Text -> tableEx",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Discount Analysis",
+      "readiness": "Direct",
+      "reason": "Text -> tableEx",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Filters",
+      "name": "Discount Analysis: Ship Mode (categorical)",
+      "readiness": "Direct",
+      "reason": "visual filter",
+      "action": "",
+      "hours": 0.05
+    },
+    {
+      "category": "Visuals",
+      "name": "Region Share",
+      "readiness": "Direct",
+      "reason": "Text -> tableEx",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Filters",
+      "name": "Region Share: Sales (quantitative)",
+      "readiness": "Direct",
+      "reason": "visual filter",
+      "action": "",
+      "hours": 0.05
+    },
+    {
+      "category": "Visuals",
+      "name": "Sales Distribution",
+      "readiness": "Direct",
+      "reason": "Bar -> clusteredBarChart",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Filters",
+      "name": "Sales Distribution: Sales (bin) (quantitative)",
+      "readiness": "Direct",
+      "reason": "visual filter",
+      "action": "",
+      "hours": 0.05
+    },
+    {
+      "category": "Visuals",
+      "name": "Key States Selected Metric",
+      "readiness": "Direct",
+      "reason": "Text -> tableEx",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Filters",
+      "name": "Key States Selected Metric: Category (categorical)",
+      "readiness": "Direct",
+      "reason": "visual filter",
+      "action": "",
+      "hours": 0.05
+    },
+    {
+      "category": "Dashboards",
+      "name": "Executive Overview",
+      "readiness": "Direct",
+      "reason": "report page with the same layout",
+      "action": "",
+      "hours": 0.5
+    },
+    {
+      "category": "Dashboards",
+      "name": "Customer Insights",
+      "readiness": "Partial",
+      "reason": "images / buttons to re-create",
+      "action": "Add images and navigation buttons",
+      "hours": 2.0
+    },
+    {
+      "category": "Actions",
+      "name": "Filter by Region",
+      "readiness": "Direct",
+      "reason": "filter action -> cross-filter/highlight",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Actions",
+      "name": "Highlight Category",
+      "readiness": "Direct",
+      "reason": "highlight action -> cross-filter/highlight",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Actions",
+      "name": "Open CRM",
+      "readiness": "Partial",
+      "reason": "url action",
+      "action": "Use drillthrough, bookmarks or a URL column",
+      "hours": 1.0
+    }
+  ],
+  "ai_readiness": {
+    "columns_pct": 29,
+    "measures_pct": 100,
+    "overall_pct": 55,
+    "missing": [
+      {
+        "table": "Orders",
+        "object": "Order ID",
+        "type": "column"
+      },
+      {
+        "table": "Orders",
+        "object": "Order Date",
+        "type": "column"
+      },
+      {
+        "table": "Orders",
+        "object": "Ship Date",
+        "type": "column"
+      },
+      {
+        "table": "Orders",
+        "object": "Ship Mode",
+        "type": "column"
+      },
+      {
+        "table": "Orders",
+        "object": "Customer ID",
+        "type": "column"
+      },
+      {
+        "table": "Orders",
+        "object": "Product ID",
+        "type": "column"
+      },
+      {
+        "table": "Orders",
+        "object": "Sales",
+        "type": "column"
+      },
+      {
+        "table": "Orders",
+        "object": "Quantity",
+        "type": "column"
+      },
+      {
+        "table": "Orders",
+        "object": "Profit",
+        "type": "column"
+      },
+      {
+        "table": "Orders",
+        "object": "Order Date Month Start",
+        "type": "column"
+      },
+      {
+        "table": "Orders",
+        "object": "Order Date Year",
+        "type": "column"
+      },
+      {
+        "table": "Orders",
+        "object": "Order Date Quarter Start",
+        "type": "column"
+      },
+      {
+        "table": "Orders",
+        "object": "Sales (bin)",
+        "type": "column"
+      },
+      {
+        "table": "Customers",
+        "object": "Customer ID",
+        "type": "column"
+      },
+      {
+        "table": "Customers",
+        "object": "Customer Name",
+        "type": "column"
+      },
+      {
+        "table": "Customers",
+        "object": "Segment",
+        "type": "column"
+      },
+      {
+        "table": "Customers",
+        "object": "Region",
+        "type": "column"
+      },
+      {
+        "table": "Customers",
+        "object": "State",
+        "type": "column"
+      },
+      {
+        "table": "Customers",
+        "object": "Region Group",
+        "type": "column"
+      },
+      {
+        "table": "Customers",
+        "object": "Key States",
+        "type": "column"
+      },
+      {
+        "table": "Customers",
+        "object": "Top 20 Customers",
+        "type": "column"
+      },
+      {
+        "table": "Products",
+        "object": "Product ID",
+        "type": "column"
+      },
+      {
+        "table": "Products",
+        "object": "Product Name",
+        "type": "column"
+      },
+      {
+        "table": "Products",
+        "object": "Category",
+        "type": "column"
+      },
+      {
+        "table": "Products",
+        "object": "Sub-Category",
+        "type": "column"
+      },
+      {
+        "table": "Products",
+        "object": "Unit Price",
+        "type": "column"
+      },
+      {
+        "table": "Sales Target",
+        "object": "Sales Target",
+        "type": "column"
+      },
+      {
+        "table": "Top N Customers",
+        "object": "Top N Customers",
+        "type": "column"
+      },
+      {
+        "table": "Discount Threshold",
+        "object": "Discount Threshold",
+        "type": "column"
+      },
+      {
+        "table": "Metric Selector",
+        "object": "Metric Selector",
+        "type": "column"
+      }
+    ],
+    "note": "Measure and calculated-column descriptions are generated from the Tableau formula; add business descriptions for source columns before enabling Copilot."
+  }
+}

@@ -1,6 +1,7 @@
 table _Measures
 	lineageTag: 9bfbdb50-7172-5e8c-8bec-b172ab38b40e
 
+	/// From Tableau calculation 'Profit Ratio': SUM([Profit]) / SUM([Sales])
 	measure 'Profit Ratio' = DIVIDE(SUM('Orders'[Profit]), SUM('Orders'[Sales]))
 		formatString: 0.0%
 		displayFolder: KPIs
@@ -8,55 +9,65 @@ table _Measures
 
 		annotation TableauSource = Calculation_0001
 
+	/// From Tableau calculation 'Sales vs Target': SUM([Sales]) - [Parameters].[Parameter 1]
 	measure 'Sales vs Target' = (SUM('Orders'[Sales]) - [Sales Target Value])
 		formatString: \$#,0;(\$#,0);\$#,0
 		lineageTag: 9cbfc792-4c7e-5050-813e-2f971cb03b55
 
 		annotation TableauSource = Calculation_0007
 
+	/// From Tableau calculation 'Running Sales': RUNNING_SUM(SUM([Sales]))
 	measure 'Running Sales' = CALCULATE(SUM('Orders'[Sales]), WINDOW(1, ABS, 0, REL, CALCULATETABLE(SUMMARIZE('Orders', 'Orders'[Order Date Quarter Start]), ALLSELECTED('Orders'[Order Date Quarter Start])), ORDERBY('Orders'[Order Date Quarter Start])))
 		lineageTag: 8c751315-7a09-5de4-a477-65e0816f18cd
 
 		annotation TableauSource = Calculation_0008
 
+	/// From Tableau calculation 'Sales Rank': RANK(SUM([Sales]))
 	measure 'Sales Rank' = RANKX(CALCULATETABLE(SUMMARIZE('Orders', 'Products'[Sub-Category]), ALLSELECTED('Products'[Sub-Category])), CALCULATE(SUM('Orders'[Sales])), , DESC, SKIP)
 		lineageTag: d91ecd71-6184-5058-a3ea-abf32aaa4dde
 
 		annotation TableauSource = Calculation_0009
 
+	/// From Tableau calculation 'Order Count': COUNTD([Order ID])
 	measure 'Order Count' = DISTINCTCOUNTNOBLANK('Orders'[Order ID])
 		displayFolder: KPIs
 		lineageTag: e965311c-7070-56b8-8500-a70a7dfcbe58
 
 		annotation TableauSource = Calculation_0010
 
+	/// From Tableau calculation 'Avg Sales per Customer': SUM([Sales]) / COUNTD([Customer Name])
 	measure 'Avg Sales per Customer' = DIVIDE(SUM('Orders'[Sales]), CALCULATE(DISTINCTCOUNTNOBLANK('Customers'[Customer Name]), 'Orders'))
 		lineageTag: b6583b98-e766-51a8-b8ef-f9330176a62a
 
 		annotation TableauSource = Calculation_0011
 
+	/// From Tableau calculation 'Selected Metric': CASE [Parameters].[Parameter 4] WHEN 'Sales' THEN SUM([Sales]) WHEN 'Profit' THEN SUM([Profit]) ELSE SUM([Quantity]) END
 	measure 'Selected Metric' = SWITCH([Metric Selector Value], "Sales", SUM('Orders'[Sales]), "Profit", SUM('Orders'[Profit]), SUM('Orders'[Quantity]))
 		lineageTag: a2b0694f-e704-56b6-8f2d-cd79ced658be
 
 		annotation TableauSource = Calculation_0012
 
+	/// From Tableau calculation 'Avg Customer Sales (INCLUDE)': {INCLUDE [Customer Name] : SUM([Sales])}
 	measure 'Avg Customer Sales (INCLUDE)' = SUMX(SUMMARIZE('Orders', 'Customers'[Customer Name]), CALCULATE(SUM('Orders'[Sales])))
 		lineageTag: c195aed8-17a6-507a-80be-63110ec55b09
 
 		annotation TableauSource = Calculation_0017
 
+	/// From Tableau calculation 'Share of Region': SUM([Sales]) / SUM([Region Sales])
 	measure 'Share of Region' = DIVIDE(SUM('Orders'[Sales]), SUM('Orders'[Region Sales]))
 		formatString: 0%
 		lineageTag: a326e9a6-78ff-5d85-81e2-b77e1d80dd3e
 
 		annotation TableauSource = Calculation_0018
 
+	/// From Tableau calculation 'Percent of Total Sales': SUM([Sales]) / TOTAL(SUM([Sales]))
 	measure 'Percent of Total Sales' = DIVIDE(SUM('Orders'[Sales]), CALCULATE(SUM('Orders'[Sales]), ALLSELECTED('Products'[Sub-Category])))
 		formatString: 0%
 		lineageTag: d7181a3b-d6bf-5de5-9faf-ba0647782640
 
 		annotation TableauSource = Calculation_0020
 
+	/// From Tableau calculation 'Profit per Unit': ZN(SUM([Profit])) / SUM([Quantity])
 	measure 'Profit per Unit' = DIVIDE(COALESCE(SUM('Orders'[Profit]), 0), SUM('Orders'[Quantity]))
 		lineageTag: d33266d0-63fe-5e08-949e-db7538b9dd0f
 

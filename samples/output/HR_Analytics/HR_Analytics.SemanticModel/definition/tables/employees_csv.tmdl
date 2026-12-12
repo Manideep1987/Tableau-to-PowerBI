@@ -81,6 +81,7 @@ table 'employees.csv'
 
 		annotation TableauSource = Performance Score
 
+	/// From Tableau calculation 'Is Active': ISNULL([Termination Date])
 	column 'Is Active' = ISBLANK('employees.csv'[Termination Date])
 		dataType: boolean
 		lineageTag: 491f03c6-1aa6-5e38-ba4c-2e96bb3197e3
@@ -88,6 +89,7 @@ table 'employees.csv'
 
 		annotation TableauSource = Calculation_H02
 
+	/// From Tableau calculation 'Tenure Years': DATEDIFF('day', [Hire Date], IFNULL([Termination Date], #2025-12-31#)) / 365.25
 	column 'Tenure Years' = DIVIDE(DATEDIFF('employees.csv'[Hire Date], COALESCE('employees.csv'[Termination Date], DATE(2025, 12, 31)), DAY), 365.25)
 		dataType: double
 		lineageTag: e6e477e1-d296-5924-992f-868e98cc80aa
@@ -95,6 +97,7 @@ table 'employees.csv'
 
 		annotation TableauSource = Calculation_H04
 
+	/// From Tableau calculation 'Tenure Band': IF [Tenure Years] < 2 THEN '0-2 yrs' ELSEIF [Tenure Years] < 5 THEN '2-5 yrs' ELSE '5+ yrs' END
 	column 'Tenure Band' = ```
 		SWITCH(TRUE(),
 		        ('employees.csv'[Tenure Years] < 2), "0-2 yrs",
@@ -108,6 +111,7 @@ table 'employees.csv'
 
 		annotation TableauSource = Calculation_H05
 
+	/// From Tableau calculation 'Dept Avg Salary': {FIXED [Department] : AVG([Salary])}
 	column 'Dept Avg Salary' = (VAR __lod1 = 'employees.csv'[Department] RETURN CALCULATE(AVERAGE('employees.csv'[Salary]), REMOVEFILTERS(), 'employees.csv'[Department] = __lod1))
 		dataType: double
 		lineageTag: 27cd4bb9-6b3a-5481-bcf2-4b0795f349c7
@@ -115,6 +119,7 @@ table 'employees.csv'
 
 		annotation TableauSource = Calculation_H06
 
+	/// From Tableau calculation 'High Performer': [Performance Score] >= 4
 	column 'High Performer' = IF(ISBLANK('employees.csv'[Performance Score]), BLANK(), ('employees.csv'[Performance Score] >= 4))
 		dataType: boolean
 		lineageTag: 3296f30e-f5dd-5860-bac4-8a1414a642c1
@@ -122,6 +127,7 @@ table 'employees.csv'
 
 		annotation TableauSource = Calculation_H08
 
+	/// From Tableau calculation 'Hire Year': YEAR([Hire Date])
 	column 'Hire Year' = YEAR('employees.csv'[Hire Date])
 		dataType: int64
 		lineageTag: fda70f71-9659-59d8-b6b7-344b34ac2f0a

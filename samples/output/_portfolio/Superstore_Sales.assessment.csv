@@ -1,0 +1,65 @@
+workbook,category,name,readiness,reason,action,hours
+Superstore_Sales,Data sources,Superstore,Direct,connector mapped to Power Query,,1.0
+Superstore_Sales,Tables,Orders,Direct,table import,,0.25
+Superstore_Sales,Tables,Customers,Direct,table import,,0.25
+Superstore_Sales,Tables,Products,Direct,table import,,0.25
+Superstore_Sales,Relationships,Orders - Customers,Direct,single-key relationship,,0.25
+Superstore_Sales,Relationships,Orders - Products,Direct,single-key relationship,,0.25
+Superstore_Sales,Parameters,Sales Target,Direct,What-if (range) parameter -> disconnected table + slicer + value measure,,0.25
+Superstore_Sales,Parameters,Top N Customers,Direct,List parameter -> disconnected table + slicer + value measure,,0.25
+Superstore_Sales,Parameters,Discount Threshold,Direct,What-if (range) parameter -> disconnected table + slicer + value measure,,0.25
+Superstore_Sales,Parameters,Metric Selector,Direct,List parameter -> disconnected table + slicer + value measure,,0.25
+Superstore_Sales,Aggregate calculations,Profit Ratio,Direct,rule-based DAX,,0.1
+Superstore_Sales,Row-level calculations,Profit Status,Direct,rule-based DAX,,0.1
+Superstore_Sales,Row-level calculations,Discount Band,Partial,Calculated column uses parameter 'Discount Threshold': it is evaluated at refresh with the default value. Use a measure for interactive behaviour.,Review the DAX and prove the numbers,0.75
+Superstore_Sales,Row-level calculations,Days to Ship,Direct,rule-based DAX,,0.1
+Superstore_Sales,LOD expressions,Customer Lifetime Sales,Direct,rule-based DAX,,0.25
+Superstore_Sales,LOD expressions,Region Sales,Direct,rule-based DAX,,0.25
+Superstore_Sales,Aggregate calculations,Sales vs Target,Direct,rule-based DAX,,0.1
+Superstore_Sales,Table calculations,Running Sales,Direct,rule-based DAX,,0.25
+Superstore_Sales,Table calculations,Sales Rank,Direct,rule-based DAX,,0.25
+Superstore_Sales,Aggregate calculations,Order Count,Direct,rule-based DAX,,0.1
+Superstore_Sales,Aggregate calculations,Avg Sales per Customer,Partial,Aggregation over 'Customers' is filtered through 'Orders' so that filters on other dimensions apply (Tableau relationship semantics).,Review the DAX and prove the numbers,0.75
+Superstore_Sales,Aggregate calculations,Selected Metric,Direct,rule-based DAX,,0.1
+Superstore_Sales,Row-level calculations,Net Sales,Direct,rule-based DAX,,0.1
+Superstore_Sales,Row-level calculations,Customer Tier,Direct,rule-based DAX,,0.1
+Superstore_Sales,Row-level calculations,Order Month Name,Partial,DATENAME() output depends on the model culture (FORMAT locale).,Review the DAX and prove the numbers,0.75
+Superstore_Sales,Row-level calculations,Product Code,Direct,rule-based DAX,,0.1
+Superstore_Sales,LOD expressions,Avg Customer Sales (INCLUDE),Direct,rule-based DAX,,0.25
+Superstore_Sales,Aggregate calculations,Share of Region,Direct,rule-based DAX,,0.1
+Superstore_Sales,Row-level calculations,Large Order,Direct,rule-based DAX,,0.1
+Superstore_Sales,Table calculations,Percent of Total Sales,Partial,TOTAL() uses ALLSELECTED: matches Tableau grand-total for additive measures.,Review the DAX and prove the numbers,1.5
+Superstore_Sales,Row-level calculations,Ship Quarter Start,Direct,rule-based DAX,,0.1
+Superstore_Sales,Aggregate calculations,Profit per Unit,Direct,rule-based DAX,,0.1
+Superstore_Sales,"Groups, bins and sets",Region Group,Direct,rule-based DAX,,0.1
+Superstore_Sales,"Groups, bins and sets",Sales (bin),Direct,rule-based DAX,,0.1
+Superstore_Sales,"Groups, bins and sets",Key States,Direct,rule-based DAX,,0.1
+Superstore_Sales,"Groups, bins and sets",Top 20 Customers,Partial,Top-N set evaluated at refresh (static); ranks rows of 'Customers' (one row per [Customer Name] assumed).,Review the DAX and prove the numbers,0.5
+Superstore_Sales,Visuals,Sales by Region,Direct,Bar -> stackedBarChart,,0.25
+Superstore_Sales,Visuals,Monthly Trend,Direct,Line -> lineChart,,0.25
+Superstore_Sales,Filters,Monthly Trend: Order Date (quantitative),Direct,visual filter,,0.05
+Superstore_Sales,Visuals,Category Profitability,Direct,Bar -> clusteredBarChart,,0.25
+Superstore_Sales,Visuals,Segment Matrix,Direct,Text -> pivotTable,,0.25
+Superstore_Sales,Filters,Segment Matrix: Region (categorical),Direct,visual filter,,0.05
+Superstore_Sales,Visuals,Top Customers,Direct,Bar -> stackedBarChart,,0.25
+Superstore_Sales,Filters,Top Customers: Customer Name (top),Partial,context / condition / Top N filter semantics,Check filter order of operations,0.5
+Superstore_Sales,Visuals,Sales Share,Direct,Pie -> pieChart,,0.25
+Superstore_Sales,Visuals,Profit vs Sales,Direct,Circle -> scatterChart,,0.25
+Superstore_Sales,Visuals,KPI Summary,Direct,Text -> multiRowCard,,0.25
+Superstore_Sales,Visuals,Running Sales by Quarter,Direct,Line -> lineChart,,0.25
+Superstore_Sales,Visuals,State Map,Partial,Tableau map converted to a Power BI map visual; verify geocoding (data category).,Adjust formatting / axes in Power BI,1.0
+Superstore_Sales,Visuals,Sub-Category Rank,Direct,Text -> tableEx,,0.25
+Superstore_Sales,Visuals,Customer Tiers,Direct,Text -> tableEx,,0.25
+Superstore_Sales,Visuals,Discount Analysis,Direct,Text -> tableEx,,0.25
+Superstore_Sales,Filters,Discount Analysis: Ship Mode (categorical),Direct,visual filter,,0.05
+Superstore_Sales,Visuals,Region Share,Direct,Text -> tableEx,,0.25
+Superstore_Sales,Filters,Region Share: Sales (quantitative),Direct,visual filter,,0.05
+Superstore_Sales,Visuals,Sales Distribution,Direct,Bar -> clusteredBarChart,,0.25
+Superstore_Sales,Filters,Sales Distribution: Sales (bin) (quantitative),Direct,visual filter,,0.05
+Superstore_Sales,Visuals,Key States Selected Metric,Direct,Text -> tableEx,,0.25
+Superstore_Sales,Filters,Key States Selected Metric: Category (categorical),Direct,visual filter,,0.05
+Superstore_Sales,Dashboards,Executive Overview,Direct,report page with the same layout,,0.5
+Superstore_Sales,Dashboards,Customer Insights,Partial,images / buttons to re-create,Add images and navigation buttons,2.0
+Superstore_Sales,Actions,Filter by Region,Direct,filter action -> cross-filter/highlight,,0.25
+Superstore_Sales,Actions,Highlight Category,Direct,highlight action -> cross-filter/highlight,,0.25
+Superstore_Sales,Actions,Open CRM,Partial,url action,"Use drillthrough, bookmarks or a URL column",1.0

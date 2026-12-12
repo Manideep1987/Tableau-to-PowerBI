@@ -1,0 +1,19 @@
+id,workbook,severity,category,object,finding,action,estimated_hours,source,owner,status
+R001,Superstore_Sales,medium,Row-level calculations,Discount Band,Calculated column uses parameter 'Discount Threshold': it is evaluated at refresh with the default value. Use a measure for interactive behaviour.,Review the DAX and prove the numbers,0.75,assessment,,OPEN
+R002,Superstore_Sales,medium,Aggregate calculations,Avg Sales per Customer,Aggregation over 'Customers' is filtered through 'Orders' so that filters on other dimensions apply (Tableau relationship semantics).,Review the DAX and prove the numbers,0.75,assessment,,OPEN
+R003,Superstore_Sales,medium,Row-level calculations,Order Month Name,DATENAME() output depends on the model culture (FORMAT locale).,Review the DAX and prove the numbers,0.75,assessment,,OPEN
+R004,Superstore_Sales,medium,Table calculations,Percent of Total Sales,TOTAL() uses ALLSELECTED: matches Tableau grand-total for additive measures.,Review the DAX and prove the numbers,1.5,assessment,,OPEN
+R005,Superstore_Sales,medium,"Groups, bins and sets",Top 20 Customers,Top-N set evaluated at refresh (static); ranks rows of 'Customers' (one row per [Customer Name] assumed).,Review the DAX and prove the numbers,0.5,assessment,,OPEN
+R006,Superstore_Sales,medium,Filters,Top Customers: Customer Name (top),context / condition / Top N filter semantics,Check filter order of operations,0.5,assessment,,OPEN
+R007,Superstore_Sales,medium,Visuals,State Map,Tableau map converted to a Power BI map visual; verify geocoding (data category).,Adjust formatting / axes in Power BI,1.0,assessment,,OPEN
+R008,Superstore_Sales,medium,Dashboards,Customer Insights,images / buttons to re-create,Add images and navigation buttons,2.0,assessment,,OPEN
+R009,Superstore_Sales,medium,Actions,Open CRM,url action,"Use drillthrough, bookmarks or a URL column",1.0,assessment,,OPEN
+R010,Superstore_Sales,medium,Calculation,Discount Band,Calculated column uses parameter 'Discount Threshold': it is evaluated at refresh with the default value. Use a measure for interactive behaviour.,Resolve before sign-off,,conversion,,OPEN
+R011,Superstore_Sales,medium,Calculation,Avg Sales per Customer,Aggregation over 'Customers' is filtered through 'Orders' so that filters on other dimensions apply (Tableau relationship semantics).,Resolve before sign-off,,conversion,,OPEN
+R012,Superstore_Sales,medium,Calculation,Order Month Name,DATENAME() output depends on the model culture (FORMAT locale).,Resolve before sign-off,,conversion,,OPEN
+R013,Superstore_Sales,medium,Calculation,Percent of Total Sales,TOTAL() uses ALLSELECTED: matches Tableau grand-total for additive measures.,Resolve before sign-off,,conversion,,OPEN
+R014,Superstore_Sales,medium,Calculation,Top 20 Customers,Top-N set evaluated at refresh (static); ranks rows of 'Customers' (one row per [Customer Name] assumed).,Resolve before sign-off,,conversion,,OPEN
+R015,Superstore_Sales,medium,Action,Open CRM,URL action -> add a button/URL column (https://crm.example.com/customer/<Customer Name>).,Resolve before sign-off,,conversion,,OPEN
+R016,Superstore_Sales,low,Validation: Interactions,"Click paths, slicer defaults, tooltips, drillthrough",Human check in Power BI Desktop: click each visual and slicer and compare with the Tableau dashboard.,Human check,,validation,,OPEN
+R017,Superstore_Sales,low,Validation: Security,Confirm no row-level security requirement,Business owner confirms the published Tableau content had no server-side permissions or user filters that must be reproduced.,Human check,,validation,,OPEN
+R018,Superstore_Sales,low,Validation: Business UAT,Business owner sign-off,Record the decision (approve / approve with redesign / reject) after reviewing gates 1-4.,Human check,,validation,,OPEN

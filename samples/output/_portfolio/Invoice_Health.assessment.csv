@@ -1,0 +1,38 @@
+workbook,category,name,readiness,reason,action,hours
+Invoice_Health,Data sources,Invoice Health,Direct,connector mapped to Power Query,,1.0
+Invoice_Health,Tables,FactInvoices,Direct,table import,,0.25
+Invoice_Health,Tables,DimVendor,Direct,table import,,0.25
+Invoice_Health,Tables,DimEmployeeSecurity,Direct,table import,,0.25
+Invoice_Health,Tables,DimDate,Direct,table import,,0.25
+Invoice_Health,Relationships,FactInvoices - DimVendor,Direct,single-key relationship,,0.25
+Invoice_Health,Relationships,FactInvoices - DimEmployeeSecurity,Direct,single-key relationship,,0.25
+Invoice_Health,Relationships,FactInvoices - DimDate,Direct,single-key relationship,,0.25
+Invoice_Health,Parameters,Status Selector,Direct,List parameter -> disconnected table + slicer + value measure,,0.25
+Invoice_Health,Aggregate calculations,Total Invoice Amount,Direct,rule-based DAX,,0.1
+Invoice_Health,Aggregate calculations,On Time Paid Amount,Direct,rule-based DAX,,0.1
+Invoice_Health,Aggregate calculations,Paid Amount,Direct,rule-based DAX,,0.1
+Invoice_Health,Aggregate calculations,On-time %,Direct,rule-based DAX,,0.1
+Invoice_Health,Row-level calculations,Days Late,Direct,rule-based DAX,,0.1
+Invoice_Health,Row-level calculations,Payment Status,Direct,rule-based DAX,,0.1
+Invoice_Health,Row-level calculations,Aging Bucket,Direct,rule-based DAX,,0.1
+Invoice_Health,LOD expressions,Vendor Fixed Amount,Direct,rule-based DAX,,0.25
+Invoice_Health,Aggregate calculations,Overdue Invoices,Direct,rule-based DAX,,0.1
+Invoice_Health,Aggregate calculations,Invoice Count,Direct,rule-based DAX,,0.1
+Invoice_Health,Aggregate calculations,Avg Days to Pay,Direct,rule-based DAX,,0.1
+Invoice_Health,Aggregate calculations,Selected Metric Amount,Direct,rule-based DAX,,0.1
+Invoice_Health,Security (RLS),Manager Security,Partial,Tableau USERNAME() data source filter -> Power BI RLS role (USERPRINCIPALNAME). Assign Entra users/groups to the role in the service and test with real identities.,Assign role members and test with real identities,2.0
+Invoice_Health,Table calculations,Vendor Share of Region,Partial,TOTAL() uses ALLSELECTED: matches Tableau grand-total for additive measures.,Review the DAX and prove the numbers,1.5
+Invoice_Health,Visuals,KPI Overview,Direct,Text -> multiRowCard,,0.25
+Invoice_Health,Visuals,Invoice Amount by Vendor,Direct,Bar -> clusteredBarChart,,0.25
+Invoice_Health,Filters,Invoice Amount by Vendor: Vendor Name (top),Partial,context / condition / Top N filter semantics,Check filter order of operations,0.5
+Invoice_Health,Visuals,Monthly Payment Trend,Direct,Line -> lineChart,,0.25
+Invoice_Health,Visuals,Aging by Region,Direct,Text -> pivotTable,,0.25
+Invoice_Health,Visuals,Vendor Category Performance,Direct,Text -> tableEx,,0.25
+Invoice_Health,Visuals,Payment Status Mix,Direct,Pie -> pieChart,,0.25
+Invoice_Health,Visuals,Selected Status by Region,Direct,Bar -> clusteredBarChart,,0.25
+Invoice_Health,Visuals,Vendor Concentration,Direct,Text -> tableEx,,0.25
+Invoice_Health,Filters,Vendor Concentration: Vendor Category (categorical),Direct,visual filter,,0.05
+Invoice_Health,Visuals,Fiscal Period South,Direct,Text -> tableEx,,0.25
+Invoice_Health,Filters,Fiscal Period South: Region (categorical),Direct,visual filter,,0.05
+Invoice_Health,Dashboards,Invoice Payment Health,Direct,report page with the same layout,,0.5
+Invoice_Health,Actions,Filter by Vendor,Direct,filter action -> cross-filter/highlight,,0.25

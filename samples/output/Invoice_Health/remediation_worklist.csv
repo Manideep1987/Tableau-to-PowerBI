@@ -1,0 +1,9 @@
+id,workbook,severity,category,object,finding,action,estimated_hours,source,owner,status
+R001,Invoice_Health,medium,Security (RLS),Manager Security,Tableau USERNAME() data source filter -> Power BI RLS role (USERPRINCIPALNAME). Assign Entra users/groups to the role in the service and test with real identities.,Assign role members and test with real identities,2.0,assessment,,OPEN
+R002,Invoice_Health,medium,Table calculations,Vendor Share of Region,TOTAL() uses ALLSELECTED: matches Tableau grand-total for additive measures.,Review the DAX and prove the numbers,1.5,assessment,,OPEN
+R003,Invoice_Health,medium,Filters,Invoice Amount by Vendor: Vendor Name (top),context / condition / Top N filter semantics,Check filter order of operations,0.5,assessment,,OPEN
+R004,Invoice_Health,medium,Security,Manager Security,Row-level security role 'Manager Security' created on 'DimEmployeeSecurity'. Security parity is a hard gate: test with permitted and forbidden real users before go-live.,Resolve before sign-off,,conversion,,OPEN
+R005,Invoice_Health,medium,Calculation,Vendor Share of Region,TOTAL() uses ALLSELECTED: matches Tableau grand-total for additive measures.,Resolve before sign-off,,conversion,,OPEN
+R006,Invoice_Health,low,Validation: Interactions,"Click paths, slicer defaults, tooltips, drillthrough",Human check in Power BI Desktop: click each visual and slicer and compare with the Tableau dashboard.,Human check,,validation,,OPEN
+R007,Invoice_Health,low,Validation: Security,"Live identity test (real users, groups, SSO)",Assign Entra ID users/groups to each role in the Power BI service and test permitted and forbidden users with 'View as'. Simulation does not replace this test.,Human check,,validation,,OPEN
+R008,Invoice_Health,low,Validation: Business UAT,Business owner sign-off,Record the decision (approve / approve with redesign / reject) after reviewing gates 1-4.,Human check,,validation,,OPEN

@@ -1,0 +1,403 @@
+{
+  "workbook": "Finance_CustomSQL",
+  "items": 21,
+  "counts": {
+    "Direct": 19,
+    "Partial": 2,
+    "Redesign": 0
+  },
+  "portability_pct": 95,
+  "complexity": "Low",
+  "approach": "Lift and shift: convert, validate the numbers, sign off",
+  "categories": [
+    {
+      "category": "Data sources",
+      "Direct": 0,
+      "Partial": 1,
+      "Redesign": 0,
+      "hours": 3.0
+    },
+    {
+      "category": "Tables",
+      "Direct": 1,
+      "Partial": 1,
+      "Redesign": 0,
+      "hours": 1.25
+    },
+    {
+      "category": "Row-level calculations",
+      "Direct": 3,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.3
+    },
+    {
+      "category": "Aggregate calculations",
+      "Direct": 5,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.5
+    },
+    {
+      "category": "Table calculations",
+      "Direct": 2,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.5
+    },
+    {
+      "category": "Parameters",
+      "Direct": 2,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.5
+    },
+    {
+      "category": "Filters",
+      "Direct": 1,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.05
+    },
+    {
+      "category": "Visuals",
+      "Direct": 4,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 1.0
+    },
+    {
+      "category": "Dashboards",
+      "Direct": 1,
+      "Partial": 0,
+      "Redesign": 0,
+      "hours": 0.5
+    }
+  ],
+  "hours": {
+    "build": 7.6,
+    "validation_uat": 1.5,
+    "project_management": 0.9,
+    "total": 10.0
+  },
+  "sprints": 1,
+  "weeks": 2,
+  "settings": {
+    "validation_overhead": 0.2,
+    "pm_overhead": 0.1,
+    "sprint_weeks": 2,
+    "capacity_per_sprint": 60.0,
+    "hourly_rate": null,
+    "currency": "USD",
+    "effort": {
+      "Data sources": [
+        1.0,
+        3.0,
+        8.0
+      ],
+      "Tables": [
+        0.25,
+        1.0,
+        3.0
+      ],
+      "Relationships": [
+        0.25,
+        1.0,
+        3.0
+      ],
+      "Row-level calculations": [
+        0.1,
+        0.75,
+        2.0
+      ],
+      "Aggregate calculations": [
+        0.1,
+        0.75,
+        2.0
+      ],
+      "LOD expressions": [
+        0.25,
+        1.5,
+        4.0
+      ],
+      "Table calculations": [
+        0.25,
+        1.5,
+        4.0
+      ],
+      "Groups, bins and sets": [
+        0.1,
+        0.5,
+        2.0
+      ],
+      "Parameters": [
+        0.25,
+        1.0,
+        2.0
+      ],
+      "Filters": [
+        0.05,
+        0.5,
+        1.5
+      ],
+      "Visuals": [
+        0.25,
+        1.0,
+        3.0
+      ],
+      "Dashboards": [
+        0.5,
+        2.0,
+        6.0
+      ],
+      "Actions": [
+        0.25,
+        1.0,
+        2.0
+      ],
+      "Security (RLS)": [
+        1.0,
+        2.0,
+        6.0
+      ],
+      "Unknown XML nodes": [
+        0.0,
+        0.5,
+        0.5
+      ]
+    }
+  },
+  "detail": [
+    {
+      "category": "Data sources",
+      "name": "Finance Orders",
+      "readiness": "Partial",
+      "reason": "extract, file path or connection settings to confirm",
+      "action": "Point the Power Query parameters at the live source and set credentials",
+      "hours": 3.0
+    },
+    {
+      "category": "Tables",
+      "name": "Custom SQL Query",
+      "readiness": "Partial",
+      "reason": "custom SQL",
+      "action": "Review the native query and its folding",
+      "hours": 1.0
+    },
+    {
+      "category": "Tables",
+      "name": "Targets",
+      "readiness": "Direct",
+      "reason": "table import",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Parameters",
+      "name": "Min Quantity",
+      "readiness": "Direct",
+      "reason": "What-if (range) parameter -> disconnected table + slicer + value measure",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Parameters",
+      "name": "Growth Rate",
+      "readiness": "Direct",
+      "reason": "Any value parameter -> disconnected table + slicer + value measure",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Target Attainment",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Projected Sales",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Margin %",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Fiscal Year",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Table calculations",
+      "name": "Sales YoY Prior",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Order Size",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Loss Orders",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Row-level calculations",
+      "name": "Region Code",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Table calculations",
+      "name": "Avg Monthly Sales",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Aggregate calculations",
+      "name": "Max Order Value",
+      "readiness": "Direct",
+      "reason": "rule-based DAX",
+      "action": "",
+      "hours": 0.1
+    },
+    {
+      "category": "Visuals",
+      "name": "Attainment by Region",
+      "readiness": "Direct",
+      "reason": "Text -> tableEx",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Fiscal Year Sales",
+      "readiness": "Direct",
+      "reason": "Text -> tableEx",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Visuals",
+      "name": "Order Size Mix",
+      "readiness": "Direct",
+      "reason": "Text -> tableEx",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Filters",
+      "name": "Order Size Mix: segment (categorical)",
+      "readiness": "Direct",
+      "reason": "visual filter",
+      "action": "",
+      "hours": 0.05
+    },
+    {
+      "category": "Visuals",
+      "name": "Region Codes",
+      "readiness": "Direct",
+      "reason": "Bar -> clusteredBarChart",
+      "action": "",
+      "hours": 0.25
+    },
+    {
+      "category": "Dashboards",
+      "name": "Finance Summary",
+      "readiness": "Direct",
+      "reason": "report page with the same layout",
+      "action": "",
+      "hours": 0.5
+    }
+  ],
+  "ai_readiness": {
+    "columns_pct": 21,
+    "measures_pct": 100,
+    "overall_pct": 59,
+    "missing": [
+      {
+        "table": "Finance Orders",
+        "object": "order_id",
+        "type": "column"
+      },
+      {
+        "table": "Finance Orders",
+        "object": "order_date",
+        "type": "column"
+      },
+      {
+        "table": "Finance Orders",
+        "object": "sales",
+        "type": "column"
+      },
+      {
+        "table": "Finance Orders",
+        "object": "profit",
+        "type": "column"
+      },
+      {
+        "table": "Finance Orders",
+        "object": "quantity",
+        "type": "column"
+      },
+      {
+        "table": "Finance Orders",
+        "object": "region",
+        "type": "column"
+      },
+      {
+        "table": "Finance Orders",
+        "object": "segment",
+        "type": "column"
+      },
+      {
+        "table": "Finance Orders",
+        "object": "region (Targets)",
+        "type": "column"
+      },
+      {
+        "table": "Finance Orders",
+        "object": "sales_target",
+        "type": "column"
+      },
+      {
+        "table": "Min Quantity",
+        "object": "Min Quantity",
+        "type": "column"
+      },
+      {
+        "table": "Growth Rate",
+        "object": "Growth Rate",
+        "type": "column"
+      }
+    ],
+    "note": "Measure and calculated-column descriptions are generated from the Tableau formula; add business descriptions for source columns before enabling Copilot."
+  }
+}

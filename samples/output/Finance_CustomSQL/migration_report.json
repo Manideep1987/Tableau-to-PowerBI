@@ -1596,8 +1596,8 @@
   "validation": {
     "workbook": "Finance_CustomSQL",
     "binding": "SQLite: superstore.db",
-    "started": "2026-11-09T14:36:07",
-    "duration_s": 0.77,
+    "started": "2026-12-12T04:22:48",
+    "duration_s": 0.59,
     "tolerance": {
       "absolute": 0.01,
       "relative": 1e-06

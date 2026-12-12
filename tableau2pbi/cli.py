@@ -2,6 +2,7 @@
 
     python -m tableau2pbi convert  workbook.twbx -o out/ [--sqlite data.db]   # PBIP + reports
     python -m tableau2pbi validate workbook.twbx --sqlite data.db             # number validation
+    python -m tableau2pbi assess   folder_or_files... -o assessment/ [--rate 85]  # portability, hours, sprints
     python -m tableau2pbi translate "{FIXED [Region] : SUM([Sales])}"
     python -m tableau2pbi compare tableau.csv powerbi.csv
     python -m tableau2pbi serve --port 8000                                    # web UI
@@ -59,6 +60,18 @@ def _convert(args):
              "migration_report.json": json.dumps({**conversion_json(res), "validation": rep}, indent=2, default=str),
              "lineage.csv": lineage_csv(res, rep), "ir.json": json.dumps(build_ir(res, rep), indent=2, default=str),
              ".gitignore": "*.pbix\n.pbi/localSettings.json\n.pbi/cache.abf\n"}
+    from .assessment import (EstimateSettings, assess, assessment_csv, assessment_html, deployment_checklist,
+                             remediation_csv, remediation_rows)
+    try:
+        a = assess(res, _settings(args))
+    except ValueError as e:
+        a = None
+        print(f"Assessment skipped: {e}", file=sys.stderr)
+    if a:
+        files.update({"ASSESSMENT.html": assessment_html(a), "assessment.json": json.dumps(a, indent=2, default=str),
+                      "assessment.csv": assessment_csv(a),
+                      "remediation_worklist.csv": remediation_csv(remediation_rows(res, a, rep)),
+                      "DEPLOYMENT_CHECKLIST.md": deployment_checklist(res, rep)})
     if rep:
         files["VALIDATION_REPORT.html"] = validation_report_html(rep)
         files["validation.json"] = json.dumps(rep, indent=2, default=str)
@@ -75,6 +88,74 @@ def _convert(args):
         print("Verdict:", rep["verdict"])
         return 0 if rep["summary"]["overall"] != "FAIL" else 2
     return 0
+
+
+def _settings(args):
+    from .assessment import EstimateSettings
+    s = EstimateSettings()
+    for k in ("validation_overhead", "pm_overhead", "sprint_weeks", "capacity_per_sprint", "hourly_rate", "currency"):
+        v = getattr(args, k, None)
+        if v is not None:
+            setattr(s, k, v)
+    return s
+
+
+def _workbook_paths(paths):
+    out = []
+    for p in paths:
+        if os.path.isdir(p):
+            for root, _, names in os.walk(p):
+                out += [os.path.join(root, n) for n in sorted(names) if n.lower().endswith((".twb", ".twbx"))]
+        else:
+            out.append(p)
+    return sorted(dict.fromkeys(out))
+
+
+def _assess(args):
+    """Portability assessment of one or many workbooks, without writing a PBIP."""
+    from .assessment import assess, assessment_csv, assessment_html, portfolio, portfolio_csv, portfolio_html
+    from .converter import convert
+    from .parser import read_workbook
+    st = _settings(args)
+    os.makedirs(args.out, exist_ok=True)
+    results, failed = [], []
+    for path in _workbook_paths(args.workbooks):
+        try:
+            a = assess(convert(read_workbook(path)), st)
+        except Exception as e:  # one unreadable workbook must not stop a portfolio run
+            failed.append((path, str(e)))
+            print(f"FAILED {path}: {e}", file=sys.stderr)
+            continue
+        results.append(a)
+        base = os.path.join(args.out, a["workbook"])
+        for ext, text in (("html", assessment_html(a)), ("json", json.dumps(a, indent=2, default=str)),
+                          ("csv", assessment_csv(a))):
+            with open(f"{base}.assessment.{ext}", "w", encoding="utf-8", newline="") as f:
+                f.write(text)
+        print(f"{a['workbook']}: {a['counts']['Direct']} direct / {a['counts']['Partial']} partial / "
+              f"{a['counts']['Redesign']} redesign, {a['complexity']}, {a['hours']['total']:g} h"
+              + (f", {st.currency} {a['cost']:,.0f}" if "cost" in a else ""))
+    if not results:
+        return 1
+    pf = portfolio(results, st)
+    pf["failed"] = [{"file": p, "error": e} for p, e in failed]
+    for name, text in (("PORTFOLIO.html", portfolio_html(pf)), ("portfolio.csv", portfolio_csv(pf)),
+                       ("portfolio.json", json.dumps(pf, indent=2, default=str))):
+        with open(os.path.join(args.out, name), "w", encoding="utf-8", newline="") as f:
+            f.write(text)
+    print(f"Portfolio: {pf['workbooks']} workbook(s), {pf['hours']:g} h, {pf['sprints']} sprint(s) of "
+          f"{st.sprint_weeks} weeks" + (f", {st.currency} {pf['cost']:,.0f}" if "cost" in pf else "") + f" -> {args.out}")
+    return 0 if not failed else 3
+
+
+def _estimate_args(p):
+    g = p.add_argument_group("estimates")
+    g.add_argument("--rate", dest="hourly_rate", type=float, help="hourly rate; adds a cost estimate")
+    g.add_argument("--currency", help="currency label for the cost (default USD)")
+    g.add_argument("--capacity", dest="capacity_per_sprint", type=float, help="team hours per sprint (default 60)")
+    g.add_argument("--sprint-weeks", type=int, help="weeks per sprint (default 2)")
+    g.add_argument("--validation-overhead", type=float, help="share of build hours for validation/UAT (default 0.2)")
+    g.add_argument("--pm-overhead", type=float, help="share for project management (default 0.1)")
 
 
 def _validate(args):
@@ -175,7 +256,13 @@ def main(argv=None):
     c.add_argument("--csv-dir")
     c.add_argument("--validate", action="store_true", help="validate using data packaged in the .twbx")
     c.add_argument("--as-of", help="'today' for relative date filters (YYYY-MM-DD)")
+    _estimate_args(c)
     c.set_defaults(fn=_convert)
+    a = sub.add_parser("assess", help="portability assessment, effort, timeline and sprint plan (no PBIP)")
+    a.add_argument("workbooks", nargs="+", help=".twb/.twbx files or folders")
+    a.add_argument("-o", "--out", default="assessment")
+    _estimate_args(a)
+    a.set_defaults(fn=_assess)
     v = sub.add_parser("validate", help="validate numbers between Tableau and the converted model")
     v.add_argument("workbook")
     v.add_argument("--sqlite")

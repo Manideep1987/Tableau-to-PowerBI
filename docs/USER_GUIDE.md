@@ -61,6 +61,7 @@ The workbench opens on **Inventory**. Work through the tabs from left to right.
 | Tab | What to check |
 |---|---|
 | **Inventory** (step 2) | *Parse completeness* should be 100%. Unknown XML nodes are listed with their path, so nothing is dropped silently. Every feature shows *supported*, *review* or *unsupported*. |
+| **Assessment** | Each artefact rated **Direct** (converted by a rule), **Partial** (converted, needs review) or **Redesign** (no faithful Power BI equivalent), with hours, timeline, sprints and, if you enter an hourly rate, the cost. Change the rate, team hours per sprint and overheads, then click **Update estimate**. Download the assessment report and the remediation worklist. The Copilot readiness line shows how many model objects have descriptions. |
 | **Mapping** (step 3) | Each Tableau calculation next to its DAX. **PASS** = tested rule, **REVIEW** = converted but check the semantics (LOD, table calculation, security, overrides), **UNSUPPORTED** = needs a manual rewrite. Use the chips to show only REVIEW / UNSUPPORTED. |
 | **Data & SQL** | Connections and custom SQL next to the generated Power Query (M). Read the SQL findings (for example `SELECT *`). |
 | **Model** | Tables, columns, measures and relationships (star schema, single direction). |
@@ -133,6 +134,9 @@ Open **Export** and download:
 | `validation_results.csv` | Gate, scenario, metric, Tableau value, Power BI value, delta, tolerance, root cause, status, owner, approval notes |
 | `ir.json` | The canonical description of the workbook (versioned, schema-validated) |
 | `DAX_MAPPING.csv`, `MIGRATION_REPORT.html`, `VALIDATION_REPORT.html` | Human-readable dossiers |
+| `ASSESSMENT.html`, `assessment.csv` | Direct / Partial / Redesign per artefact, hours, timeline, sprints, cost and the effort model |
+| `remediation_worklist.csv` | Every item to fix, with severity, action, hours, owner and status |
+| `DEPLOYMENT_CHECKLIST.md` | What a person must do to publish (parameters, credentials, gateway, RLS members, refresh, sign-off) |
 
 ## 8. Open and publish in Power BI Desktop
 
@@ -169,6 +173,9 @@ python -m tableau2pbi convert MyWorkbook.twbx -o out/my --sqlite source.db --as-
 python -m tableau2pbi convert MyWorkbook.twbx -o out/my --csv-dir exported_tables/ --as-of 2025-12-31
 python -m tableau2pbi convert MyWorkbook.twbx -o out/my --validate        # data packaged in the .twbx
 
+# assessment only (no PBIP): one file or a folder; Direct / Partial / Redesign, hours, sprint plan, cost
+python -m tableau2pbi assess workbooks/ -o assessment --rate 85 --currency EUR --capacity 60 --sprint-weeks 2
+
 # validation only, with an HTML report
 python -m tableau2pbi validate MyWorkbook.twbx --sqlite source.db --html validation.html
 
@@ -183,6 +190,11 @@ When source data is given, the tool first profiles it. A column that the workboo
 contains NULLs is converted as nullable, so the DAX keeps Tableau's NULL behaviour.
 
 ## 11. Other tools in the app
+
+* **Portfolio assessment**: select many .twb/.twbx files (or tick the samples) to rate every workbook, total the
+  hours and build a sprint plan. Sprints are filled to the team's capacity, smallest workbooks first. Hours come from
+  the effort model printed in PORTFOLIO.html (hours per artefact for Direct / Partial / Redesign, plus 20%
+  validation/UAT and 10% project management by default); they are estimates to plan with, not measurements.
 
 * **Formula translator**: paste any Tableau formula to get its DAX and notes. It uses the converted workbook's model
   when one is open.

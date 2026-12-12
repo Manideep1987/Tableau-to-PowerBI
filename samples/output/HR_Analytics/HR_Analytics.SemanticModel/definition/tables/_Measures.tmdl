@@ -1,27 +1,32 @@
 table _Measures
 	lineageTag: fafa426b-9ec1-56b7-9bab-47740bb6e5c5
 
+	/// From Tableau calculation 'Headcount': COUNTD([Employee ID])
 	measure Headcount = DISTINCTCOUNTNOBLANK('employees.csv'[Employee ID])
 		lineageTag: f33cb2a4-c1fd-5c7e-a452-dc5ce0b906b8
 
 		annotation TableauSource = Calculation_H01
 
+	/// From Tableau calculation 'Attrition Rate': SUM(IF NOT ISNULL([Termination Date]) THEN 1 ELSE 0 END) / COUNTD([Employee ID])
 	measure 'Attrition Rate' = DIVIDE(SUMX('employees.csv', IF(NOT(ISBLANK('employees.csv'[Termination Date])), 1, 0)), DISTINCTCOUNTNOBLANK('employees.csv'[Employee ID]))
 		formatString: 0%
 		lineageTag: 0e59cbcf-b846-5cae-95c0-e21bb103b8f5
 
 		annotation TableauSource = Calculation_H03
 
+	/// From Tableau calculation 'Salary vs Dept': AVG([Salary]) - AVG([Dept Avg Salary])
 	measure 'Salary vs Dept' = (AVERAGE('employees.csv'[Salary]) - AVERAGE('employees.csv'[Dept Avg Salary]))
 		lineageTag: b51d6ef1-00b8-5c10-932f-e8c7277dc0e3
 
 		annotation TableauSource = Calculation_H07
 
+	/// From Tableau calculation 'Median Salary': MEDIAN([Salary])
 	measure 'Median Salary' = MEDIAN('employees.csv'[Salary])
 		lineageTag: bc1fe5eb-f9ba-57c1-8a61-46145723b34a
 
 		annotation TableauSource = Calculation_H10
 
+	/// From Tableau calculation 'Hires Running Total': RUNNING_SUM(COUNTD([Employee ID]))
 	measure 'Hires Running Total' = CALCULATE(DISTINCTCOUNTNOBLANK('employees.csv'[Employee ID]), WINDOW(1, ABS, 0, REL, CALCULATETABLE(SUMMARIZE('employees.csv', 'employees.csv'[Hire Year]), ALLSELECTED('employees.csv'[Hire Year])), ORDERBY('employees.csv'[Hire Year])))
 		lineageTag: 101069a2-51a3-5ab8-a2f5-0d4b7f407011
 

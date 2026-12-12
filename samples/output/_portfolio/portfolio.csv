@@ -1,0 +1,5 @@
+workbook,items,Direct,Partial,Redesign,portability_pct,complexity,hours,approach
+Finance_CustomSQL,21,19,2,0,95,Low,10.0,"Lift and shift: convert, validate the numbers, sign off"
+HR_Analytics,21,20,1,0,98,Low,8.6,"Lift and shift: convert, validate the numbers, sign off"
+Invoice_Health,37,34,3,0,96,Low,15.1,"Lift and shift: convert, validate the numbers, sign off"
+Superstore_Sales,64,55,9,0,93,Medium,26.3,"Lift and shift: convert, validate the numbers, sign off"

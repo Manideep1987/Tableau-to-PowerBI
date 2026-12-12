@@ -40,7 +40,7 @@ main { max-width: 1240px; margin: 0 auto; padding: 24px 16px 64px; }
 h1 { font-size: 22px; margin: 0 0 4px; } h2 { font-size: 17px; margin: 0 0 12px; } h3 { font-size: 15px; margin: 16px 0 8px; }
 .lead { color: var(--muted); margin: 0 0 20px; max-width: 760px; }
 .muted { color: var(--muted); }
-.view[hidden] { display: none !important; }
+.view[hidden], .steps[hidden] { display: none !important; }
 
 .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px; margin-bottom: 16px; }
 .grid-2 { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
@@ -176,3 +176,9 @@ details.expander > div { padding: 0 12px 12px; }
 .gate.fail { border-top-color: var(--fail); } .gate.info { border-top-color: var(--info); }
 .override { margin-top: 8px; padding: 10px; border: 1px dashed var(--accent); border-radius: 8px; background: var(--accent-soft); }
 .override textarea { min-height: 80px; margin-bottom: 6px; }
+
+.mix { display: flex; height: 10px; border-radius: 5px; overflow: hidden; background: var(--line); min-width: 80px; }
+.mix span { display: block; }
+.mix-Direct { background: var(--pass); }
+.mix-Partial { background: var(--warn); }
+.mix-Redesign { background: var(--fail); }
